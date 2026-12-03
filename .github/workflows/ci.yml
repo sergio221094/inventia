@@ -13,6 +13,27 @@ permissions:
 jobs:
   main:
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: inventia
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d inventia"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    # Valores desechables: la base solo existe mientras dura el job
+    env:
+      DATABASE_URL_OWNER: postgres://inventia_owner:owner_local@localhost:5432/inventia
+      DATABASE_URL_APP: postgres://inventia_app:app_local@localhost:5432/inventia
+      JWT_ACCESS_SECRET: secreto-solo-para-ci
+      SEED_ADMIN_USERNAME: admin.ci
+      SEED_ADMIN_PASSWORD: clave-solo-para-ci
     steps:
       - uses: actions/checkout@v5
         with:
@@ -34,6 +55,15 @@ jobs:
 
       - run: pnpm exec playwright install --with-deps
       # Por separado: web y mobile usan el mismo puerto (4200)
+      # Usuarios, tablas y administrador global que necesita la API
+      - run: psql -v ON_ERROR_STOP=1 -f docker/init.sql
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: inventia
+      - run: pnpm exec nx run db:migrate
+      - run: pnpm exec nx run db:seed
       - run: pnpm exec nx e2e api-e2e
       - run: pnpm exec nx e2e web-e2e
       - run: pnpm exec nx e2e mobile-e2e
