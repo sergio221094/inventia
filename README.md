@@ -1,109 +1,141 @@
-# inventia
+# Inventia
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+Inventia es un servicio en la nube (SaaS) de inventario y punto de venta para negocios pequeños: el vendedor cobra desde el celular o el computador del negocio y el dueño ve en la web cuánto vendió, cuánto ganó por lote y qué se le está acabando. La app móvil se publicará como **InventiApp**.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+**Recomendación central:** construirlo como una sola plataforma multi-tenant (todos los clientes en la misma instalación, datos separados por negocio), no como una instancia por cliente.
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/docs/technologies/typescript/introduction?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+**Para quién:** tiendas de barrio, estancos, ferreterías y negocios pequeños con 1 a 5 puntos de venta, en su mayoría no declarantes, que hoy llevan el control en cuaderno, Excel o de memoria. Muchos no tienen computador en el local: el celular del negocio es el canal principal y el computador, un canal opcional más cómodo.
 
-🚀 If you haven't connected to Nx Cloud yet, [complete your setup here](https://cloud.nx.app/get-started). Get faster builds with remote caching, distributed task execution, and self-healing CI. [See how your workspace can benefit](#nx-cloud).
+**Problema que resuelve:** el dueño no sabe con certeza qué se vendió, cuánto dinero debería haber en caja, qué productos le dejan margen ni cuándo reponer. Cuando no está en el local, pierde visibilidad.
 
-## Generate a library
+## Estado del proyecto
 
-```sh
-npx nx g @nx/js:lib packages/pkg1 --publishable --importPath=@my-org/pkg1
-```
+El monorepo está en fase de estructura inicial. Las aplicaciones web y móvil muestran la pantalla de bienvenida de Nx, la API expone un único endpoint de ejemplo y las librerías compartidas contienen código de plantilla. Todavía no hay base de datos, autenticación ni separación por negocio (multi-tenant).
 
-## Run tasks
-
-To build the library use:
-
-```sh
-npx nx run pkg1:build
-```
-
-To run any task with Nx use:
-
-```sh
-npx nx run <project-name>:<target>
-```
-
-These targets are either [inferred automatically](https://nx.dev/docs/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
-
-[More about running tasks in the docs &raquo;](https://nx.dev/docs/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Versioning and releasing
-
-To version and release the library use
+## Estructura
 
 ```
-npx nx release
+apps/
+  api/          API REST (NestJS)
+  web/          Aplicación web (Angular)
+  mobile/       App móvil InventiApp (Angular + Capacitor)
+    android/    Proyecto nativo Android
+    ios/        Proyecto nativo iOS
+  api-e2e/      Pruebas de extremo a extremo de la API
+  web-e2e/      Pruebas de extremo a extremo de la web
+  mobile-e2e/   Pruebas de extremo a extremo de la app móvil (en navegador)
+libs/
+  shared/auth/    @org/auth    Autenticación compartida
+  shared/models/  @org/models  Modelos compartidos
+  ui/             @org/ui      Componentes de interfaz compartidos
 ```
 
-Pass `--dry-run` to see what would happen without actually releasing the library.
+## Tecnologías y librerías
 
-[Learn more about Nx release &raquo;](https://nx.dev/docs/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+| Área | Tecnología | Versión |
+|---|---|---|
+| Monorepo | Nx | 24.1 |
+| Gestor de paquetes | pnpm | 10.23 |
+| Lenguaje | TypeScript | 6.0 |
+| Web y móvil | Angular (componentes standalone), SCSS, RxJS | 22.2 |
+| Móvil nativo | Capacitor (Android e iOS) | 9 |
+| Componentes móviles | Ionic Angular (instalado, aún sin usar) | 9 |
+| API | NestJS sobre Express | 12 |
+| Compilación | Angular Build (web y móvil), Webpack (API), Vite | |
+| Pruebas unitarias | Vitest | 4 |
+| Pruebas de la API (e2e) | Jest y Axios | Jest 30 |
+| Pruebas en navegador | Playwright | |
+| Calidad de código | ESLint, Prettier | ESLint 10, Prettier 3 |
 
-## Keep TypeScript project references up to date
+## Requisitos
 
-Nx automatically updates TypeScript [project references](https://www.typescriptlang.org/docs/handbook/project-references.html) in `tsconfig.json` files to ensure they remain accurate based on your project dependencies (`import` or `require` statements). This sync is automatically done when running tasks such as `build` or `typecheck`, which require updated references to function correctly.
+- Node.js 24.15 o superior dentro de la versión 24
+- pnpm 10.23
+- Para Android: Android Studio, Android SDK 37 y JDK 21 (Android mínimo: API 26)
+- Para iOS: macOS con Xcode (iOS mínimo: 16)
 
-To manually trigger the process to sync the project graph dependencies information to the TypeScript project references, run the following command:
+## Instalación
 
-```sh
-npx nx sync
+```bash
+pnpm install
 ```
 
-You can enforce that the TypeScript project references are always in the correct state when running in CI by adding a step to your CI job configuration that runs the following command:
+## Levantar la API
 
-```sh
-npx nx sync:check
+```bash
+pnpm exec nx serve api
 ```
 
-[Learn more about nx sync](https://nx.dev/reference/nx-commands#sync)
+Disponible en `http://localhost:3000/api`. El puerto se cambia con la variable de entorno `PORT`.
 
-## Nx Cloud
+## Levantar la web
 
-Nx Cloud ensures a [fast and scalable CI](https://nx.dev/nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/docs/features/ci-features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/docs/features/ci-features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/docs/features/ci-features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/docs/features/ci-features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Set up CI (non-Github Actions CI)
-
-**Note:** This is only required if your CI provider is not GitHub Actions.
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
+```bash
+pnpm exec nx serve web
 ```
 
-[Learn more about Nx on CI](https://nx.dev/docs/features/ci-features?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Disponible en `http://localhost:4200`.
 
-## Install Nx Console
+## Levantar la app móvil
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+### En el navegador
 
-[Install Nx Console &raquo;](https://nx.dev/docs/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+```bash
+pnpm exec nx serve mobile --port=4201
+```
 
-## 🔗 Learn More
+Disponible en `http://localhost:4201`. Se usa el puerto 4201 para poder levantarla junto con la web.
 
-- [Nx Documentation](https://nx.dev/docs)
-- [Crafting Your Workspace Tutorial](https://nx.dev/docs/getting-started/tutorials/crafting-your-workspace)
-- [Module Boundaries](https://nx.dev/docs/features/enforce-module-boundaries)
-- [Releasing Packages](https://nx.dev/docs/features/manage-releases)
-- [Nx Plugins](https://nx.dev/docs/concepts/nx-plugins)
-- [Nx Cloud](https://nx.dev/nx-cloud)
+### En Android o iOS
 
-## 💬 Community
+1. Compila la app:
 
-Join the Nx community:
+   ```bash
+   pnpm exec nx build mobile
+   ```
 
-- [Discord](https://go.nx.dev/community)
-- [X (Twitter)](https://twitter.com/nxdevtools)
-- [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [YouTube](https://www.youtube.com/@nxdevtools)
-- [Blog](https://nx.dev/blog)
+2. Copia la compilación a los proyectos nativos:
+
+   ```bash
+   cd apps/mobile
+   pnpm exec cap sync
+   ```
+
+3. Ejecútala o ábrela en el IDE:
+
+   ```bash
+   pnpm exec cap run android     # o: pnpm exec cap open android
+   pnpm exec cap run ios         # o: pnpm exec cap open ios
+   ```
+
+Repite los pasos 1 y 2 después de cada cambio en el código.
+
+Datos de la app: nombre `InventiApp`, identificador `co.inventia.app`.
+
+## Compilar
+
+```bash
+pnpm exec nx run-many -t build
+```
+
+El resultado queda en `dist/apps/`.
+
+## Pruebas y calidad
+
+```bash
+pnpm exec nx run-many -t lint       # análisis estático
+pnpm exec nx test web               # pruebas unitarias de un proyecto
+pnpm exec nx e2e api-e2e            # e2e de la API (la levanta automáticamente)
+
+pnpm exec playwright install        # solo la primera vez
+pnpm exec nx e2e web-e2e            # e2e de la web
+pnpm exec nx e2e mobile-e2e         # e2e de la app móvil
+```
+
+## Utilidades de Nx
+
+```bash
+pnpm exec nx show projects          # lista los proyectos
+pnpm exec nx show project api       # tareas disponibles de un proyecto
+pnpm exec nx graph                  # grafo de dependencias
+```

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">InventiApp</string>
+    <string name="title_activity_main">InventiApp</string>
+    <string name="package_name">co.inventia.app</string>
+    <string name="custom_url_scheme">co.inventia.app</string>
+</resources>
