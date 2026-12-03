@@ -16,7 +16,8 @@
     "paths": {
       "@org/models": ["./libs/shared/models/src/index.ts"],
       "@org/auth": ["./libs/shared/auth/src/index.ts"],
-      "@org/ui": ["./libs/ui/src/index.ts"]
+      "@org/ui": ["./libs/ui/src/index.ts"],
+      "@org/db": ["./libs/db/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
