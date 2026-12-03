@@ -18,8 +18,8 @@ import {
 
 export const userRole = pgEnum('user_role', [
   'platform_admin', // administrador global de Inventia (tú)
-  'tenant_admin',   // administrador de un comercio
-  'seller',         // vendedor
+  'tenant_admin', // administrador de un comercio
+  'seller', // vendedor
 ]);
 
 export const tenantStatus = pgEnum('tenant_status', ['active', 'suspended']);
@@ -27,8 +27,12 @@ export const tenantStatus = pgEnum('tenant_status', ['active', 'suspended']);
 // ---------- Columnas comunes ----------
 
 const timestamps = {
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 };
 
 // ---------- Comercios ----------
@@ -74,7 +78,7 @@ export const users = pgTable(
     username: text('username').notNull(), // se guarda siempre en minúsculas
     fullName: text('full_name').notNull(),
     passwordHash: text('password_hash').notNull(), // Argon2id
-    pinHash: text('pin_hash'),                     // Argon2id; solo vendedores
+    pinHash: text('pin_hash'), // Argon2id; solo vendedores
     role: userRole('role').notNull(),
     active: boolean('active').notNull().default(true),
     failedAttempts: integer('failed_attempts').notNull().default(0),
@@ -102,7 +106,9 @@ export const userPointsOfSale = pgTable(
     tenantId: uuid('tenant_id').notNull(),
     userId: uuid('user_id').notNull(),
     pointOfSaleId: uuid('point_of_sale_id').notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.pointOfSaleId] }),
