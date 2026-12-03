@@ -127,3 +127,52 @@ export const userPointsOfSale = pgTable(
     index('upos_tenant_idx').on(t.tenantId),
   ],
 );
+
+// ---------- Dispositivos autorizados (ingreso con PIN) ----------
+
+export const devices = pgTable(
+  'devices',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id),
+    name: text('name').notNull(),
+    // SHA-256 del token del dispositivo; el token en claro nunca se guarda.
+    tokenHash: text('token_hash').notNull(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    unique('devices_token_hash_uq').on(t.tokenHash),
+    index('devices_tenant_idx').on(t.tenantId),
+  ],
+);
+
+// ---------- Sesiones (tokens de renovación) ----------
+
+export const refreshTokens = pgTable(
+  'refresh_tokens',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // Nulo solo para sesiones del administrador global.
+    tenantId: uuid('tenant_id').references(() => tenants.id),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    // Con valor cuando la sesión se abrió con PIN en un dispositivo.
+    deviceId: uuid('device_id').references(() => devices.id, {
+      onDelete: 'cascade',
+    }),
+    tokenHash: text('token_hash').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    unique('refresh_tokens_token_hash_uq').on(t.tokenHash),
+    index('refresh_tokens_user_idx').on(t.userId),
+  ],
+);

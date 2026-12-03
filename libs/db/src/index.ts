@@ -1,1 +1,2 @@
-export * from './lib/db';
+export * from './lib/database';
+export * from './schema';
