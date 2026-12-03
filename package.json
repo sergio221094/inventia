@@ -38,10 +38,12 @@
     "@swc/jest": "~0.2.38",
     "@types/jest": "~30.0.0",
     "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
     "@typescript-eslint/utils": "^8.58.0",
     "@vitest/coverage-v8": "^4.0.0",
     "@vitest/ui": "^4.0.0",
     "angular-eslint": "^22.5.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10.0.0",
     "eslint-config-prettier": "^10.0.0",
     "eslint-plugin-playwright": "^1.6.2",
@@ -78,6 +80,9 @@
     "@nestjs/core": "^12.0.0",
     "@nestjs/platform-express": "^12.0.0",
     "axios": "^1.6.0",
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.0",
     "rxjs": "~7.8.0"
   }

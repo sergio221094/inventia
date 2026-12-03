@@ -5,3 +5,5 @@
 /.nx/workspace-data
 .nx/self-healing
 .angular
+pnpm-lock.yaml
+/libs/db/migrations/meta
