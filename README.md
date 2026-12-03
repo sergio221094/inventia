@@ -10,7 +10,7 @@ Inventia es un servicio en la nube (SaaS) de inventario y punto de venta para ne
 
 ## Estado del proyecto
 
-El monorepo está en fase de estructura inicial. Las aplicaciones web y móvil muestran la pantalla de bienvenida de Nx, la API expone un único endpoint de ejemplo y las librerías compartidas contienen código de plantilla. Todavía no hay base de datos, autenticación ni separación por negocio (multi-tenant).
+El monorepo está en fase de estructura inicial. Las aplicaciones web y móvil muestran la pantalla de bienvenida de Nx, la API expone un único endpoint de ejemplo y las librerías compartidas contienen código de plantilla. La base de datos PostgreSQL ya se puede levantar con Docker, pero la API aún no se conecta a ella. Todavía no hay autenticación ni separación por negocio (multi-tenant).
 
 ## Estructura
 
@@ -28,6 +28,10 @@ libs/
   shared/auth/    @org/auth    Autenticación compartida
   shared/models/  @org/models  Modelos compartidos
   ui/             @org/ui      Componentes de interfaz compartidos
+docker/
+  init.sql      Creación inicial de los usuarios de la base de datos
+docker-compose.yml   Servicio de PostgreSQL para desarrollo local
+.env.example         Plantilla de variables de entorno
 ```
 
 ## Tecnologías y librerías
@@ -41,6 +45,8 @@ libs/
 | Móvil nativo | Capacitor (Android e iOS) | 9 |
 | Componentes móviles | Ionic Angular (instalado, aún sin usar) | 9 |
 | API | NestJS sobre Express | 12 |
+| Base de datos | PostgreSQL | 17 |
+| Entorno local | Docker Compose | |
 | Compilación | Angular Build (web y móvil), Webpack (API), Vite | |
 | Pruebas unitarias | Vitest | 4 |
 | Pruebas de la API (e2e) | Jest y Axios | Jest 30 |
@@ -51,6 +57,7 @@ libs/
 
 - Node.js 24.15 o superior dentro de la versión 24
 - pnpm 10.23
+- Docker con Docker Compose
 - Para Android: Android Studio, Android SDK 37 y JDK 21 (Android mínimo: API 26)
 - Para iOS: macOS con Xcode (iOS mínimo: 16)
 
@@ -58,6 +65,61 @@ libs/
 
 ```bash
 pnpm install
+```
+
+## Variables de entorno
+
+Crea tu archivo `.env` a partir de la plantilla (`-n` evita sobrescribir uno existente):
+
+```bash
+cp -n .env.example .env
+```
+
+| Variable | Uso |
+|---|---|
+| `DATABASE_URL_OWNER` | Conexión con el usuario dueño de la base de datos |
+| `DATABASE_URL_APP` | Conexión con el usuario de la aplicación |
+| `JWT_ACCESS_SECRET` | Secreto para firmar los tokens de acceso; reemplázalo por un valor largo y aleatorio |
+| `JWT_ACCESS_TTL` | Duración del token de acceso |
+| `REFRESH_TTL_DAYS` | Días de vigencia del token de renovación |
+
+El archivo `.env` no se sube al repositorio.
+
+## Levantar la base de datos
+
+Con Docker en ejecución, desde la raíz del proyecto:
+
+```bash
+docker compose up -d db
+```
+
+PostgreSQL queda disponible en `localhost:5432`, con la base de datos `inventia` y estos usuarios (credenciales solo para desarrollo local):
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `postgres` | `postgres` | Administrador |
+| `inventia_owner` | `owner_local` | Dueño de la base de datos `inventia` |
+| `inventia_app` | `app_local` | Usuario de la aplicación; puede conectarse, y los permisos sobre tablas aún no están definidos |
+
+Comandos útiles:
+
+```bash
+docker compose ps                  # estado del contenedor
+docker compose logs -f db          # ver los registros
+docker compose exec db psql -U postgres -d inventia   # abrir la consola SQL (salir con \q)
+docker compose stop db             # detener
+docker compose down                # eliminar el contenedor (conserva los datos)
+```
+
+### Reiniciar la base de datos desde cero
+
+`docker/init.sql` solo se ejecuta cuando la base de datos se crea por primera vez. Si lo modificas, hay que recrear el volumen.
+
+> **Atención:** el siguiente comando borra todos los datos locales.
+
+```bash
+docker compose down -v
+docker compose up -d db
 ```
 
 ## Levantar la API
