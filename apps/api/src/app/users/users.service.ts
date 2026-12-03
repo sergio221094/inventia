@@ -1,0 +1,253 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { hash } from '@node-rs/argon2';
+import {
+  pointsOfSale,
+  refreshTokens,
+  userPointsOfSale,
+  users,
+  type Database,
+  type Tx,
+} from '@org/db';
+import { and, asc, eq, inArray } from 'drizzle-orm';
+import { dbContext, type Actor } from '../access/actor';
+import {
+  assertCanChangeStatus,
+  assertCanManagePin,
+  assertCanReceivePointOfSale,
+  assertCanReceiveTenant,
+  assertTenantVisible,
+  resolveNewUserTenant,
+} from '../access/policy';
+import { InjectDatabase } from '../database/database.module';
+import { findTenant } from '../tenants/tenants.service';
+import type { CreateUserDto, ListUsersQuery } from './users.dto';
+
+type UserRow = typeof users.$inferSelect;
+
+/** Nunca se devuelven los hashes. */
+function toView({
+  passwordHash: _password,
+  pinHash,
+  failedAttempts: _attempts,
+  lockedUntil: _locked,
+  ...user
+}: UserRow) {
+  return { ...user, hasPin: pinHash !== null };
+}
+
+/** Con RLS, un usuario de otro comercio simplemente no existe. */
+async function findUser(tx: Tx, id: string) {
+  const [user] = await tx
+    .select()
+    .from(users)
+    .where(eq(users.id, id))
+    .for('update');
+  if (!user) throw new NotFoundException('Usuario no encontrado.');
+  return user;
+}
+
+async function assignedPointsOfSale(tx: Tx, userIds: string[]) {
+  if (!userIds.length) return [];
+  return tx
+    .select({
+      userId: userPointsOfSale.userId,
+      id: pointsOfSale.id,
+      name: pointsOfSale.name,
+    })
+    .from(userPointsOfSale)
+    .innerJoin(
+      pointsOfSale,
+      eq(pointsOfSale.id, userPointsOfSale.pointOfSaleId),
+    )
+    .where(inArray(userPointsOfSale.userId, userIds))
+    .orderBy(asc(pointsOfSale.name));
+}
+
+async function withPointsOfSale(tx: Tx, rows: UserRow[]) {
+  const assigned = await assignedPointsOfSale(
+    tx,
+    rows.map((user) => user.id),
+  );
+  return rows.map((user) => ({
+    ...toView(user),
+    pointsOfSale: assigned
+      .filter((item) => item.userId === user.id)
+      .map(({ id, name }) => ({ id, name })),
+  }));
+}
+
+async function assign(tx: Tx, user: UserRow, pointOfSaleId: string) {
+  assertCanReceivePointOfSale(user);
+  const [pointOfSale] = await tx
+    .select()
+    .from(pointsOfSale)
+    .where(eq(pointsOfSale.id, pointOfSaleId));
+  if (!pointOfSale) {
+    throw new NotFoundException('Punto de venta no encontrado.');
+  }
+  if (!user.tenantId || pointOfSale.tenantId !== user.tenantId) {
+    throw new BadRequestException(
+      'El punto de venta pertenece a otro comercio: un vendedor solo puede asignarse a puntos de venta de su propio comercio.',
+    );
+  }
+  if (!pointOfSale.active) {
+    throw new BadRequestException('El punto de venta está inactivo.');
+  }
+  await tx.insert(userPointsOfSale).values({
+    tenantId: user.tenantId,
+    userId: user.id,
+    pointOfSaleId,
+  });
+}
+
+@Injectable()
+export class UsersService {
+  constructor(@InjectDatabase() private readonly database: Database) {}
+
+  async create(actor: Actor, data: CreateUserDto) {
+    const tenantId = resolveNewUserTenant(actor, data);
+    const passwordHash = await hash(data.password);
+    const pinHash = data.pin ? await hash(data.pin) : null;
+
+    return this.database.withContext(dbContext(actor), async (tx) => {
+      await findTenant(tx, tenantId);
+      const [user] = await tx
+        .insert(users)
+        .values({
+          tenantId,
+          username: data.username,
+          fullName: data.fullName,
+          role: data.role,
+          passwordHash,
+          pinHash,
+        })
+        .returning();
+      for (const pointOfSaleId of data.pointOfSaleIds ?? []) {
+        await assign(tx, user, pointOfSaleId);
+      }
+      const [view] = await withPointsOfSale(tx, [user]);
+      return view;
+    });
+  }
+
+  list(actor: Actor, query: ListUsersQuery) {
+    if (query.tenantId) assertTenantVisible(actor, query.tenantId);
+    return this.database.withContext(dbContext(actor), async (tx) => {
+      const rows = await tx
+        .select()
+        .from(users)
+        .where(
+          and(
+            query.tenantId ? eq(users.tenantId, query.tenantId) : undefined,
+            query.role ? eq(users.role, query.role) : undefined,
+          ),
+        )
+        .orderBy(asc(users.username));
+      return withPointsOfSale(tx, rows);
+    });
+  }
+
+  get(actor: Actor, id: string) {
+    return this.database.withContext(dbContext(actor), async (tx) => {
+      const [view] = await withPointsOfSale(tx, [await findUser(tx, id)]);
+      return view;
+    });
+  }
+
+  setStatus(actor: Actor, id: string, active: boolean) {
+    return this.database.withContext(dbContext(actor), async (tx) => {
+      assertCanChangeStatus(actor, await findUser(tx, id));
+      const [user] = await tx
+        .update(users)
+        .set({
+          active,
+          failedAttempts: 0,
+          lockedUntil: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, id))
+        .returning();
+      if (!active) await closeSessions(tx, id);
+      const [view] = await withPointsOfSale(tx, [user]);
+      return view;
+    });
+  }
+
+  /** Asigna o reinicia el PIN; también desbloquea y cierra las sesiones. */
+  async setPin(actor: Actor, id: string, pin: string) {
+    const pinHash = await hash(pin);
+    await this.database.withContext(dbContext(actor), async (tx) => {
+      assertCanManagePin(actor, await findUser(tx, id));
+      await tx
+        .update(users)
+        .set({
+          pinHash,
+          failedAttempts: 0,
+          lockedUntil: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, id));
+      await closeSessions(tx, id);
+    });
+  }
+
+  /** Asigna la tienda (comercio) de un administrador de comercio. */
+  assignTenant(actor: Actor, id: string, tenantId: string) {
+    return this.database.withContext(dbContext(actor), async (tx) => {
+      const current = await findUser(tx, id);
+      assertCanReceiveTenant(current);
+      await findTenant(tx, tenantId);
+      if (current.tenantId === tenantId) {
+        throw new BadRequestException(
+          'El administrador ya pertenece a ese comercio.',
+        );
+      }
+      // Pertenece a un solo comercio: la asignación reemplaza la anterior.
+      await closeSessions(tx, id);
+      const [user] = await tx
+        .update(users)
+        .set({ tenantId, updatedAt: new Date() })
+        .where(eq(users.id, id))
+        .returning();
+      const [view] = await withPointsOfSale(tx, [user]);
+      return view;
+    });
+  }
+
+  assignPointOfSale(actor: Actor, id: string, pointOfSaleId: string) {
+    return this.database.withContext(dbContext(actor), async (tx) => {
+      const user = await findUser(tx, id);
+      await assign(tx, user, pointOfSaleId);
+      const [view] = await withPointsOfSale(tx, [user]);
+      return view;
+    });
+  }
+
+  async unassignPointOfSale(actor: Actor, id: string, pointOfSaleId: string) {
+    await this.database.withContext(dbContext(actor), async (tx) => {
+      await findUser(tx, id);
+      const removed = await tx
+        .delete(userPointsOfSale)
+        .where(
+          and(
+            eq(userPointsOfSale.userId, id),
+            eq(userPointsOfSale.pointOfSaleId, pointOfSaleId),
+          ),
+        )
+        .returning({ userId: userPointsOfSale.userId });
+      if (!removed.length) {
+        throw new NotFoundException(
+          'El usuario no está asignado a ese punto de venta.',
+        );
+      }
+    });
+  }
+}
+
+function closeSessions(tx: Tx, userId: string) {
+  return tx.delete(refreshTokens).where(eq(refreshTokens.userId, userId));
+}

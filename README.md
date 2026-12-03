@@ -10,7 +10,7 @@ Inventia es un servicio en la nube (SaaS) de inventario y punto de venta para ne
 
 ## Estado del proyecto
 
-El monorepo está en fase de estructura inicial. Las aplicaciones web y móvil muestran la pantalla de bienvenida de Nx, la API expone un único endpoint de ejemplo y las librerías compartidas contienen código de plantilla. La base de datos PostgreSQL ya se puede levantar con Docker, pero la API aún no se conecta a ella. Todavía no hay autenticación ni separación por negocio (multi-tenant).
+Fase 1 en curso. La API se conecta a PostgreSQL y ya permite iniciar sesión (contraseña o PIN) y administrar comercios, puntos de venta, usuarios, asignaciones y dispositivos, con permisos por rol y separación por comercio (RLS). Las aplicaciones web y móvil todavía muestran la pantalla de bienvenida de Nx.
 
 ## Estructura
 
@@ -25,9 +25,12 @@ apps/
   web-e2e/      Pruebas de extremo a extremo de la web
   mobile-e2e/   Pruebas de extremo a extremo de la app móvil (en navegador)
 libs/
+  db/             @org/db      Esquema, migraciones, seed y acceso a PostgreSQL
   shared/auth/    @org/auth    Autenticación compartida
   shared/models/  @org/models  Modelos compartidos
   ui/             @org/ui      Componentes de interfaz compartidos
+docs/
+  postman/      Colección de Postman de la API
 docker/
   init.sql      Creación inicial de los usuarios de la base de datos
 docker-compose.yml   Servicio de PostgreSQL para desarrollo local
@@ -36,22 +39,24 @@ docker-compose.yml   Servicio de PostgreSQL para desarrollo local
 
 ## Tecnologías y librerías
 
-| Área | Tecnología | Versión |
-|---|---|---|
-| Monorepo | Nx | 24.1 |
-| Gestor de paquetes | pnpm | 10.23 |
-| Lenguaje | TypeScript | 6.0 |
-| Web y móvil | Angular (componentes standalone), SCSS, RxJS | 22.2 |
-| Móvil nativo | Capacitor (Android e iOS) | 9 |
-| Componentes móviles | Ionic Angular (instalado, aún sin usar) | 9 |
-| API | NestJS sobre Express | 12 |
-| Base de datos | PostgreSQL | 17 |
-| Entorno local | Docker Compose | |
-| Compilación | Angular Build (web y móvil), Webpack (API), Vite | |
-| Pruebas unitarias | Vitest | 4 |
-| Pruebas de la API (e2e) | Jest y Axios | Jest 30 |
-| Pruebas en navegador | Playwright | |
-| Calidad de código | ESLint, Prettier | ESLint 10, Prettier 3 |
+| Área                    | Tecnología                                       | Versión               |
+| ----------------------- | ------------------------------------------------ | --------------------- |
+| Monorepo                | Nx                                               | 24.1                  |
+| Gestor de paquetes      | pnpm                                             | 10.23                 |
+| Lenguaje                | TypeScript                                       | 6.0                   |
+| Web y móvil             | Angular (componentes standalone), SCSS, RxJS     | 22.2                  |
+| Móvil nativo            | Capacitor (Android e iOS)                        | 9                     |
+| Componentes móviles     | Ionic Angular (instalado, aún sin usar)          | 9                     |
+| API                     | NestJS sobre Express                             | 12                    |
+| Base de datos           | PostgreSQL                                       | 17                    |
+| Acceso a datos          | Drizzle ORM                                      | 0.45                  |
+| Documentación de la API | Swagger (@nestjs/swagger)                        | 12                    |
+| Entorno local           | Docker Compose                                   |                       |
+| Compilación             | Angular Build (web y móvil), Webpack (API), Vite |                       |
+| Pruebas unitarias       | Vitest                                           | 4                     |
+| Pruebas de la API (e2e) | Jest y Axios                                     | Jest 30               |
+| Pruebas en navegador    | Playwright                                       |                       |
+| Calidad de código       | ESLint, Prettier                                 | ESLint 10, Prettier 3 |
 
 ## Requisitos
 
@@ -75,13 +80,16 @@ Crea tu archivo `.env` a partir de la plantilla (`-n` evita sobrescribir uno exi
 cp -n .env.example .env
 ```
 
-| Variable | Uso |
-|---|---|
-| `DATABASE_URL_OWNER` | Conexión con el usuario dueño de la base de datos |
-| `DATABASE_URL_APP` | Conexión con el usuario de la aplicación |
-| `JWT_ACCESS_SECRET` | Secreto para firmar los tokens de acceso; reemplázalo por un valor largo y aleatorio |
-| `JWT_ACCESS_TTL` | Duración del token de acceso |
-| `REFRESH_TTL_DAYS` | Días de vigencia del token de renovación |
+| Variable               | Uso                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `DATABASE_URL_OWNER`   | Conexión con el usuario dueño de la base de datos                                    |
+| `DATABASE_URL_APP`     | Conexión con el usuario de la aplicación                                             |
+| `JWT_ACCESS_SECRET`    | Secreto para firmar los tokens de acceso; reemplázalo por un valor largo y aleatorio |
+| `JWT_ACCESS_TTL`       | Duración del token de acceso                                                         |
+| `REFRESH_TTL_DAYS`     | Días de vigencia del token de renovación                                             |
+| `SEED_ADMIN_USERNAME`  | Usuario del primer administrador global (seed)                                       |
+| `SEED_ADMIN_PASSWORD`  | Contraseña del primer administrador global, mínimo 8 caracteres                      |
+| `SEED_ADMIN_FULL_NAME` | Nombre del primer administrador global (opcional)                                    |
 
 El archivo `.env` no se sube al repositorio.
 
@@ -95,11 +103,11 @@ docker compose up -d db
 
 PostgreSQL queda disponible en `localhost:5432`, con la base de datos `inventia` y estos usuarios (credenciales solo para desarrollo local):
 
-| Usuario | Contraseña | Rol |
-|---|---|---|
-| `postgres` | `postgres` | Administrador |
-| `inventia_owner` | `owner_local` | Dueño de la base de datos `inventia` |
-| `inventia_app` | `app_local` | Usuario de la aplicación; puede conectarse, y los permisos sobre tablas aún no están definidos |
+| Usuario          | Contraseña    | Rol                                                                                 |
+| ---------------- | ------------- | ----------------------------------------------------------------------------------- |
+| `postgres`       | `postgres`    | Administrador                                                                       |
+| `inventia_owner` | `owner_local` | Dueño de la base de datos `inventia`                                                |
+| `inventia_app`   | `app_local`   | Usuario de la aplicación; lo usa la API y está sujeto a la seguridad por fila (RLS) |
 
 Comandos útiles:
 
@@ -122,6 +130,17 @@ docker compose down -v
 docker compose up -d db
 ```
 
+## Migraciones y primer administrador
+
+Con la base de datos arriba:
+
+```bash
+pnpm exec nx run db:migrate   # crea o actualiza las tablas
+pnpm exec nx run db:seed      # crea el primer administrador global (SEED_ADMIN_*)
+```
+
+Después de cambiar `libs/db/src/schema.ts`, genera la migración con `pnpm exec nx run db:generate`. Cada tabla nueva necesita además su política RLS.
+
 ## Levantar la API
 
 ```bash
@@ -129,6 +148,28 @@ pnpm exec nx serve api
 ```
 
 Disponible en `http://localhost:3000/api`. El puerto se cambia con la variable de entorno `PORT`.
+
+### Documentación y pruebas manuales
+
+- Swagger: `http://localhost:3000/api/docs` (OpenAPI en `/api/docs-json`).
+- Postman: importa [la colección](docs/postman/inventia.postman_collection.json), define `rootUsername` y `rootPassword` en sus variables y ejecuta las carpetas en orden. Crea datos de ejemplo en la base.
+
+### Permisos por rol
+
+| Acción                                             | Administrador global                     | Administrador de comercio | Vendedor |
+| -------------------------------------------------- | ---------------------------------------- | ------------------------- | -------- |
+| Crear, editar y suspender comercios                | Sí                                       | No                        | No       |
+| Consultar comercios y puntos de venta              | Todos                                    | El suyo                   | No       |
+| Crear puntos de venta                              | Sí                                       | No                        | No       |
+| Crear usuarios                                     | Administradores de comercio y vendedores | Vendedores de su comercio | No       |
+| Activar y desactivar usuarios                      | Administradores de comercio y vendedores | Sus vendedores            | No       |
+| Asignar o reiniciar PIN                            | No                                       | Sus vendedores            | No       |
+| Asignar puntos de venta a vendedores               | Cualquier comercio                       | Su comercio               | No       |
+| Cambiar la tienda de un administrador de comercio  | Sí                                       | No                        | No       |
+| Registrar y revocar dispositivos                   | No (solo consulta)                       | Su comercio               | No       |
+| Ver la pantalla de bienvenida (`GET /api/auth/me`) | Sí                                       | Sí                        | Sí       |
+
+Nadie puede crear administradores globales desde la API. Tras 5 intentos fallidos de contraseña o PIN, el usuario se bloquea 15 minutos.
 
 ## Levantar la web
 
@@ -187,7 +228,7 @@ El resultado queda en `dist/apps/`.
 ```bash
 pnpm exec nx run-many -t lint       # análisis estático
 pnpm exec nx test web               # pruebas unitarias de un proyecto
-pnpm exec nx e2e api-e2e            # e2e de la API (la levanta automáticamente)
+pnpm exec nx e2e api-e2e            # e2e de la API (la levanta; requiere base migrada y seed)
 
 pnpm exec playwright install        # solo la primera vez
 pnpm exec nx e2e web-e2e            # e2e de la web
