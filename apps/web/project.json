@@ -19,9 +19,19 @@
           {
             "glob": "**/*",
             "input": "apps/web/public"
+          },
+          {
+            "glob": "*.png",
+            "input": "libs/ui/assets",
+            "output": "brand"
           }
         ],
-        "styles": ["apps/web/src/styles.scss"]
+        "styles": [
+          "@fontsource/roboto/400.css",
+          "@fontsource/roboto/500.css",
+          "@fontsource/roboto/700.css",
+          "apps/web/src/styles.scss"
+        ]
       },
       "configurations": {
         "production": {
@@ -60,6 +70,9 @@
         "development": {
           "buildTarget": "web:build:development"
         }
+      },
+      "options": {
+        "proxyConfig": "apps/web/proxy.conf.json"
       }
     },
     "test": {

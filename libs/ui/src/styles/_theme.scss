@@ -1,0 +1,46 @@
+@use '@angular/material' as mat;
+@use 'tokens' as t;
+
+// Tema Material 3 de Inventia. Se incluye una sola vez en los estilos globales.
+@mixin theme() {
+  html {
+    color-scheme: light;
+
+    @include mat.theme(
+      (
+        color: mat.$blue-palette,
+        typography: Roboto,
+        density: 0,
+      )
+    );
+    @include mat.theme-overrides(
+      (
+        primary: t.$primary,
+        on-primary: t.$surface,
+        primary-container: t.$primary-soft,
+        on-primary-container: t.$navy,
+        tertiary: t.$success-strong,
+        on-tertiary: t.$surface,
+        error: t.$error,
+        surface: t.$surface,
+        on-surface: t.$text,
+        on-surface-variant: t.$text-muted,
+        background: t.$background,
+        on-background: t.$text,
+        outline: #6b7280,
+        outline-variant: t.$border,
+      )
+    );
+
+    --inv-navy: #{t.$navy};
+    --inv-primary-strong: #{t.$primary-strong};
+    --inv-success: #{t.$success};
+    --inv-success-strong: #{t.$success-strong};
+    --inv-success-soft: #{t.$success-soft};
+    --inv-background: #{t.$background};
+    --inv-warning: #{t.$warning};
+    --inv-warning-strong: #{t.$warning-strong};
+    --inv-warning-soft: #{t.$warning-soft};
+    --inv-error-soft: #{t.$error-soft};
+  }
+}

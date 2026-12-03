@@ -1,0 +1,25 @@
+// Colores de marca de Inventia, compartidos entre la web y la app móvil.
+// Las variantes "strong" existen para texto: el verde y el amarillo base no
+// alcanzan el contraste mínimo (4.5:1) sobre fondos claros.
+$primary: #2563eb;
+$primary-strong: #1d4ed8;
+$primary-soft: #dbeafe;
+$navy: #172b4d; // tono oscuro del logo
+
+$success: #10b981;
+$success-strong: #047857;
+$success-soft: #d1fae5;
+
+$text: #1f2937;
+$text-muted: #4b5563;
+$border: #d1d5db;
+
+$background: #f3f4f6;
+$surface: #ffffff;
+
+$warning: #f59e0b;
+$warning-strong: #92400e;
+$warning-soft: #fffbeb;
+
+$error: #b91c1c;
+$error-soft: #fef2f2;

@@ -1,0 +1,25 @@
+ion-toolbar {
+  --background: var(--inv-navy);
+  --color: #fff;
+
+  ion-button {
+    --color: #fff;
+  }
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+h2 {
+  margin: 24px 16px 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.state {
+  padding: 48px 24px;
+  text-align: center;
+}

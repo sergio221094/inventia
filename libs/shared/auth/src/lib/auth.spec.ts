@@ -1,7 +1,85 @@
-import { auth } from './auth';
+import {
+  HttpClient,
+  provideHttpClient,
+  withInterceptors,
+} from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { authInterceptor } from './auth.interceptor';
+import { AuthService } from './auth.service';
+import type { Session } from './auth.models';
 
-describe('auth', () => {
-  it('should work', () => {
-    expect(auth()).toEqual('auth');
+const session = (n: number): Session => ({
+  accessToken: `access-${n}`,
+  refreshToken: `refresh-${n}`,
+  user: { id: '1', username: 'ana', fullName: 'Ana', role: 'seller' },
+});
+
+describe('autenticación', () => {
+  let auth: AuthService;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: 'login', children: [] }]),
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    auth = TestBed.inject(AuthService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  const login = (remember: boolean) => {
+    auth.login('ana', 'clave', remember).subscribe();
+    http.expectOne('/api/auth/login').flush(session(1));
+  };
+
+  it('guarda la sesión según "mantener la sesión iniciada"', () => {
+    login(false);
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(1);
+    login(true);
+    expect(localStorage.length).toBe(1);
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('renueva una sola vez ante varios 401 y reintenta', () => {
+    login(true);
+    const client = TestBed.inject(HttpClient);
+    client.get('/api/a').subscribe();
+    client.get('/api/b').subscribe();
+    for (const url of ['/api/a', '/api/b']) {
+      http.expectOne(url).flush(null, { status: 401, statusText: 'x' });
+    }
+    http.expectOne('/api/auth/refresh').flush(session(2));
+    for (const url of ['/api/a', '/api/b']) {
+      const retry = http.expectOne(url);
+      expect(retry.request.headers.get('Authorization')).toBe(
+        'Bearer access-2',
+      );
+      retry.flush({});
+    }
+  });
+
+  it('cierra la sesión si la renovación es rechazada', () => {
+    login(true);
+    auth.me().subscribe({ error: () => undefined });
+    http
+      .expectOne('/api/auth/me')
+      .flush(null, { status: 401, statusText: 'x' });
+    http
+      .expectOne('/api/auth/refresh')
+      .flush(null, { status: 401, statusText: 'x' });
+    expect(auth.session()).toBeNull();
   });
 });

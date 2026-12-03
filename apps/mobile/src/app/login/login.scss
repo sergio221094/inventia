@@ -1,0 +1,168 @@
+ion-content {
+  --background: var(--inv-surface);
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 90% 25%, rgb(16 185 129 / 45%), transparent 40%),
+    linear-gradient(160deg, var(--inv-navy), var(--inv-primary-strong));
+}
+
+.brand {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--ion-safe-area-top, 0px) + 32px) 24px 32px;
+  color: #fff;
+  text-align: center;
+
+  img {
+    padding: 4px;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgb(0 0 0 / 25%);
+  }
+
+  &__name {
+    margin: 16px 0 4px;
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+
+  &__claim {
+    margin: 0;
+    opacity: 0.9;
+  }
+}
+
+.sheet {
+  flex: none;
+  padding: 28px 24px calc(var(--ion-safe-area-bottom, 0px) + 24px);
+  border-radius: 28px 28px 0 0;
+  background: var(--inv-surface);
+  text-align: center;
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+ion-input {
+  --border-radius: 8px;
+  --highlight-color-focused: var(--ion-color-primary);
+  --highlight-color-valid: var(--ion-color-primary);
+  min-height: 56px;
+}
+
+ion-checkbox {
+  min-height: 48px;
+}
+
+.submit {
+  min-height: 52px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.subtitle,
+.help {
+  color: var(--inv-text-muted);
+}
+
+.subtitle {
+  margin: 0 0 24px;
+}
+
+.help {
+  margin: 20px 0 0;
+  font-size: 0.875rem;
+}
+
+.alert {
+  max-width: 420px;
+  margin: 0 auto 16px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--inv-error);
+  border-radius: 8px;
+  background: var(--inv-error-soft);
+  color: var(--inv-error);
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.alert--warning {
+  border-color: var(--inv-warning);
+  background: var(--inv-warning-soft);
+  color: var(--inv-warning-strong);
+}
+
+// Tablet o ventana ancha: marca y formulario centrados, como una sola tarjeta.
+@media (width >= 600px) {
+  .screen {
+    align-items: center;
+    justify-content: center;
+    padding: 32px 0;
+    box-sizing: border-box;
+  }
+
+  .brand {
+    flex: none;
+  }
+
+  .sheet {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 480px;
+    padding: 32px;
+    border-radius: 28px;
+    box-shadow: 0 20px 48px rgb(0 0 0 / 25%);
+  }
+}
+
+// Teléfonos bajos: se compacta la marca para que "Ingresar" quede a la vista.
+@media (width < 600px) and (height <= 700px) {
+  .brand {
+    padding-block: calc(var(--ion-safe-area-top, 0px) + 12px) 12px;
+
+    img {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+    }
+
+    &__name {
+      margin-top: 8px;
+      font-size: 1.35rem;
+    }
+
+    &__claim {
+      display: none;
+    }
+  }
+
+  .sheet {
+    padding-top: 20px;
+  }
+
+  .subtitle {
+    margin-bottom: 16px;
+  }
+}

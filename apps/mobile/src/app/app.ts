@@ -1,13 +1,31 @@
 import { Component } from '@angular/core';
-import { RouterModule } from '@angular/router';
-import { NxWelcome } from './nx-welcome';
+import {
+  Capacitor,
+  SystemBarType,
+  SystemBars,
+  SystemBarsStyle,
+} from '@capacitor/core';
+import { IonApp, IonRouterOutlet } from '@ionic/angular';
 
 @Component({
-  imports: [NxWelcome, RouterModule],
+  imports: [IonApp, IonRouterOutlet],
   selector: 'app-root',
-  templateUrl: './app.html',
-  styleUrl: './app.scss',
+  template: '<ion-app><ion-router-outlet /></ion-app>',
 })
 export class App {
-  protected title = 'mobile';
+  constructor() {
+    if (!Capacitor.isNativePlatform()) return;
+    // Arriba el fondo es azul oscuro; abajo, claro.
+    void SystemBars.setStyle({
+      style: SystemBarsStyle.Dark,
+      bar: SystemBarType.StatusBar,
+    });
+    // iOS ignora "bar": una segunda llamada pisaría el estilo de arriba.
+    if (Capacitor.getPlatform() === 'android') {
+      void SystemBars.setStyle({
+        style: SystemBarsStyle.Light,
+        bar: SystemBarType.NavigationBar,
+      });
+    }
+  }
 }

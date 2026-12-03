@@ -1,0 +1,112 @@
+<main class="page">
+  <section class="brand" aria-label="Qué es Inventia">
+    <div class="brand__content">
+      <p class="brand__name">Inventia</p>
+      <h2>Tu inventario y tus ventas, bajo control.</h2>
+      <ul>
+        <li>Sabe cuánto vendiste, estés o no en el local.</li>
+        <li>Conoce cuánto ganas con cada lote.</li>
+        <li>Repón a tiempo lo que se está acabando.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="access">
+    <div class="card">
+      <img
+        src="brand/logo.png"
+        alt="Logo de Inventia"
+        width="112"
+        height="112"
+      />
+      <h1>Iniciar sesión</h1>
+      <p class="subtitle">Ingresa con tu usuario y contraseña.</p>
+
+      @if (error(); as problem) {
+      <p
+        class="alert"
+        [class.alert--warning]="problem.kind === 'warning'"
+        role="alert"
+      >
+        {{ problem.message }}
+      </p>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>Usuario</mat-label>
+          <input
+            matInput
+            formControlName="username"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="50"
+            required
+          />
+          <mat-error>Escribe tu usuario.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input
+            matInput
+            formControlName="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            autocomplete="current-password"
+            maxlength="128"
+            required
+            (keydown)="checkCapsLock($event)"
+            (keyup)="checkCapsLock($event)"
+          />
+          <button
+            matIconButton
+            matSuffix
+            type="button"
+            (click)="showPassword.set(!showPassword())"
+            [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            [attr.aria-pressed]="showPassword()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+              @if (showPassword()) {
+              <path d="M4 4l16 16" />
+              }
+            </svg>
+          </button>
+          <mat-error>Escribe tu contraseña.</mat-error>
+        </mat-form-field>
+
+        @if (capsLock()) {
+        <p class="caps" role="status">Bloq Mayús está activado.</p>
+        }
+
+        <mat-checkbox formControlName="remember"
+          >Mantener la sesión iniciada</mat-checkbox
+        >
+
+        <button
+          matButton="filled"
+          class="submit"
+          type="submit"
+          [disabled]="loading()"
+        >
+          @if (loading()) {
+          <mat-spinner diameter="20" aria-label="Ingresando" />
+          } @else { Ingresar }
+        </button>
+      </form>
+
+      <p class="help">¿Olvidaste tu contraseña? Contacta a tu administrador.</p>
+    </div>
+  </section>
+</main>
