@@ -1,0 +1,52 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/configuracion" aria-label="Volver" />
+    </ion-buttons>
+    <ion-title>Cierre de sesión</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (state() === 'loading') {
+  <div class="state"><ion-spinner aria-label="Cargando" /></div>
+  } @else if (state() === 'failed') {
+  <div class="state">
+    <p role="alert">No pudimos cargar la configuración.</p>
+    <ion-button (click)="load()">Reintentar</ion-button>
+  </div>
+  } @else {
+  <ion-card>
+    <ion-card-content>
+      <form [formGroup]="idle.group" (ngSubmit)="save()" novalidate>
+        <h2>Configuración general</h2>
+        <p>{{ scope }}</p>
+        @if (personalized()) {
+        <p>
+          <strong>Tienes una configuración personalizada</strong>, que prevalece
+          sobre esta.
+        </p>
+        }
+        <app-idle-fields [group]="idle.group" />
+        @if (saved()) {
+        <p class="message" role="status">Configuración guardada.</p>
+        } @if (error()) {
+        <p class="message message--error" role="alert">{{ error() }}</p>
+        }
+        <ion-button type="submit" expand="block" [disabled]="saving()">
+          Guardar
+        </ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
+  <ion-card>
+    <ion-card-content>
+      <h2>Configuración por usuario</h2>
+      <p>Define un cierre distinto para un usuario en particular.</p>
+      <ion-button fill="outline" expand="block" (click)="openUsers()">
+        Configurar usuarios
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+  }
+</ion-content>

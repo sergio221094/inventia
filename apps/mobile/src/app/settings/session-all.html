@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button
+        defaultHref="/configuracion/sesion/usuarios"
+        aria-label="Volver"
+      />
+    </ion-buttons>
+    <ion-title>Cambio para todos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (state() === 'loading') {
+  <div class="state"><ion-spinner aria-label="Cargando" /></div>
+  } @else if (state() === 'failed') {
+  <div class="state">
+    <p role="alert">No pudimos cargar los usuarios.</p>
+    <ion-button (click)="load()">Reintentar</ion-button>
+  </div>
+  } @else {
+  <ion-card>
+    <ion-card-content>
+      <form [formGroup]="idle.group" (ngSubmit)="apply()" novalidate>
+        <p>
+          Alcanza a todos los usuarios del listado ({{ total() }}). No cambia tu
+          propia configuración.
+        </p>
+        <app-idle-fields [group]="idle.group" />
+        @if (message()) {
+        <p class="message" role="status">{{ message() }}</p>
+        } @if (error()) {
+        <p class="message message--error" role="alert">{{ error() }}</p>
+        }
+        <ion-button type="submit" expand="block" [disabled]="saving()">
+          Aplicar a todos
+        </ion-button>
+        <ion-button
+          fill="outline"
+          expand="block"
+          class="ion-text-wrap"
+          [disabled]="saving()"
+          (click)="reset()"
+        >
+          Todos con la general
+        </ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
+  }
+</ion-content>

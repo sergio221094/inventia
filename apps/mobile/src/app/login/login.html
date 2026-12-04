@@ -12,10 +12,16 @@
     </header>
 
     <main class="sheet">
+      @if (knownUser(); as known) {
+      <h1>Hola, {{ firstName() }}</h1>
+      <p class="subtitle">
+        {{ usePin() ? 'Ingresa tu PIN.' : 'Ingresa tu contraseña.' }}
+        <span class="account">Usuario: {{ known.username }}</span>
+      </p>
+      } @else {
       <h1>Iniciar sesión</h1>
       <p class="subtitle">Ingresa con tu usuario y contraseña.</p>
-
-      @if (error(); as problem) {
+      } @if (error(); as problem) {
       <p
         class="alert"
         [class.alert--warning]="problem.kind === 'warning'"
@@ -23,9 +29,40 @@
       >
         {{ problem.message }}
       </p>
-      }
-
+      } @else if (expired()) {
+      <p class="alert alert--warning" role="status">
+        Tu sesión se cerró por inactividad. Ingresa de nuevo para continuar.
+      </p>
+      } @if (usePin()) {
+      <form [formGroup]="pinForm" (ngSubmit)="submitPin()" novalidate>
+        <ion-input
+          class="pin"
+          formControlName="pin"
+          type="password"
+          label="PIN"
+          labelPlacement="floating"
+          fill="outline"
+          inputmode="numeric"
+          autocomplete="off"
+          enterkeyhint="go"
+          [maxlength]="4"
+          errorText="Escribe los 4 dígitos de tu PIN."
+        />
+        <ion-button
+          class="submit"
+          type="submit"
+          expand="block"
+          shape="round"
+          [disabled]="loading()"
+        >
+          @if (loading()) {
+          <ion-spinner name="crescent" aria-label="Ingresando" />
+          } @else { Ingresar }
+        </ion-button>
+      </form>
+      } @else {
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @if (!knownUser()) {
         <ion-input
           formControlName="username"
           label="Usuario"
@@ -38,6 +75,7 @@
           [maxlength]="50"
           errorText="Escribe tu usuario."
         />
+        }
 
         <ion-input
           formControlName="password"
@@ -56,14 +94,6 @@
           />
         </ion-input>
 
-        <ion-checkbox
-          formControlName="remember"
-          labelPlacement="end"
-          justify="start"
-        >
-          Mantener la sesión iniciada
-        </ion-checkbox>
-
         <ion-button
           class="submit"
           type="submit"
@@ -76,6 +106,22 @@
           } @else { Ingresar }
         </ion-button>
       </form>
+      } @if (knownUser()) {
+      <div class="options">
+        @if (hasPin()) {
+        <ion-button fill="clear" [disabled]="loading()" (click)="togglePin()">
+          {{ usePin() ? 'Usar contraseña' : 'Usar PIN' }}
+        </ion-button>
+        }
+        <ion-button
+          fill="clear"
+          [disabled]="loading()"
+          (click)="useAnotherAccount()"
+        >
+          Entrar con otra cuenta
+        </ion-button>
+      </div>
+      }
 
       <p class="help">¿Olvidaste tu contraseña? Contacta a tu administrador.</p>
     </main>

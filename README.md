@@ -1,6 +1,6 @@
 # Inventia
 
-Inventia es un servicio en la nube (SaaS) de inventario y punto de venta para negocios pequeños: el vendedor cobra desde el celular o el computador del negocio y el dueño ve en la web cuánto vendió, cuánto ganó por lote y qué se le está acabando. La app móvil se publicará como **InventiApp**.
+Inventia es un servicio en la nube (SaaS) de inventario y punto de venta para negocios pequeños: el vendedor cobra desde el celular o el computador del negocio y el dueño ve en la web cuánto vendió, cuánto ganó por lote y qué se le está acabando. La app móvil se publicará como **Inventia**.
 
 **Recomendación central:** construirlo como una sola plataforma multi-tenant (todos los clientes en la misma instalación, datos separados por negocio), no como una instancia por cliente.
 
@@ -18,7 +18,7 @@ Fase 1 en curso. La API se conecta a PostgreSQL y ya permite iniciar sesión (co
 apps/
   api/          API REST (NestJS)
   web/          Aplicación web (Angular)
-  mobile/       App móvil InventiApp (Angular + Capacitor)
+  mobile/       App móvil Inventia (Angular + Capacitor)
     android/    Proyecto nativo Android
     ios/        Proyecto nativo iOS
   api-e2e/      Pruebas de extremo a extremo de la API
@@ -172,7 +172,7 @@ Disponible en `http://localhost:3000/api`. El puerto se cambia con la variable d
 | Configurar el cierre de sesión por inactividad     | El general propio y el de cualquier otro usuario | El de su comercio y el de sus vendedores | No       |
 | Ver la pantalla de bienvenida (`GET /api/auth/me`) | Sí                                               | Sí                                       | Sí       |
 
-La configuración de sesión se puede personalizar por usuario o aplicar a todos a la vez; el cambio masivo del administrador global alcanza a todos los comercios. Las contraseñas nuevas requieren mínimo 8 caracteres, una mayúscula y un número. Nadie puede crear administradores globales desde la API. Tras 5 intentos fallidos de contraseña o PIN, el usuario se bloquea 15 minutos.
+La configuración de sesión se puede personalizar por usuario o aplicar a todos a la vez; el cambio masivo del administrador global alcanza a todos los comercios. Las contraseñas nuevas requieren mínimo 8 caracteres, una mayúscula y un número. Nadie puede crear administradores globales desde la API. Tras 5 intentos fallidos de contraseña o PIN, el usuario se bloquea 15 minutos. En la app móvil cada usuario, de cualquier rol, puede además activar un PIN personal de 4 dígitos desde Configuración (confirma con su contraseña); a los 5 PIN errados se anula y hay que ingresar con contraseña. Restablecer la contraseña o cambiar de comercio también lo anula.
 
 ## Levantar la web
 
@@ -225,7 +225,7 @@ En el teléfono las peticiones salen por la capa nativa de Capacitor (`Capacitor
 
 La app usa Ionic en modo Material Design, con los mismos colores de la web.
 
-Datos de la app: nombre `InventiApp`, identificador `co.inventia.app`.
+Datos de la app: nombre `Inventia`, identificador `co.inventia.app`.
 
 ## Compilar
 

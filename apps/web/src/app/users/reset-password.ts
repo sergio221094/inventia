@@ -1,3 +1,4 @@
+import { apiErrorMessage, User, UsersApi, newPasswordGroup } from '@org/auth';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -12,10 +13,7 @@ import { FormGroupDirective, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
-import { apiErrorMessage } from '../shared/api-error';
-import { newPasswordGroup } from './new-password';
 import { NewPasswordFields } from './new-password-fields';
-import { User, UsersApi } from './users-api';
 
 @Component({
   selector: 'app-reset-password',

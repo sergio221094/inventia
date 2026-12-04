@@ -1,3 +1,4 @@
+import { NewPasswordGroup, PASSWORD_RULES } from '@org/auth';
 import { Component, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -5,7 +6,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { startWith, switchMap } from 'rxjs';
-import { NewPasswordGroup, PASSWORD_RULES } from './new-password';
 
 @Component({
   selector: 'app-new-password-fields',

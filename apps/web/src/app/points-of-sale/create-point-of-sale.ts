@@ -1,3 +1,4 @@
+import { apiErrorMessage, Tenant, TenantsApi } from '@org/auth';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -13,8 +14,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
-import { apiErrorMessage } from '../shared/api-error';
-import { Tenant, TenantsApi } from '../tenants/tenants-api';
 
 @Component({
   selector: 'app-create-point-of-sale',

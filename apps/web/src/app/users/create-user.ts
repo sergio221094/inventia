@@ -13,7 +13,18 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
-import { AuthService, ROLE_LABELS } from '@org/auth';
+import {
+  AuthService,
+  ROLE_LABELS,
+  apiErrorMessage,
+  ManagedRole,
+  UsersApi,
+  manageableRoles,
+  PointOfSale,
+  Tenant,
+  TenantsApi,
+  newPasswordGroup,
+} from '@org/auth';
 import {
   EMPTY,
   Subject,
@@ -21,11 +32,7 @@ import {
   distinctUntilChanged,
   switchMap,
 } from 'rxjs';
-import { apiErrorMessage } from '../shared/api-error';
-import { PointOfSale, Tenant, TenantsApi } from '../tenants/tenants-api';
-import { newPasswordGroup } from './new-password';
 import { NewPasswordFields } from './new-password-fields';
-import { ManagedRole, UsersApi, manageableRoles } from './users-api';
 
 @Component({
   selector: 'app-create-user',

@@ -9,8 +9,8 @@ import {
   ROLE_LABELS,
   SessionSettingsService,
   UserSessionSettings,
+  filterByName,
 } from '@org/auth';
-import { filterByName } from '../shared/search';
 import { ApplyToAll } from './apply-to-all';
 
 @Component({

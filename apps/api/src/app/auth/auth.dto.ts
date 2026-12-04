@@ -43,3 +43,32 @@ export class RefreshDto {
   @MaxLength(100)
   refreshToken!: string;
 }
+
+const DEVICE_PIN = /^\d{4}$/;
+const DEVICE_PIN_MESSAGE = 'El PIN debe tener 4 dígitos.';
+
+export class DeviceTokenDto {
+  @ApiProperty({ description: 'Token entregado al activar el PIN.' })
+  @IsString()
+  @IsNotEmpty({ message: 'El token del dispositivo es obligatorio.' })
+  @MaxLength(100)
+  deviceToken!: string;
+}
+
+export class DevicePinLoginDto extends DeviceTokenDto {
+  @ApiProperty({ example: '4821' })
+  @Matches(DEVICE_PIN, { message: DEVICE_PIN_MESSAGE })
+  pin!: string;
+}
+
+export class DevicePinSetupDto {
+  @ApiProperty({ description: 'Contraseña actual, para confirmar.' })
+  @IsString()
+  @IsNotEmpty({ message: 'La contraseña es obligatoria.' })
+  @MaxLength(128)
+  password!: string;
+
+  @ApiProperty({ example: '4821' })
+  @Matches(DEVICE_PIN, { message: DEVICE_PIN_MESSAGE })
+  pin!: string;
+}

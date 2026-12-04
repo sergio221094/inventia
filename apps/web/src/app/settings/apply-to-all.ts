@@ -4,10 +4,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { SessionSettingsService, UserSessionSettings } from '@org/auth';
-import { apiErrorMessage } from '../shared/api-error';
+import {
+  SessionSettingsService,
+  UserSessionSettings,
+  apiErrorMessage,
+  idleForm,
+} from '@org/auth';
 import { IdleFields } from './idle-fields';
-import { idleForm } from './idle-form';
 
 /** Cambio masivo. Siempre pide confirmación: reemplaza las personalizadas. */
 @Component({

@@ -1,7 +1,14 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Actor } from '../access/actor';
-import { LoginDto, PinLoginDto, RefreshDto } from './auth.dto';
+import {
+  DevicePinLoginDto,
+  DevicePinSetupDto,
+  DeviceTokenDto,
+  LoginDto,
+  PinLoginDto,
+  RefreshDto,
+} from './auth.dto';
 import { AuthService } from './auth.service';
 import { CurrentActor, Public } from './decorators';
 
@@ -24,6 +31,39 @@ export class AuthController {
   @ApiOperation({ summary: 'Ingresar con PIN en un dispositivo autorizado' })
   loginWithPin(@Body() body: PinLoginDto) {
     return this.auth.loginWithPin(body.deviceToken, body.username, body.pin);
+  }
+
+  @Public()
+  @Post('login/device-pin')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Ingresar con el PIN personal del teléfono',
+    description: 'Tras 5 PIN errados se anula y responde 410.',
+  })
+  loginWithDevicePin(@Body() body: DevicePinLoginDto) {
+    return this.auth.loginWithDevicePin(body.deviceToken, body.pin);
+  }
+
+  @Post('device-pin')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Activar un PIN personal en este teléfono',
+    description: 'El deviceToken se muestra una sola vez.',
+  })
+  createDevicePin(
+    @CurrentActor() actor: Actor,
+    @Body() body: DevicePinSetupDto,
+  ) {
+    return this.auth.createDevicePin(actor, body.password, body.pin);
+  }
+
+  // Público: quien tiene el token puede anularlo, también sin sesión.
+  @Public()
+  @Post('device-pin/revoke')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Anular el PIN personal de un teléfono' })
+  revokeDevicePin(@Body() body: DeviceTokenDto) {
+    return this.auth.revokeDevicePin(body.deviceToken);
   }
 
   @Public()

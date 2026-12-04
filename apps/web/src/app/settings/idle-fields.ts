@@ -3,8 +3,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { IDLE_MINUTES } from '@org/auth';
-import type { IdleFormGroup } from './idle-form';
+import { IDLE_MINUTES, type IdleFormGroup } from '@org/auth';
 
 @Component({
   selector: 'app-idle-fields',

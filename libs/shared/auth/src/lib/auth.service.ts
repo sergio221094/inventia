@@ -15,6 +15,13 @@ const ACTIVITY_KEY = 'inventia.lastActivity';
 const EXPIRED_KEY = 'inventia.expiredByInactivity';
 // Sobrevive al cierre de sesión: solo se borra al cambiar de cuenta.
 const KNOWN_USER_KEY = 'inventia.knownUser';
+const DEVICE_PIN_KEY = 'inventia.devicePin';
+
+/** El PIN no se guarda: solo el token que lo identifica en la API. */
+interface DevicePin {
+  userId: string;
+  deviceToken: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -45,7 +52,58 @@ export class AuthService {
 
   /** El dispositivo vuelve a quedar como nuevo. */
   forgetKnownUser(): void {
+    this.dropDevicePin();
     localStorage.removeItem(KNOWN_USER_KEY);
+  }
+
+  /** Si el usuario conocido tiene un PIN activo en este dispositivo. */
+  hasDevicePin(): boolean {
+    const pin = this.devicePin();
+    return pin !== null && pin.userId === this.knownUser()?.id;
+  }
+
+  /** Activa o cambia el PIN del usuario de la sesión. */
+  enableDevicePin(password: string, pin: string) {
+    const userId = this.session()?.user.id as string;
+    return this.api
+      .post<{ deviceToken: string }>('/auth/device-pin', { password, pin })
+      .pipe(
+        tap(({ deviceToken }) => {
+          this.dropDevicePin(); // el anterior deja de servir
+          localStorage.setItem(
+            DEVICE_PIN_KEY,
+            JSON.stringify({ userId, deviceToken }),
+          );
+        }),
+      );
+  }
+
+  disableDevicePin() {
+    return this.api
+      .post('/auth/device-pin/revoke', {
+        deviceToken: this.devicePin()?.deviceToken,
+      })
+      .pipe(tap(() => localStorage.removeItem(DEVICE_PIN_KEY)));
+  }
+
+  loginWithDevicePin(pin: string) {
+    return this.api
+      .post<Session>('/auth/login/device-pin', {
+        deviceToken: this.devicePin()?.deviceToken,
+        pin,
+      })
+      .pipe(
+        tap({
+          next: (session) => {
+            this.save(session, false, Date.now());
+            this.rememberUser(session.user);
+          },
+          error: ({ status }: HttpErrorResponse) => {
+            // La API ya anuló el PIN.
+            if (status === 410) localStorage.removeItem(DEVICE_PIN_KEY);
+          },
+        }),
+      );
   }
 
   /** El token de renovación sirve una sola vez: las llamadas se comparten. */
@@ -132,7 +190,23 @@ export class AuthService {
     }
   }
 
+  private devicePin(): DevicePin | null {
+    const raw = localStorage.getItem(DEVICE_PIN_KEY);
+    return raw ? (JSON.parse(raw) as DevicePin) : null;
+  }
+
+  /** Lo quita del dispositivo y avisa a la API, aunque no responda. */
+  private dropDevicePin(): void {
+    if (!this.devicePin()) return;
+    this.disableDevicePin().subscribe({ error: () => undefined });
+    localStorage.removeItem(DEVICE_PIN_KEY);
+  }
+
   private rememberUser({ id, username, fullName }: SessionUser): void {
+    // El PIN de otra persona no se hereda.
+    if (this.devicePin() && this.devicePin()?.userId !== id) {
+      this.dropDevicePin();
+    }
     localStorage.setItem(
       KNOWN_USER_KEY,
       JSON.stringify({ id, username, fullName }),

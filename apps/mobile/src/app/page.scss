@@ -1,0 +1,101 @@
+ion-toolbar {
+  --background: var(--inv-navy);
+  --color: #fff;
+
+  ion-back-button {
+    --color: #fff;
+  }
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+ion-toggle {
+  width: 100%;
+  min-height: 48px;
+  white-space: normal;
+}
+
+.state {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.empty {
+  padding: 0 24px;
+  text-align: center;
+}
+
+// Datos a la izquierda, uno por línea, y el botón a la derecha.
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  span {
+    display: block;
+    line-height: 1.6;
+  }
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+ion-input,
+ion-select {
+  --border-radius: 8px;
+  min-height: 56px;
+}
+
+ion-button {
+  margin: 0;
+  text-transform: none;
+}
+
+.message {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--inv-success);
+
+  &--error {
+    border-color: var(--inv-error);
+    background: var(--inv-error-soft);
+    color: var(--inv-error);
+  }
+}
+
+.top {
+  padding: 12px 10px 0;
+}
+
+// Botones de una tarjeta, apilados a la derecha.
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hint {
+  margin: -8px 0 0;
+  font-size: 0.875rem;
+}

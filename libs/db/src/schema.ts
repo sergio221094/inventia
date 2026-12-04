@@ -184,6 +184,33 @@ export const refreshTokens = pgTable(
   ],
 );
 
+// ---------- PIN personal de acceso (app móvil) ----------
+
+// Lo configura cada usuario en su teléfono; distinto del PIN que el comercio
+// asigna a sus vendedores para los dispositivos autorizados.
+export const userDevicePins = pgTable(
+  'user_device_pins',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // Nulo solo para el administrador global.
+    tenantId: uuid('tenant_id').references(() => tenants.id, {
+      onDelete: 'cascade',
+    }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    // SHA-256 del token que guarda el teléfono.
+    tokenHash: text('token_hash').notNull(),
+    pinHash: text('pin_hash').notNull(), // Argon2id
+    failedAttempts: integer('failed_attempts').notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [
+    unique('user_device_pins_token_hash_uq').on(t.tokenHash),
+    index('user_device_pins_user_idx').on(t.userId),
+  ],
+);
+
 // ---------- Configuración de sesión ----------
 
 export const sessionSettings = pgTable(

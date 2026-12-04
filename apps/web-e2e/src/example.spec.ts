@@ -699,7 +699,7 @@ test('aplica la misma configuración a todos, con confirmación', async ({
   const apply = page.getByRole('button', { name: 'Aplicar a todos' });
   await page.getByLabel('Minutos de inactividad').fill('25');
   await apply.click();
-  await expect(page.getByText('de 2 usuarios. ¿Continuar?')).toBeVisible();
+  await expect(page.getByText('de todos los usuarios del listado (2). ¿Continuar?')).toBeVisible();
   await page.getByRole('button', { name: 'Cancelar' }).click();
   expect(calls).toEqual([]);
 

@@ -8,6 +8,7 @@ import { hash } from '@node-rs/argon2';
 import {
   pointsOfSale,
   refreshTokens,
+  userDevicePins,
   userPointsOfSale,
   users,
   type Database,
@@ -217,6 +218,8 @@ export class UsersService {
         .where(eq(users.id, id))
         .returning();
       if (moves || (toggles && !user.active)) await closeSessions(tx, id);
+      // El PIN queda ligado al comercio anterior: se vuelve a configurar.
+      if (moves) await removeDevicePins(tx, id);
       if (data.pointOfSaleIds) {
         await replacePointsOfSale(tx, user, data.pointOfSaleIds);
       }
@@ -240,6 +243,7 @@ export class UsersService {
         })
         .where(eq(users.id, id));
       await closeSessions(tx, id);
+      await removeDevicePins(tx, id);
     });
   }
 
@@ -293,6 +297,7 @@ export class UsersService {
       }
       // Pertenece a un solo comercio: la asignación reemplaza la anterior.
       await closeSessions(tx, id);
+      await removeDevicePins(tx, id);
       const [user] = await tx
         .update(users)
         .set({ tenantId, updatedAt: new Date() })
@@ -331,6 +336,10 @@ export class UsersService {
       }
     });
   }
+}
+
+function removeDevicePins(tx: Tx, userId: string) {
+  return tx.delete(userDevicePins).where(eq(userDevicePins.userId, userId));
 }
 
 function closeSessions(tx: Tx, userId: string) {

@@ -1,5 +1,7 @@
 import {
+  BadRequestException,
   ForbiddenException,
+  GoneException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -10,6 +12,7 @@ import {
   pointsOfSale,
   refreshTokens,
   tenants,
+  userDevicePins,
   userPointsOfSale,
   users,
   type Database,
@@ -32,6 +35,10 @@ const BAD_PASSWORD = 'Usuario o contraseña incorrectos.';
 const BAD_PIN = 'Usuario o PIN incorrectos.';
 const BAD_SESSION = 'La sesión no es válida o ya venció.';
 const BAD_DEVICE = 'Dispositivo no autorizado o revocado.';
+const PIN_GONE = 'El PIN ya no está disponible. Ingresa con tu contraseña.';
+const LOCKED =
+  'Usuario bloqueado temporalmente por intentos fallidos. Intenta en 15 minutos.';
+const MAX_PIN_ATTEMPTS = 5;
 
 type Attempt<T> =
   { ok: true; value: T } | { ok: false; error: UnauthorizedException };
@@ -84,6 +91,93 @@ export class AuthService {
       'pinHash',
       BAD_PIN,
       device.id,
+    );
+  }
+
+  /** Activa un PIN en el teléfono de quien ya ingresó, confirmando su clave. */
+  async createDevicePin(actor: Actor, password: string, pin: string) {
+    const pinHash = await hash(pin);
+    const deviceToken = newToken();
+    const error = await this.database.withContext(
+      dbContext(actor),
+      async (tx) => {
+        const [user] = await tx
+          .select()
+          .from(users)
+          .where(eq(users.id, actor.id))
+          .for('update');
+        if (user.lockedUntil && user.lockedUntil > new Date()) return LOCKED;
+        if (!(await verify(user.passwordHash, password))) {
+          // No se lanza aquí: la transacción debe confirmar el contador.
+          await tx.execute(sql`SELECT auth_register_failed_login(${user.id})`);
+          return 'La contraseña no es correcta.';
+        }
+        await tx.insert(userDevicePins).values({
+          tenantId: actor.tenantId,
+          userId: actor.id,
+          tokenHash: hashToken(deviceToken),
+          pinHash,
+        });
+        return null;
+      },
+    );
+    // 400 y no 401: la sesión sigue siendo válida.
+    if (error) throw new BadRequestException(error);
+    return { deviceToken };
+  }
+
+  async loginWithDevicePin(deviceToken: string, pin: string) {
+    const found = await this.findDevicePin(deviceToken);
+    if (!found) throw new GoneException(PIN_GONE);
+
+    const result = await this.database.withContext(
+      dbContext({ tenantId: found.tenant_id }),
+      async (tx) => {
+        // La fila queda bloqueada: los intentos en paralelo no esquivan el límite.
+        const [device] = await tx
+          .select()
+          .from(userDevicePins)
+          .where(eq(userDevicePins.id, found.id))
+          .for('update');
+        if (!device) return { error: new GoneException(PIN_GONE) };
+        const same = eq(userDevicePins.id, device.id);
+
+        if (!(await verify(device.pinHash, pin))) {
+          const failedAttempts = device.failedAttempts + 1;
+          const left = MAX_PIN_ATTEMPTS - failedAttempts;
+          if (left <= 0) {
+            await tx.delete(userDevicePins).where(same);
+            return { error: new GoneException(PIN_GONE) };
+          }
+          await tx
+            .update(userDevicePins)
+            .set({ failedAttempts, updatedAt: new Date() })
+            .where(same);
+          return {
+            error: new UnauthorizedException(
+              `PIN incorrecto. Intentos restantes: ${left}.`,
+            ),
+          };
+        }
+
+        const user = await this.activeUser(tx, device.userId);
+        await tx
+          .update(userDevicePins)
+          .set({ failedAttempts: 0, updatedAt: new Date() })
+          .where(same);
+        return { session: await this.openSession(tx, user) };
+      },
+    );
+    if (result.error) throw result.error;
+    return result.session;
+  }
+
+  async revokeDevicePin(deviceToken: string): Promise<void> {
+    const found = await this.findDevicePin(deviceToken);
+    if (!found) return;
+    await this.database.withContext(
+      dbContext({ tenantId: found.tenant_id }),
+      (tx) => tx.delete(userDevicePins).where(eq(userDevicePins.id, found.id)),
     );
   }
 
@@ -223,9 +317,7 @@ export class AuthService {
         if (user.lockedUntil && user.lockedUntil > new Date()) {
           return {
             ok: false,
-            error: new UnauthorizedException(
-              'Usuario bloqueado temporalmente por intentos fallidos. Intenta en 15 minutos.',
-            ),
+            error: new UnauthorizedException(LOCKED),
           };
         }
         if (!(await verify(stored, secret))) {
@@ -312,6 +404,14 @@ export class AuthService {
         user.tenantId,
       ),
     };
+  }
+
+  private async findDevicePin(token: string) {
+    const { rows } = await this.database.db.execute<{
+      id: string;
+      tenant_id: string | null;
+    }>(sql`SELECT * FROM auth_find_device_pin(${hashToken(token)})`);
+    return rows[0];
   }
 
   private async findSession(token: string) {

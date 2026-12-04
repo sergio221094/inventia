@@ -5,12 +5,18 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
-import { AuthService, ROLE_LABELS } from '@org/auth';
+import {
+  AuthService,
+  ROLE_LABELS,
+  filterByName,
+  User,
+  UsersApi,
+  manageableRoles,
+  Tenant,
+  TenantsApi,
+} from '@org/auth';
 import { forkJoin, of } from 'rxjs';
 import { ListHeader } from '../shared/list-header';
-import { filterByName } from '../shared/search';
-import { Tenant, TenantsApi } from '../tenants/tenants-api';
-import { User, UsersApi, manageableRoles } from './users-api';
 
 @Component({
   selector: 'app-user-list',

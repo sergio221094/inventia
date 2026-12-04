@@ -5,10 +5,13 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
-import { AuthService, SessionSettingsService } from '@org/auth';
-import { apiErrorMessage } from '../shared/api-error';
+import {
+  AuthService,
+  SessionSettingsService,
+  apiErrorMessage,
+  idleForm,
+} from '@org/auth';
 import { IdleFields } from './idle-fields';
-import { idleForm } from './idle-form';
 
 @Component({
   selector: 'app-settings',

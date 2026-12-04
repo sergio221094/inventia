@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ApiService } from '@org/auth';
+import { ApiService } from './api.service';
 
 export interface Tenant {
   id: string;

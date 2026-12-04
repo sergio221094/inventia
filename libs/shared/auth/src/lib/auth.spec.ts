@@ -95,4 +95,27 @@ describe('autenticación', () => {
     auth.forgetKnownUser();
     expect(auth.knownUser()).toBeNull();
   });
+
+  it('activa el PIN, ingresa con él y lo descarta si la API lo anuló', () => {
+    login(false);
+    auth.enableDevicePin('clave', '4821').subscribe();
+    http.expectOne('/api/auth/device-pin').flush({ deviceToken: 'd1' });
+    expect(auth.hasDevicePin()).toBe(true);
+
+    auth.loginWithDevicePin('0000').subscribe({ error: () => undefined });
+    const attempt = http.expectOne('/api/auth/login/device-pin');
+    expect(attempt.request.body).toEqual({ deviceToken: 'd1', pin: '0000' });
+    attempt.flush(null, { status: 410, statusText: 'x' });
+    expect(auth.hasDevicePin()).toBe(false);
+  });
+
+  it('al cambiar de cuenta anula también el PIN', () => {
+    login(false);
+    auth.enableDevicePin('clave', '4821').subscribe();
+    http.expectOne('/api/auth/device-pin').flush({ deviceToken: 'd1' });
+    auth.forgetKnownUser();
+    http.expectOne('/api/auth/device-pin/revoke').flush(null);
+    expect(auth.hasDevicePin()).toBe(false);
+    expect(auth.knownUser()).toBeNull();
+  });
 });

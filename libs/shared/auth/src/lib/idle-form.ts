@@ -1,7 +1,8 @@
 import { DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { IDLE_MINUTES, SessionSettings } from '@org/auth';
+import type { SessionSettings } from './auth.models';
+import { IDLE_MINUTES } from './session-settings';
 
 /** Formulario del cierre por inactividad. Llamar en un contexto de inyección. */
 export function idleForm() {
@@ -28,8 +29,18 @@ export function idleForm() {
     .pipe(takeUntilDestroyed(destroyRef))
     .subscribe(toggleMinutes);
 
+  const group = new FormGroup({ idleLogout, idleMinutes });
+
   return {
-    group: new FormGroup({ idleLogout, idleMinutes }),
+    group,
+    /** Los campos numéricos de Ionic entregan texto. */
+    value(): SessionSettings {
+      const raw = group.getRawValue();
+      return {
+        idleLogout: raw.idleLogout,
+        idleMinutes: Number(raw.idleMinutes),
+      };
+    },
     show(settings: SessionSettings): void {
       stored = settings.idleMinutes;
       idleLogout.setValue(settings.idleLogout);

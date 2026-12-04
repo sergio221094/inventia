@@ -12,11 +12,14 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
-import { SessionSettingsService, UserSessionSettings } from '@org/auth';
+import {
+  SessionSettingsService,
+  UserSessionSettings,
+  apiErrorMessage,
+  idleForm,
+} from '@org/auth';
 import { Observable } from 'rxjs';
-import { apiErrorMessage } from '../shared/api-error';
 import { IdleFields } from './idle-fields';
-import { idleForm } from './idle-form';
 
 @Component({
   selector: 'app-settings-user',

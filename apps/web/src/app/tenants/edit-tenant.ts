@@ -1,3 +1,4 @@
+import { apiErrorMessage, Tenant, TenantsApi } from '@org/auth';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -14,8 +15,6 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
-import { apiErrorMessage } from '../shared/api-error';
-import { Tenant, TenantsApi } from '../tenants/tenants-api';
 
 @Component({
   selector: 'app-edit-tenant',

@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { ApiService, Role, SessionUser } from '@org/auth';
+import { ApiService } from './api.service';
+import type { Role, SessionUser } from './auth.models';
 
 export type ManagedRole = Exclude<Role, 'platform_admin'>;
 

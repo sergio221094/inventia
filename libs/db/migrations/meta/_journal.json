@@ -50,6 +50,20 @@
       "when": 1796396829563,
       "tag": "0006_user_session_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796408220379,
+      "tag": "0007_user_device_pins",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796408221255,
+      "tag": "0008_user_device_pins_rls",
+      "breakpoints": true
     }
   ]
 }

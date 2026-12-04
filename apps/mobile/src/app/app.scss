@@ -1,0 +1,14 @@
+ion-menu ion-toolbar {
+  --background: var(--inv-navy);
+  --color: #fff;
+}
+
+ion-footer {
+  padding-bottom: var(--ion-safe-area-bottom, 0px);
+  border-top: 1px solid rgb(0 0 0 / 12%);
+  background: var(--ion-background-color);
+
+  svg {
+    margin-inline-end: 16px;
+  }
+}

@@ -16,11 +16,17 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { RouterLink } from '@angular/router';
-import { AuthService, ROLE_LABELS } from '@org/auth';
+import {
+  AuthService,
+  ROLE_LABELS,
+  apiErrorMessage,
+  User,
+  UserChanges,
+  UsersApi,
+  Tenant,
+  TenantsApi,
+} from '@org/auth';
 import { forkJoin, map, of, switchMap } from 'rxjs';
-import { apiErrorMessage } from '../shared/api-error';
-import { Tenant, TenantsApi } from '../tenants/tenants-api';
-import { User, UserChanges, UsersApi } from './users-api';
 
 /** Datos de un usuario, salvo la contraseña. */
 @Component({
