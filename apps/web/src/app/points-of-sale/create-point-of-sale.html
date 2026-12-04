@@ -1,0 +1,58 @@
+<a routerLink="/comercios/puntos-de-venta">← Puntos de venta</a>
+<h1>Crear punto de venta</h1>
+
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <form
+      #formView="ngForm"
+      [formGroup]="form"
+      (ngSubmit)="submit(formView)"
+      novalidate
+    >
+      <mat-form-field appearance="outline">
+        <mat-label>Comercio</mat-label>
+        <mat-select formControlName="tenantId" required>
+          @for (tenant of tenants(); track tenant.id) {
+          <mat-option [value]="tenant.id">
+            {{ tenant.name }} @if (tenant.status === 'suspended') { (suspendido)
+            }
+          </mat-option>
+          }
+        </mat-select>
+        <mat-error>Selecciona el comercio.</mat-error>
+      </mat-form-field>
+
+      @if (tenantsFailed()) {
+      <p class="error" role="alert">No pudimos cargar los comercios.</p>
+      <button matButton="outlined" type="button" (click)="loadTenants()">
+        Reintentar
+      </button>
+      } @else if (tenants()?.length === 0) {
+      <p role="status">
+        Aún no hay comercios. Crea uno antes de agregar puntos de venta.
+      </p>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre del punto de venta</mat-label>
+        <input matInput formControlName="name" maxlength="120" required />
+        <mat-error>Escribe el nombre del punto de venta.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Dirección (opcional)</mat-label>
+        <input matInput formControlName="address" maxlength="200" />
+      </mat-form-field>
+
+      @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+      } @if (created()) {
+      <p role="status">Punto de venta "{{ created() }}" creado.</p>
+      }
+
+      <button matButton="filled" type="submit" [disabled]="saving()">
+        Crear
+      </button>
+    </form>
+  </mat-card-content>
+</mat-card>

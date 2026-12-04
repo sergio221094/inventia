@@ -46,11 +46,11 @@ describe('autenticación', () => {
 
   it('guarda la sesión según "mantener la sesión iniciada"', () => {
     login(false);
-    expect(localStorage.length).toBe(0);
-    expect(sessionStorage.length).toBe(1);
+    expect(localStorage.getItem('inventia.session')).toBeNull();
+    expect(sessionStorage.getItem('inventia.session')).not.toBeNull();
     login(true);
-    expect(localStorage.length).toBe(1);
-    expect(sessionStorage.length).toBe(0);
+    expect(localStorage.getItem('inventia.session')).not.toBeNull();
+    expect(sessionStorage.getItem('inventia.session')).toBeNull();
   });
 
   it('renueva una sola vez ante varios 401 y reintenta', () => {
@@ -81,5 +81,18 @@ describe('autenticación', () => {
       .expectOne('/api/auth/refresh')
       .flush(null, { status: 401, statusText: 'x' });
     expect(auth.session()).toBeNull();
+  });
+
+  it('recuerda al usuario del dispositivo hasta cambiar de cuenta', () => {
+    login(false);
+    auth.logout();
+    http.expectOne('/api/auth/logout').flush(null);
+    expect(auth.knownUser()).toEqual({
+      id: '1',
+      username: 'ana',
+      fullName: 'Ana',
+    });
+    auth.forgetKnownUser();
+    expect(auth.knownUser()).toBeNull();
   });
 });

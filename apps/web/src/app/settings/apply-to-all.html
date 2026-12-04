@@ -1,0 +1,54 @@
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <form [formGroup]="idle.group" (ngSubmit)="ask('apply')" novalidate>
+      <h2>Cambio para todos</h2>
+      <p class="muted">
+        Alcanza a todos los usuarios del listado ({{ total() }}), sin importar
+        la búsqueda. No cambia tu propia configuración.
+      </p>
+
+      <app-idle-fields [group]="idle.group" />
+
+      @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+      } @if (message()) {
+      <p role="status">{{ message() }}</p>
+      } @if (pending(); as action) {
+      <div role="group" aria-label="Confirmar cambio">
+        <p>
+          <strong>
+            {{ action === 'apply' ? 'Se reemplazará la configuración de ' : 'Se
+            quitará la configuración personalizada de ' }}{{ total() }}
+            usuarios. ¿Continuar?
+          </strong>
+        </p>
+        <div class="actions">
+          <button
+            matButton="filled"
+            type="button"
+            [disabled]="saving()"
+            (click)="confirm()"
+          >
+            Confirmar
+          </button>
+          <button
+            matButton="outlined"
+            type="button"
+            [disabled]="saving()"
+            (click)="pending.set(null)"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+      } @else {
+      <div class="actions">
+        <button matButton="filled" type="submit">Aplicar a todos</button>
+        <button matButton="outlined" type="button" (click)="ask('reset')">
+          Todos con la configuración general
+        </button>
+      </div>
+      }
+    </form>
+  </mat-card-content>
+</mat-card>

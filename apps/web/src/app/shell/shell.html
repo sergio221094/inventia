@@ -1,0 +1,76 @@
+<mat-sidenav-container>
+  <mat-sidenav #menu mode="over">
+    <mat-nav-list aria-label="Menú principal">
+      <a
+        mat-list-item
+        routerLink="/usuarios"
+        routerLinkActive
+        #newUser="routerLinkActive"
+        [activated]="newUser.isActive"
+        (click)="menu.close()"
+      >
+        Gestión de usuarios
+      </a>
+      @if (isPlatformAdmin) {
+      <a
+        mat-list-item
+        routerLink="/comercios"
+        routerLinkActive
+        #tenants="routerLinkActive"
+        [activated]="tenants.isActive"
+        (click)="menu.close()"
+      >
+        Gestión de comercios
+      </a>
+      }
+      <a
+        mat-list-item
+        routerLink="/configuraciones"
+        routerLinkActive
+        #settings="routerLinkActive"
+        [activated]="settings.isActive"
+        (click)="menu.close()"
+      >
+        Configuraciones
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar>
+      @if (showMenu) {
+      <button
+        matIconButton
+        type="button"
+        aria-label="Abrir menú"
+        [attr.aria-expanded]="menu.opened"
+        (click)="menu.toggle()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      }
+      <a class="home" routerLink="/">
+        <img src="brand/logo.png" alt="" width="40" height="40" />
+        <span>Inventia</span>
+      </a>
+      <button matButton="outlined" type="button" (click)="logout()">
+        Cerrar sesión
+      </button>
+    </mat-toolbar>
+
+    <main>
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

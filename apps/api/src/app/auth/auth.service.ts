@@ -19,6 +19,7 @@ import { and, asc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { dbContext, type Actor, type Role } from '../access/actor';
 import { hashToken, newToken } from '../common/secrets';
 import { InjectDatabase } from '../database/database.module';
+import { findUserSessionSettings } from '../session-settings/session-settings.query';
 
 export interface AccessPayload {
   sub: string;
@@ -164,7 +165,13 @@ export class AuthService {
           pointsOfSale,
           eq(pointsOfSale.id, userPointsOfSale.pointOfSaleId),
         )
-        .where(eq(userPointsOfSale.userId, actor.id))
+        // Un punto de venta suspendido conserva la asignación, sin mostrarse.
+        .where(
+          and(
+            eq(userPointsOfSale.userId, actor.id),
+            eq(pointsOfSale.active, true),
+          ),
+        )
         .orderBy(asc(pointsOfSale.name));
 
       return {
@@ -172,6 +179,11 @@ export class AuthService {
         user,
         tenant: tenant ?? null,
         pointsOfSale: assigned,
+        sessionSettings: await findUserSessionSettings(
+          tx,
+          actor.id,
+          actor.tenantId,
+        ),
       };
     });
   }
@@ -294,6 +306,11 @@ export class AuthService {
       accessToken: await this.jwt.signAsync(payload),
       refreshToken,
       user,
+      sessionSettings: await findUserSessionSettings(
+        tx,
+        user.id,
+        user.tenantId,
+      ),
     };
   }
 

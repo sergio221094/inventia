@@ -1,6 +1,8 @@
 import type { Actor } from './actor';
 import {
   assertCanChangeStatus,
+  assertCanConfigureUser,
+  assertCanEditUser,
   assertCanManagePin,
   assertCanReceivePointOfSale,
   assertCanReceiveTenant,
@@ -13,6 +15,37 @@ const admin: Actor = { id: 'a', role: 'tenant_admin', tenantId: 't1' };
 const seller: Actor = { id: 's', role: 'seller', tenantId: 't1' };
 
 describe('reglas por rol', () => {
+  it('limita quién modifica a quién', () => {
+    expect(() =>
+      assertCanEditUser(platform, { role: 'tenant_admin' }),
+    ).not.toThrow();
+    expect(() => assertCanEditUser(admin, { role: 'seller' })).not.toThrow();
+    expect(() => assertCanEditUser(admin, { role: 'tenant_admin' })).toThrow(
+      /solo puede modificar vendedores/,
+    );
+    expect(() =>
+      assertCanEditUser(platform, { role: 'platform_admin' }),
+    ).toThrow(/base de datos/);
+    expect(() => assertCanEditUser(seller, { role: 'seller' })).toThrow(
+      /no puede modificar/,
+    );
+  });
+
+  it('limita a quién se configura la sesión', () => {
+    const other = (role: Actor['role']) => ({ id: 'otro', role });
+    for (const role of ['platform_admin', 'tenant_admin', 'seller'] as const) {
+      expect(() => assertCanConfigureUser(platform, other(role))).not.toThrow();
+    }
+    expect(() => assertCanConfigureUser(admin, other('seller'))).not.toThrow();
+    expect(() => assertCanConfigureUser(admin, other('tenant_admin'))).toThrow(
+      /solo puede configurar a sus vendedores/,
+    );
+    expect(() => assertCanConfigureUser(seller, other('seller'))).toThrow();
+    expect(() => assertCanConfigureUser(platform, platform)).toThrow(
+      /configuración general/,
+    );
+  });
+
   it('nadie crea administradores globales', () => {
     for (const actor of [platform, admin, seller]) {
       expect(() =>

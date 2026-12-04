@@ -83,6 +83,9 @@ export const users = pgTable(
     active: boolean('active').notNull().default(true),
     failedAttempts: integer('failed_attempts').notNull().default(0),
     lockedUntil: timestamp('locked_until', { withTimezone: true }),
+    // Configuración de sesión personalizada. Nulos: usa la general.
+    idleLogout: boolean('idle_logout'),
+    idleMinutes: integer('idle_minutes'),
     ...timestamps,
   },
   (t) => [
@@ -95,6 +98,10 @@ export const users = pgTable(
       sql`(${t.role} = 'platform_admin') = (${t.tenantId} IS NULL)`,
     ),
     check('users_username_lower_ck', sql`${t.username} = lower(${t.username})`),
+    check(
+      'users_idle_settings_ck',
+      sql`(${t.idleLogout} IS NULL) = (${t.idleMinutes} IS NULL) AND ${t.idleMinutes} BETWEEN 1 AND 120`,
+    ),
   ],
 );
 
@@ -174,5 +181,29 @@ export const refreshTokens = pgTable(
   (t) => [
     unique('refresh_tokens_token_hash_uq').on(t.tokenHash),
     index('refresh_tokens_user_idx').on(t.userId),
+  ],
+);
+
+// ---------- Configuración de sesión ----------
+
+export const sessionSettings = pgTable(
+  'session_settings',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // Nulo para la configuración de los administradores globales.
+    tenantId: uuid('tenant_id').references(() => tenants.id, {
+      onDelete: 'cascade',
+    }),
+    idleLogout: boolean('idle_logout').notNull().default(true),
+    idleMinutes: integer('idle_minutes').notNull().default(3),
+    ...timestamps,
+  },
+  (t) => [
+    // Una sola fila por comercio, y una sola sin comercio.
+    unique('session_settings_tenant_uq').on(t.tenantId).nullsNotDistinct(),
+    check(
+      'session_settings_idle_minutes_ck',
+      sql`${t.idleMinutes} BETWEEN 1 AND 120`,
+    ),
   ],
 );

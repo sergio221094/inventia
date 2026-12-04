@@ -29,6 +29,27 @@
       "when": 1796333076266,
       "tag": "0003_devices_sessions_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796394521281,
+      "tag": "0004_session_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796394525347,
+      "tag": "0005_session_settings_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796396829563,
+      "tag": "0006_user_session_settings",
+      "breakpoints": true
     }
   ]
 }

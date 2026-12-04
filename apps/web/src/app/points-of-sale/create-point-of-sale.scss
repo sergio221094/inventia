@@ -1,0 +1,18 @@
+h1 {
+  font-size: 1.5rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+}
+
+p {
+  margin: 0 0 8px;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

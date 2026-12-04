@@ -9,12 +9,13 @@ import {
   IsOptional,
   IsString,
   IsUUID,
-  Length,
   Matches,
   MaxLength,
+  ValidateIf,
 } from 'class-validator';
 import { ROLES, type Role } from '../access/actor';
 import { Trim, TrimLowercase } from '../common/fields';
+import { NewPassword } from '../common/password';
 
 const PIN = /^\d{4,6}$/;
 const PIN_MESSAGE = 'El PIN debe tener entre 4 y 6 dígitos.';
@@ -42,11 +43,11 @@ export class CreateUserDto {
   @MaxLength(120)
   fullName!: string;
 
-  @ApiProperty({ example: 'clave-de-8-o-mas' })
-  @IsString()
-  @Length(8, 128, {
-    message: 'La contraseña debe tener entre 8 y 128 caracteres.',
+  @ApiProperty({
+    example: 'Clave-segura-1',
+    description: 'Mínimo 8 caracteres, con una mayúscula y un número.',
   })
+  @NewPassword()
   password!: string;
 
   @ApiPropertyOptional({
@@ -116,4 +117,61 @@ export class AssignPointOfSaleDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID(undefined, { message: 'pointOfSaleId debe ser un UUID.' })
   pointOfSaleId!: string;
+}
+
+/** Omitir un campo lo deja igual; enviarlo en null se rechaza. */
+const Optional = () => ValidateIf((_, value) => value !== undefined);
+
+export class UpdateUserDto {
+  @ApiPropertyOptional({ example: 'vendedor1' })
+  @TrimLowercase()
+  @Optional()
+  @Matches(/^[a-z0-9._-]{3,50}$/, {
+    message:
+      'El usuario debe tener de 3 a 50 caracteres: letras sin tilde, números, punto, guion o guion bajo.',
+  })
+  username?: string;
+
+  @ApiPropertyOptional({ example: 'Ana Pérez' })
+  @Trim()
+  @Optional()
+  @IsString()
+  @IsNotEmpty({ message: 'El nombre completo es obligatorio.' })
+  @MaxLength(120)
+  fullName?: string;
+
+  @ApiPropertyOptional({ example: true })
+  @Optional()
+  @IsBoolean({ message: 'active debe ser true o false.' })
+  active?: boolean;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'Solo el administrador global, para un administrador de comercio.',
+  })
+  @Optional()
+  @IsUUID(undefined, { message: 'tenantId debe ser un UUID.' })
+  tenantId?: string;
+
+  @ApiPropertyOptional({
+    type: [String],
+    format: 'uuid',
+    description: 'Solo vendedores: reemplaza sus puntos de venta.',
+  })
+  @Optional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @ArrayUnique({ message: 'Hay puntos de venta repetidos.' })
+  @IsUUID(undefined, {
+    each: true,
+    message: 'Cada punto de venta debe ser un UUID.',
+  })
+  pointOfSaleIds?: string[];
+}
+
+export class PasswordDto {
+  @ApiProperty({ example: 'Clave-segura-1' })
+  @NewPassword()
+  password!: string;
 }

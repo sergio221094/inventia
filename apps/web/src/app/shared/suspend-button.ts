@@ -1,0 +1,67 @@
+import { Component, input, output, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+
+/** Suspender pide confirmación; reactivar se aplica de inmediato. */
+@Component({
+  selector: 'app-suspend-button',
+  imports: [MatButtonModule],
+  template: `
+    @if (asking()) {
+      <div role="group" aria-label="Confirmar suspensión">
+        <p>
+          <strong>{{ warning() }}</strong>
+        </p>
+        <button
+          matButton="filled"
+          type="button"
+          [disabled]="busy()"
+          (click)="asking.set(false); changed.emit(true)"
+        >
+          Confirmar
+        </button>
+        <button matButton="outlined" type="button" (click)="asking.set(false)">
+          Cancelar
+        </button>
+      </div>
+    } @else {
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="busy()"
+        [attr.aria-label]="(suspended() ? 'Reactivar ' : 'Suspender ') + name()"
+        (click)="suspended() ? changed.emit(false) : asking.set(true)"
+      >
+        {{ suspended() ? 'Reactivar' : 'Suspender' }}
+      </button>
+    }
+  `,
+  styles: `
+    :host {
+      display: contents;
+    }
+
+    div {
+      display: flex;
+      flex-basis: 100%;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 12px;
+      text-align: right;
+    }
+
+    p {
+      flex-basis: 100%;
+      margin: 0;
+    }
+  `,
+})
+export class SuspendButton {
+  readonly name = input.required<string>();
+  readonly warning = input.required<string>();
+  readonly suspended = input.required<boolean>();
+  readonly busy = input(false);
+  /** Estado pedido: true para suspender. */
+  readonly changed = output<boolean>();
+
+  protected readonly asking = signal(false);
+}

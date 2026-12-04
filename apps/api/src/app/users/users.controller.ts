@@ -18,7 +18,9 @@ import {
   AssignTenantDto,
   CreateUserDto,
   ListUsersQuery,
+  PasswordDto,
   PinDto,
+  UpdateUserDto,
   UserStatusDto,
 } from './users.dto';
 import { UsersService } from './users.service';
@@ -50,6 +52,29 @@ export class UsersController {
   @ApiOperation({ summary: 'Consultar un usuario' })
   get(@CurrentActor() actor: Actor, @UuidParam('userId') id: string) {
     return this.users.get(actor, id);
+  }
+
+  @Patch(':userId')
+  @Allow('Un vendedor no puede modificar usuarios.', ...ADMINS)
+  @ApiOperation({ summary: 'Modificar los datos de un usuario' })
+  update(
+    @CurrentActor() actor: Actor,
+    @UuidParam('userId') id: string,
+    @Body() body: UpdateUserDto,
+  ) {
+    return this.users.update(actor, id, body);
+  }
+
+  @Put(':userId/password')
+  @HttpCode(204)
+  @Allow('Un vendedor no puede restablecer contraseñas.', ...ADMINS)
+  @ApiOperation({ summary: 'Restablecer la contraseña de un usuario' })
+  resetPassword(
+    @CurrentActor() actor: Actor,
+    @UuidParam('userId') id: string,
+    @Body() body: PasswordDto,
+  ) {
+    return this.users.resetPassword(actor, id, body.password);
   }
 
   @Patch(':userId/status')

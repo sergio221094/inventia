@@ -123,3 +123,42 @@ export function assertCanManagePin(
     throw new BadRequestException('El PIN solo se asigna a vendedores.');
   }
 }
+
+/** Quién puede modificar los datos o la contraseña de otro usuario. */
+export function assertCanEditUser(actor: Actor, target: { role: Role }): void {
+  if (target.role === 'platform_admin') {
+    throw new ForbiddenException(
+      'Los administradores globales se gestionan directamente en la base de datos.',
+    );
+  }
+  if (actor.role === 'seller') {
+    throw new ForbiddenException('Un vendedor no puede modificar usuarios.');
+  }
+  if (actor.role === 'tenant_admin' && target.role !== 'seller') {
+    throw new ForbiddenException(
+      'Un administrador de comercio solo puede modificar vendedores.',
+    );
+  }
+}
+
+/** A quién se le puede personalizar la configuración de sesión. */
+export function assertCanConfigureUser(
+  actor: Actor,
+  target: { id: string; role: Role },
+): void {
+  if (actor.role === 'seller') {
+    throw new ForbiddenException(
+      'Un vendedor no puede administrar la configuración.',
+    );
+  }
+  if (actor.id === target.id) {
+    throw new BadRequestException(
+      'Tu propia configuración se cambia en la configuración general.',
+    );
+  }
+  if (actor.role === 'tenant_admin' && target.role !== 'seller') {
+    throw new ForbiddenException(
+      'Un administrador de comercio solo puede configurar a sus vendedores.',
+    );
+  }
+}

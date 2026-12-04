@@ -1,0 +1,28 @@
+mat-sidenav-container {
+  height: 100dvh;
+}
+
+mat-sidenav {
+  width: 280px;
+}
+
+mat-toolbar {
+  gap: 12px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.home {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  color: var(--inv-navy);
+  text-decoration: none;
+}
+
+main {
+  max-width: 720px;
+  margin: 32px auto;
+  padding: 0 16px;
+}

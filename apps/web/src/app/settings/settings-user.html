@@ -1,0 +1,46 @@
+<a routerLink="/configuraciones/usuarios">← Volver al listado</a>
+<h1>Configurar usuario</h1>
+
+@if (failed()) {
+<p class="error" role="alert">No pudimos cargar el usuario.</p>
+<button matButton="filled" type="button" (click)="load()">Reintentar</button>
+} @else if (user(); as current) {
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <form [formGroup]="idle.group" (ngSubmit)="save()" novalidate>
+      <p>
+        <strong>{{ current.fullName }}</strong> ({{ current.username }})
+        <br />
+        {{ current.personalized ? 'Tiene una configuración personalizada.' :
+        'Usa la configuración general.' }}
+      </p>
+
+      <app-idle-fields [group]="idle.group" />
+
+      @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+      } @if (message()) {
+      <p role="status">{{ message() }}</p>
+      }
+
+      <div class="actions">
+        <button matButton="filled" type="submit" [disabled]="saving()">
+          Guardar
+        </button>
+        @if (current.personalized) {
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="saving()"
+          (click)="reset()"
+        >
+          Usar la configuración general
+        </button>
+        }
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>
+} @else {
+<p role="status">Cargando…</p>
+}

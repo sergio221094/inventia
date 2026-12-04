@@ -1,0 +1,34 @@
+<a routerLink="/comercios/listado">← Comercios</a>
+<h1>Crear comercio</h1>
+
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <form
+      #formView="ngForm"
+      [formGroup]="form"
+      (ngSubmit)="submit(formView)"
+      novalidate
+    >
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre del comercio</mat-label>
+        <input matInput formControlName="name" maxlength="120" required />
+        <mat-error>Escribe el nombre del comercio.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>NIT o cédula (opcional)</mat-label>
+        <input matInput formControlName="taxId" maxlength="30" />
+      </mat-form-field>
+
+      @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+      } @if (created()) {
+      <p role="status">Comercio "{{ created() }}" creado.</p>
+      }
+
+      <button matButton="filled" type="submit" [disabled]="saving()">
+        Crear
+      </button>
+    </form>
+  </mat-card-content>
+</mat-card>

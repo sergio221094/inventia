@@ -157,20 +157,22 @@ Disponible en `http://localhost:3000/api`. El puerto se cambia con la variable d
 
 ### Permisos por rol
 
-| Acción                                             | Administrador global                     | Administrador de comercio | Vendedor |
-| -------------------------------------------------- | ---------------------------------------- | ------------------------- | -------- |
-| Crear, editar y suspender comercios                | Sí                                       | No                        | No       |
-| Consultar comercios y puntos de venta              | Todos                                    | El suyo                   | No       |
-| Crear puntos de venta                              | Sí                                       | No                        | No       |
-| Crear usuarios                                     | Administradores de comercio y vendedores | Vendedores de su comercio | No       |
-| Activar y desactivar usuarios                      | Administradores de comercio y vendedores | Sus vendedores            | No       |
-| Asignar o reiniciar PIN                            | No                                       | Sus vendedores            | No       |
-| Asignar puntos de venta a vendedores               | Cualquier comercio                       | Su comercio               | No       |
-| Cambiar la tienda de un administrador de comercio  | Sí                                       | No                        | No       |
-| Registrar y revocar dispositivos                   | No (solo consulta)                       | Su comercio               | No       |
-| Ver la pantalla de bienvenida (`GET /api/auth/me`) | Sí                                       | Sí                        | Sí       |
+| Acción                                             | Administrador global                             | Administrador de comercio                | Vendedor |
+| -------------------------------------------------- | ------------------------------------------------ | ---------------------------------------- | -------- |
+| Crear, editar y suspender comercios                | Sí                                               | No                                       | No       |
+| Consultar comercios y puntos de venta              | Todos                                            | El suyo                                  | No       |
+| Crear, editar y suspender puntos de venta          | Sí                                               | No                                       | No       |
+| Crear usuarios                                     | Administradores de comercio y vendedores         | Vendedores de su comercio                | No       |
+| Modificar usuarios y restablecer contraseñas       | Administradores de comercio y vendedores         | Sus vendedores                           | No       |
+| Activar y desactivar usuarios                      | Administradores de comercio y vendedores         | Sus vendedores                           | No       |
+| Asignar o reiniciar PIN                            | No                                               | Sus vendedores                           | No       |
+| Asignar puntos de venta a vendedores               | Cualquier comercio                               | Su comercio                              | No       |
+| Cambiar la tienda de un administrador de comercio  | Sí                                               | No                                       | No       |
+| Registrar y revocar dispositivos                   | No (solo consulta)                               | Su comercio                              | No       |
+| Configurar el cierre de sesión por inactividad     | El general propio y el de cualquier otro usuario | El de su comercio y el de sus vendedores | No       |
+| Ver la pantalla de bienvenida (`GET /api/auth/me`) | Sí                                               | Sí                                       | Sí       |
 
-Nadie puede crear administradores globales desde la API. Tras 5 intentos fallidos de contraseña o PIN, el usuario se bloquea 15 minutos.
+La configuración de sesión se puede personalizar por usuario o aplicar a todos a la vez; el cambio masivo del administrador global alcanza a todos los comercios. Las contraseñas nuevas requieren mínimo 8 caracteres, una mayúscula y un número. Nadie puede crear administradores globales desde la API. Tras 5 intentos fallidos de contraseña o PIN, el usuario se bloquea 15 minutos.
 
 ## Levantar la web
 

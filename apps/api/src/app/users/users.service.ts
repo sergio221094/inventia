@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -16,6 +17,7 @@ import { and, asc, eq, inArray } from 'drizzle-orm';
 import { dbContext, type Actor } from '../access/actor';
 import {
   assertCanChangeStatus,
+  assertCanEditUser,
   assertCanManagePin,
   assertCanReceivePointOfSale,
   assertCanReceiveTenant,
@@ -24,7 +26,7 @@ import {
 } from '../access/policy';
 import { InjectDatabase } from '../database/database.module';
 import { findTenant } from '../tenants/tenants.service';
-import type { CreateUserDto, ListUsersQuery } from './users.dto';
+import type { CreateUserDto, ListUsersQuery, UpdateUserDto } from './users.dto';
 
 type UserRow = typeof users.$inferSelect;
 
@@ -34,6 +36,8 @@ function toView({
   pinHash,
   failedAttempts: _attempts,
   lockedUntil: _locked,
+  idleLogout: _idleLogout,
+  idleMinutes: _idleMinutes,
   ...user
 }: UserRow) {
   return { ...user, hasPin: pinHash !== null };
@@ -104,6 +108,28 @@ async function assign(tx: Tx, user: UserRow, pointOfSaleId: string) {
   });
 }
 
+async function replacePointsOfSale(tx: Tx, user: UserRow, ids: string[]) {
+  assertCanReceivePointOfSale(user);
+  const current = (await assignedPointsOfSale(tx, [user.id])).map(
+    (item) => item.id,
+  );
+  const removed = current.filter((id) => !ids.includes(id));
+  if (removed.length) {
+    await tx
+      .delete(userPointsOfSale)
+      .where(
+        and(
+          eq(userPointsOfSale.userId, user.id),
+          inArray(userPointsOfSale.pointOfSaleId, removed),
+        ),
+      );
+  }
+  // Las que ya tenía no se vuelven a validar ni a insertar.
+  for (const id of ids.filter((id) => !current.includes(id))) {
+    await assign(tx, user, id);
+  }
+}
+
 @Injectable()
 export class UsersService {
   constructor(@InjectDatabase() private readonly database: Database) {}
@@ -155,6 +181,65 @@ export class UsersService {
     return this.database.withContext(dbContext(actor), async (tx) => {
       const [view] = await withPointsOfSale(tx, [await findUser(tx, id)]);
       return view;
+    });
+  }
+
+  /** Todos los cambios se aplican juntos, o ninguno. */
+  update(actor: Actor, id: string, data: UpdateUserDto) {
+    return this.database.withContext(dbContext(actor), async (tx) => {
+      const current = await findUser(tx, id);
+      assertCanEditUser(actor, current);
+
+      const moves =
+        data.tenantId !== undefined && data.tenantId !== current.tenantId;
+      if (moves) {
+        if (actor.role !== 'platform_admin') {
+          throw new ForbiddenException(
+            'Solo el administrador global puede asignar una tienda a un usuario.',
+          );
+        }
+        assertCanReceiveTenant(current);
+        await findTenant(tx, data.tenantId as string);
+      }
+      const toggles =
+        data.active !== undefined && data.active !== current.active;
+
+      const [user] = await tx
+        .update(users)
+        .set({
+          username: data.username,
+          fullName: data.fullName,
+          tenantId: data.tenantId,
+          active: data.active,
+          ...(toggles ? { failedAttempts: 0, lockedUntil: null } : {}),
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, id))
+        .returning();
+      if (moves || (toggles && !user.active)) await closeSessions(tx, id);
+      if (data.pointOfSaleIds) {
+        await replacePointsOfSale(tx, user, data.pointOfSaleIds);
+      }
+      const [view] = await withPointsOfSale(tx, [user]);
+      return view;
+    });
+  }
+
+  /** Cambia la contraseña, desbloquea y cierra las sesiones abiertas. */
+  async resetPassword(actor: Actor, id: string, password: string) {
+    const passwordHash = await hash(password);
+    await this.database.withContext(dbContext(actor), async (tx) => {
+      assertCanEditUser(actor, await findUser(tx, id));
+      await tx
+        .update(users)
+        .set({
+          passwordHash,
+          failedAttempts: 0,
+          lockedUntil: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, id));
+      await closeSessions(tx, id);
     });
   }
 

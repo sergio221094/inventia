@@ -1,0 +1,38 @@
+<a routerLink="/comercios/puntos-de-venta">← Puntos de venta</a>
+<h1>Modificar punto de venta</h1>
+
+@if (failed()) {
+<p class="error" role="alert">No pudimos cargar el punto de venta.</p>
+<button matButton="filled" type="button" (click)="load()">Reintentar</button>
+} @else if (current(); as item) {
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <p>Comercio: <strong>{{ item.tenantName }}</strong></p>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre del punto de venta</mat-label>
+        <input matInput formControlName="name" maxlength="120" required />
+        <mat-error>Escribe el nombre del punto de venta.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Dirección (opcional)</mat-label>
+        <input matInput formControlName="address" maxlength="200" />
+      </mat-form-field>
+
+      @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+      } @if (saved()) {
+      <p role="status">Cambios guardados.</p>
+      }
+
+      <button matButton="filled" type="submit" [disabled]="saving()">
+        Guardar cambios
+      </button>
+    </form>
+  </mat-card-content>
+</mat-card>
+} @else {
+<p role="status">Cargando…</p>
+}
