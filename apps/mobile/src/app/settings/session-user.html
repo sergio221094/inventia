@@ -1,0 +1,56 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button
+        defaultHref="/configuracion/sesion/usuarios"
+        aria-label="Volver"
+      />
+    </ion-buttons>
+    <ion-title>Configurar usuario</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (state() === 'loading') {
+  <div class="state"><ion-spinner aria-label="Cargando" /></div>
+  } @else if (state() === 'failed') {
+  <div class="state">
+    <p role="alert">No pudimos cargar el usuario.</p>
+    <ion-button (click)="load()">Reintentar</ion-button>
+  </div>
+  } @else { @if (user(); as current) {
+  <ion-card>
+    <ion-card-content>
+      <form [formGroup]="idle.group" (ngSubmit)="save()" novalidate>
+        <div class="info">
+          <h2>{{ current.fullName }}</h2>
+          <span>Usuario: {{ current.username }}</span>
+          <span>
+            {{ current.personalized ? 'Tiene una configuración personalizada.' :
+            'Usa la configuración general.' }}
+          </span>
+        </div>
+        <app-idle-fields [group]="idle.group" />
+        @if (message()) {
+        <p class="message" role="status">{{ message() }}</p>
+        } @if (error()) {
+        <p class="message message--error" role="alert">{{ error() }}</p>
+        }
+        <ion-button type="submit" expand="block" [disabled]="saving()">
+          Guardar
+        </ion-button>
+        @if (current.personalized) {
+        <ion-button
+          fill="outline"
+          expand="block"
+          [disabled]="saving()"
+          (click)="reset()"
+        >
+          Usar la configuración general
+        </ion-button>
+        }
+      </form>
+    </ion-card-content>
+  </ion-card>
+  } }
+</ion-content>

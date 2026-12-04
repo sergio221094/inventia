@@ -1,0 +1,49 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/comercios/listado" aria-label="Volver" />
+    </ion-buttons>
+    <ion-title>Modificar comercio</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (failed()) {
+  <div class="state">
+    <p role="alert">No pudimos cargar el comercio.</p>
+    <ion-button (click)="load()">Reintentar</ion-button>
+  </div>
+  } @else if (current(); as item) {
+  <ion-card>
+    <ion-card-content>
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <ion-input
+          formControlName="name"
+          label="Nombre del comercio"
+          labelPlacement="floating"
+          fill="outline"
+          [maxlength]="120"
+          errorText="Escribe el nombre del comercio."
+        />
+        <ion-input
+          formControlName="taxId"
+          label="NIT o cédula (opcional)"
+          labelPlacement="floating"
+          fill="outline"
+          [maxlength]="30"
+        />
+        @if (saved()) {
+        <p class="message" role="status">Cambios guardados.</p>
+        } @if (error()) {
+        <p class="message message--error" role="alert">{{ error() }}</p>
+        }
+        <ion-button type="submit" expand="block" [disabled]="saving()">
+          Guardar cambios
+        </ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
+  } @else {
+  <div class="state"><ion-spinner aria-label="Cargando" /></div>
+  }
+</ion-content>

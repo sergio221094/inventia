@@ -1,0 +1,21 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button aria-label="Abrir menú" />
+    </ion-buttons>
+    <ion-title>Configuración</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-list [inset]="true">
+    @for (option of options; track option.url) {
+    <ion-item [button]="true" [detail]="true" (click)="open(option.url)">
+      <ion-label>
+        <h2>{{ option.title }}</h2>
+        <p>{{ option.detail }}</p>
+      </ion-label>
+    </ion-item>
+    }
+  </ion-list>
+</ion-content>

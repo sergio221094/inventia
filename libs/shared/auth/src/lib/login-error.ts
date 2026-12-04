@@ -10,8 +10,9 @@ export function toLoginError({ status, error }: HttpErrorResponse): LoginError {
   const detail: unknown = error?.message;
   const message = Array.isArray(detail) ? detail.join(' ') : detail;
 
-  if ([400, 401, 403].includes(status) && typeof message === 'string') {
-    const blocked = status === 403 || message.includes('bloqueado');
+  if ([400, 401, 403, 410].includes(status) && typeof message === 'string') {
+    const blocked =
+      status === 403 || status === 410 || message.includes('bloqueado');
     return { kind: blocked ? 'warning' : 'error', message };
   }
   return {

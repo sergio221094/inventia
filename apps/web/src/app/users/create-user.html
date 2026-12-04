@@ -1,0 +1,103 @@
+<a routerLink="/usuarios">← Gestión de usuarios</a>
+<h1>{{ isPlatformAdmin ? 'Crear usuario' : 'Crear vendedor' }}</h1>
+
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <form
+      #formView="ngForm"
+      [formGroup]="form"
+      (ngSubmit)="submit(formView)"
+      novalidate
+    >
+      @if (isPlatformAdmin) {
+      <mat-form-field appearance="outline">
+        <mat-label>Rol</mat-label>
+        <mat-select formControlName="role" required>
+          @for (role of roles; track role) {
+          <mat-option [value]="role"> {{ roleLabels[role] }} </mat-option>
+          }
+        </mat-select>
+        <mat-error>Selecciona el rol.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Comercio</mat-label>
+        <mat-select formControlName="tenantId" required>
+          @for (tenant of tenants(); track tenant.id) {
+          <mat-option [value]="tenant.id">
+            {{ tenant.name }} @if (tenant.status === 'suspended') { (suspendido)
+            }
+          </mat-option>
+          }
+        </mat-select>
+        <mat-error>Selecciona el comercio.</mat-error>
+      </mat-form-field>
+
+      @if (tenantsFailed()) {
+      <p class="error" role="alert">No pudimos cargar los comercios.</p>
+      <button matButton="outlined" type="button" (click)="loadTenants()">
+        Reintentar
+      </button>
+      } @else if (tenants()?.length === 0) {
+      <p role="status">
+        Aún no hay comercios. Crea uno antes de agregar usuarios.
+      </p>
+      } } @if (form.controls.role.value === 'seller') {
+      <mat-form-field appearance="outline">
+        <mat-label>Puntos de venta (opcional)</mat-label>
+        <mat-select formControlName="pointOfSaleIds" multiple>
+          @for (point of points(); track point.id) {
+          <mat-option [value]="point.id">{{ point.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>
+          @if (isPlatformAdmin && !form.controls.tenantId.value) { Selecciona
+          primero el comercio. } @else if (points()?.length === 0) { Este
+          comercio no tiene puntos de venta activos. } @else { Puedes elegir
+          varios. }
+        </mat-hint>
+      </mat-form-field>
+
+      @if (pointsFailed()) {
+      <p class="error" role="alert">No pudimos cargar los puntos de venta.</p>
+      <button matButton="outlined" type="button" (click)="loadPoints()">
+        Reintentar
+      </button>
+      } }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre completo</mat-label>
+        <input matInput formControlName="fullName" maxlength="120" required />
+        <mat-error>Escribe el nombre completo.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Usuario</mat-label>
+        <input
+          matInput
+          formControlName="username"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          maxlength="50"
+          required
+        />
+        <mat-error>
+          De 3 a 50 caracteres: letras sin tilde, números, punto o guiones.
+        </mat-error>
+      </mat-form-field>
+
+      <app-new-password-fields [group]="form.controls.credentials" />
+
+      @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+      } @if (created()) {
+      <p role="status">Usuario "{{ created() }}" creado.</p>
+      }
+
+      <button matButton="filled" type="submit" [disabled]="saving()">
+        Crear
+      </button>
+    </form>
+  </mat-card-content>
+</mat-card>

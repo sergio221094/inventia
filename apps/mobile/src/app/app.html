@@ -1,0 +1,45 @@
+<ion-app>
+  <ion-menu content-id="main" [disabled]="!menuEnabled()">
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Menú</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <ion-list>
+        @for (option of options(); track option.url) {
+        <ion-menu-toggle [autoHide]="false">
+          <ion-item [button]="true" [detail]="false" (click)="open(option.url)">
+            <ion-label>{{ option.label }}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+        }
+      </ion-list>
+    </ion-content>
+    <ion-footer>
+      <ion-list lines="none">
+        <ion-menu-toggle [autoHide]="false">
+          <ion-item [button]="true" [detail]="false" (click)="logout()">
+            <svg
+              slot="start"
+              viewBox="0 0 24 24"
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            <ion-label>Cerrar sesión</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+      </ion-list>
+    </ion-footer>
+  </ion-menu>
+  <ion-router-outlet id="main" />
+</ion-app>

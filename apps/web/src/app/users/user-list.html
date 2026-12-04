@@ -1,0 +1,69 @@
+<a routerLink="/">← Volver al inicio</a>
+<app-list-header
+  heading="Gestión de usuarios"
+  createLink="/usuarios/nuevo"
+  createLabel="Crear usuario"
+/>
+
+@if (failed()) {
+<p class="error" role="alert">No pudimos cargar los usuarios.</p>
+<button matButton="filled" type="button" (click)="load()">Reintentar</button>
+} @else if (users() === null) {
+<p role="status">Cargando…</p>
+} @else {
+<mat-form-field appearance="outline" class="search">
+  <mat-label>Buscar por nombre o usuario</mat-label>
+  <input
+    #box
+    matInput
+    type="search"
+    autocomplete="off"
+    (input)="search.set(box.value)"
+  />
+</mat-form-field>
+
+<ul class="list" aria-label="Usuarios">
+  @for (user of results(); track user.id) {
+  <li>
+    <mat-card appearance="outlined">
+      <mat-card-content class="item">
+        <div class="info">
+          <h2>{{ user.fullName }}</h2>
+          <p class="muted details">
+            <span>Usuario: {{ user.username }}</span>
+            <span>Rol: {{ roleLabels[user.role] }}</span>
+            @if (tenantName(user.tenantId); as tenant) {
+            <span>Comercio: {{ tenant }}</span>
+            } @if (!user.active) {
+            <span>Estado: <strong>Inactivo</strong></span>
+            }
+          </p>
+        </div>
+        <div class="actions">
+          <a
+            matButton="filled"
+            [routerLink]="['/usuarios', user.id]"
+            [attr.aria-label]="'Modificar a ' + user.fullName"
+          >
+            Modificar
+          </a>
+          <a
+            matButton="outlined"
+            [routerLink]="['/usuarios', user.id, 'contrasena']"
+            [attr.aria-label]="'Restablecer contraseña de ' + user.fullName"
+          >
+            Restablecer contraseña
+          </a>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </li>
+  }
+</ul>
+
+@if (!results().length) {
+<p role="status">
+  {{ users()?.length ? 'Ningún usuario coincide con la búsqueda.' : 'Aún no hay
+  usuarios.' }}
+</p>
+} }

@@ -1,0 +1,78 @@
+h1 {
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 420px;
+}
+
+.search {
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+p {
+  margin: 4px 0 12px;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
+
+.section {
+  margin: 24px 0 12px;
+}
+
+/* Tarjeta de listado: datos a la izquierda y botones a la derecha. */
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.info {
+  flex: 1 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  margin: 4px 0 0;
+
+  span {
+    display: block;
+    line-height: 1.6;
+  }
+}
+
+.item .actions {
+  justify-content: flex-end;
+  margin-left: auto;
+}

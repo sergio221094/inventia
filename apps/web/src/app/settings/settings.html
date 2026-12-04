@@ -1,0 +1,45 @@
+<a routerLink="/">← Volver al inicio</a>
+<h1>Configuraciones</h1>
+
+@if (state() === 'loading') {
+<p role="status">Cargando…</p>
+} @else if (state() === 'failed') {
+<p role="alert">No pudimos cargar la configuración.</p>
+<button matButton="filled" type="button" (click)="load()">Reintentar</button>
+} @else {
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <form [formGroup]="idle.group" (ngSubmit)="save()" novalidate>
+      <h2>Configuración general de sesión</h2>
+      <p class="note">{{ scope }}</p>
+      @if (personalized()) {
+      <p class="note">
+        <strong>Tienes una configuración personalizada</strong>, que prevalece
+        sobre esta.
+      </p>
+      }
+
+      <app-idle-fields [group]="idle.group" />
+
+      <button matButton="filled" type="submit" [disabled]="saving()">
+        Guardar
+      </button>
+      @if (saved()) {
+      <p role="status">Configuración guardada.</p>
+      } @if (error()) {
+      <p role="alert">{{ error() }}</p>
+      }
+    </form>
+  </mat-card-content>
+</mat-card>
+
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <h2>Configuración por usuario</h2>
+    <p class="note">Define un cierre distinto para un usuario en particular.</p>
+    <a matButton="outlined" routerLink="/configuraciones/usuarios">
+      Configurar usuarios
+    </a>
+  </mat-card-content>
+</mat-card>
+}

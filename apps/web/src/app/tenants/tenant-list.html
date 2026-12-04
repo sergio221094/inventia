@@ -1,0 +1,73 @@
+<a routerLink="/comercios">← Gestión de comercios</a>
+<app-list-header
+  heading="Comercios"
+  createLink="/comercios/nuevo"
+  createLabel="Crear comercio"
+/>
+
+@if (failed()) {
+<p class="error" role="alert">No pudimos cargar los comercios.</p>
+<button matButton="filled" type="button" (click)="load()">Reintentar</button>
+} @else if (tenants() === null) {
+<p role="status">Cargando…</p>
+} @else {
+<mat-form-field appearance="outline" class="search">
+  <mat-label>Buscar por nombre o NIT</mat-label>
+  <input
+    #box
+    matInput
+    type="search"
+    autocomplete="off"
+    (input)="search.set(box.value)"
+  />
+</mat-form-field>
+
+@if (error()) {
+<p class="error" role="alert">{{ error() }}</p>
+}
+
+<ul class="list" aria-label="Comercios">
+  @for (tenant of results(); track tenant.id) {
+  <li>
+    <mat-card appearance="outlined">
+      <mat-card-content class="item">
+        <div class="info">
+          <h2>{{ tenant.name }}</h2>
+          <p class="muted details">
+            <span
+              >{{ tenant.taxId ? 'NIT o cédula: ' + tenant.taxId : 'Sin NIT o
+              cédula' }}</span
+            >
+            @if (tenant.status === 'suspended') {
+            <span>Estado: <strong>Suspendido</strong></span>
+            }
+          </p>
+        </div>
+        <div class="actions">
+          <a
+            matButton="filled"
+            [routerLink]="['/comercios/listado', tenant.id]"
+            [attr.aria-label]="'Modificar ' + tenant.name"
+          >
+            Modificar
+          </a>
+          <app-suspend-button
+            [name]="tenant.name"
+            warning="Sus usuarios no podrán ingresar mientras esté suspendido. ¿Continuar?"
+            [suspended]="tenant.status === 'suspended'"
+            [busy]="busy() === tenant.id"
+            (changed)="suspend(tenant.id, $event)"
+          />
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </li>
+  }
+</ul>
+
+@if (!results().length) {
+<p role="status">
+  {{ tenants()?.length ? 'Ningún comercio coincide con la búsqueda.' : 'Aún no
+  hay comercios.' }}
+</p>
+} }

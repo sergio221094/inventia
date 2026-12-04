@@ -5,7 +5,7 @@ import {
 } from '@angular/core';
 import { RouteReuseStrategy, provideRouter } from '@angular/router';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
-import { API_URL, authInterceptor } from '@org/auth';
+import { API_URL, authInterceptor, provideIdleLogout } from '@org/auth';
 import { apiUrl } from './api-url';
 import { appRoutes } from './app.routes';
 
@@ -18,5 +18,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(appRoutes),
     provideHttpClient(withInterceptors([authInterceptor])),
     { provide: API_URL, useFactory: apiUrl },
+    provideIdleLogout(),
   ],
 };

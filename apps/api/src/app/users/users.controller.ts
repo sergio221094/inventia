@@ -18,7 +18,8 @@ import {
   AssignTenantDto,
   CreateUserDto,
   ListUsersQuery,
-  PinDto,
+  PasswordDto,
+  UpdateUserDto,
   UserStatusDto,
 } from './users.dto';
 import { UsersService } from './users.service';
@@ -52,6 +53,29 @@ export class UsersController {
     return this.users.get(actor, id);
   }
 
+  @Patch(':userId')
+  @Allow('Un vendedor no puede modificar usuarios.', ...ADMINS)
+  @ApiOperation({ summary: 'Modificar los datos de un usuario' })
+  update(
+    @CurrentActor() actor: Actor,
+    @UuidParam('userId') id: string,
+    @Body() body: UpdateUserDto,
+  ) {
+    return this.users.update(actor, id, body);
+  }
+
+  @Put(':userId/password')
+  @HttpCode(204)
+  @Allow('Un vendedor no puede restablecer contraseñas.', ...ADMINS)
+  @ApiOperation({ summary: 'Restablecer la contraseña de un usuario' })
+  resetPassword(
+    @CurrentActor() actor: Actor,
+    @UuidParam('userId') id: string,
+    @Body() body: PasswordDto,
+  ) {
+    return this.users.resetPassword(actor, id, body.password);
+  }
+
   @Patch(':userId/status')
   @Allow('Un vendedor no puede activar ni desactivar usuarios.', ...ADMINS)
   @ApiOperation({ summary: 'Activar o desactivar un usuario' })
@@ -61,21 +85,6 @@ export class UsersController {
     @Body() body: UserStatusDto,
   ) {
     return this.users.setStatus(actor, id, body.active);
-  }
-
-  @Put(':userId/pin')
-  @HttpCode(204)
-  @Allow(
-    'Solo el administrador del comercio puede asignar o reiniciar el PIN.',
-    'tenant_admin',
-  )
-  @ApiOperation({ summary: 'Asignar o reiniciar el PIN de un vendedor' })
-  setPin(
-    @CurrentActor() actor: Actor,
-    @UuidParam('userId') id: string,
-    @Body() body: PinDto,
-  ) {
-    return this.users.setPin(actor, id, body.pin);
   }
 
   @Put(':userId/tenant')

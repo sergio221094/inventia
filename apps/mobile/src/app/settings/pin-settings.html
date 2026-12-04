@@ -1,0 +1,83 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/configuracion" aria-label="Volver" />
+    </ion-buttons>
+    <ion-title>PIN de acceso</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-card>
+    <ion-card-content>
+      <h1>PIN de acceso</h1>
+      <p>
+        {{ hasPin() ? 'Activado en este teléfono.' : 'Crea un PIN de 4 dígitos
+        para ingresar sin escribir tu contraseña.' }}
+      </p>
+
+      @if (error()) {
+      <p class="message message--error" role="alert">{{ error() }}</p>
+      } @if (done()) {
+      <p class="message" role="status">{{ done() }}</p>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <ion-input
+          formControlName="pin"
+          type="password"
+          label="Nuevo PIN"
+          labelPlacement="floating"
+          fill="outline"
+          inputmode="numeric"
+          autocomplete="off"
+          [maxlength]="4"
+          errorText="El PIN debe tener 4 dígitos."
+        />
+        <ion-input
+          formControlName="confirmation"
+          type="password"
+          label="Confirmar PIN"
+          labelPlacement="floating"
+          fill="outline"
+          inputmode="numeric"
+          autocomplete="off"
+          [maxlength]="4"
+          errorText="Repite los 4 dígitos."
+        />
+        <ion-input
+          formControlName="password"
+          type="password"
+          label="Tu contraseña actual"
+          labelPlacement="floating"
+          fill="outline"
+          autocomplete="current-password"
+          [maxlength]="128"
+          errorText="Escribe tu contraseña."
+        >
+          <ion-input-password-toggle
+            slot="end"
+            aria-label="Mostrar u ocultar contraseña"
+          />
+        </ion-input>
+
+        <ion-button type="submit" expand="block" [disabled]="saving()">
+          @if (saving()) {
+          <ion-spinner name="crescent" aria-label="Guardando" />
+          } @else { {{ hasPin() ? 'Cambiar PIN' : 'Activar PIN' }} }
+        </ion-button>
+        @if (hasPin()) {
+        <ion-button
+          fill="outline"
+          color="danger"
+          expand="block"
+          [disabled]="saving()"
+          (click)="disable()"
+        >
+          Desactivar PIN
+        </ion-button>
+        }
+      </form>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

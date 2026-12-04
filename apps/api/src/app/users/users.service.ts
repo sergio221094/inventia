@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -7,6 +8,7 @@ import { hash } from '@node-rs/argon2';
 import {
   pointsOfSale,
   refreshTokens,
+  userDevicePins,
   userPointsOfSale,
   users,
   type Database,
@@ -16,7 +18,7 @@ import { and, asc, eq, inArray } from 'drizzle-orm';
 import { dbContext, type Actor } from '../access/actor';
 import {
   assertCanChangeStatus,
-  assertCanManagePin,
+  assertCanEditUser,
   assertCanReceivePointOfSale,
   assertCanReceiveTenant,
   assertTenantVisible,
@@ -24,19 +26,20 @@ import {
 } from '../access/policy';
 import { InjectDatabase } from '../database/database.module';
 import { findTenant } from '../tenants/tenants.service';
-import type { CreateUserDto, ListUsersQuery } from './users.dto';
+import type { CreateUserDto, ListUsersQuery, UpdateUserDto } from './users.dto';
 
 type UserRow = typeof users.$inferSelect;
 
 /** Nunca se devuelven los hashes. */
 function toView({
   passwordHash: _password,
-  pinHash,
   failedAttempts: _attempts,
   lockedUntil: _locked,
+  idleLogout: _idleLogout,
+  idleMinutes: _idleMinutes,
   ...user
 }: UserRow) {
-  return { ...user, hasPin: pinHash !== null };
+  return user;
 }
 
 /** Con RLS, un usuario de otro comercio simplemente no existe. */
@@ -104,6 +107,28 @@ async function assign(tx: Tx, user: UserRow, pointOfSaleId: string) {
   });
 }
 
+async function replacePointsOfSale(tx: Tx, user: UserRow, ids: string[]) {
+  assertCanReceivePointOfSale(user);
+  const current = (await assignedPointsOfSale(tx, [user.id])).map(
+    (item) => item.id,
+  );
+  const removed = current.filter((id) => !ids.includes(id));
+  if (removed.length) {
+    await tx
+      .delete(userPointsOfSale)
+      .where(
+        and(
+          eq(userPointsOfSale.userId, user.id),
+          inArray(userPointsOfSale.pointOfSaleId, removed),
+        ),
+      );
+  }
+  // Las que ya tenía no se vuelven a validar ni a insertar.
+  for (const id of ids.filter((id) => !current.includes(id))) {
+    await assign(tx, user, id);
+  }
+}
+
 @Injectable()
 export class UsersService {
   constructor(@InjectDatabase() private readonly database: Database) {}
@@ -111,7 +136,6 @@ export class UsersService {
   async create(actor: Actor, data: CreateUserDto) {
     const tenantId = resolveNewUserTenant(actor, data);
     const passwordHash = await hash(data.password);
-    const pinHash = data.pin ? await hash(data.pin) : null;
 
     return this.database.withContext(dbContext(actor), async (tx) => {
       await findTenant(tx, tenantId);
@@ -123,7 +147,6 @@ export class UsersService {
           fullName: data.fullName,
           role: data.role,
           passwordHash,
-          pinHash,
         })
         .returning();
       for (const pointOfSaleId of data.pointOfSaleIds ?? []) {
@@ -158,6 +181,68 @@ export class UsersService {
     });
   }
 
+  /** Todos los cambios se aplican juntos, o ninguno. */
+  update(actor: Actor, id: string, data: UpdateUserDto) {
+    return this.database.withContext(dbContext(actor), async (tx) => {
+      const current = await findUser(tx, id);
+      assertCanEditUser(actor, current);
+
+      const moves =
+        data.tenantId !== undefined && data.tenantId !== current.tenantId;
+      if (moves) {
+        if (actor.role !== 'platform_admin') {
+          throw new ForbiddenException(
+            'Solo el administrador global puede asignar una tienda a un usuario.',
+          );
+        }
+        assertCanReceiveTenant(current);
+        await findTenant(tx, data.tenantId as string);
+      }
+      const toggles =
+        data.active !== undefined && data.active !== current.active;
+
+      const [user] = await tx
+        .update(users)
+        .set({
+          username: data.username,
+          fullName: data.fullName,
+          tenantId: data.tenantId,
+          active: data.active,
+          ...(toggles ? { failedAttempts: 0, lockedUntil: null } : {}),
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, id))
+        .returning();
+      if (moves || (toggles && !user.active)) await closeSessions(tx, id);
+      // El PIN queda ligado al comercio anterior: se vuelve a configurar.
+      if (moves) await removeDevicePins(tx, id);
+      if (data.pointOfSaleIds) {
+        await replacePointsOfSale(tx, user, data.pointOfSaleIds);
+      }
+      const [view] = await withPointsOfSale(tx, [user]);
+      return view;
+    });
+  }
+
+  /** Cambia la contraseña, desbloquea y cierra las sesiones abiertas. */
+  async resetPassword(actor: Actor, id: string, password: string) {
+    const passwordHash = await hash(password);
+    await this.database.withContext(dbContext(actor), async (tx) => {
+      assertCanEditUser(actor, await findUser(tx, id));
+      await tx
+        .update(users)
+        .set({
+          passwordHash,
+          failedAttempts: 0,
+          lockedUntil: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, id));
+      await closeSessions(tx, id);
+      await removeDevicePins(tx, id);
+    });
+  }
+
   setStatus(actor: Actor, id: string, active: boolean) {
     return this.database.withContext(dbContext(actor), async (tx) => {
       assertCanChangeStatus(actor, await findUser(tx, id));
@@ -177,24 +262,6 @@ export class UsersService {
     });
   }
 
-  /** Asigna o reinicia el PIN; también desbloquea y cierra las sesiones. */
-  async setPin(actor: Actor, id: string, pin: string) {
-    const pinHash = await hash(pin);
-    await this.database.withContext(dbContext(actor), async (tx) => {
-      assertCanManagePin(actor, await findUser(tx, id));
-      await tx
-        .update(users)
-        .set({
-          pinHash,
-          failedAttempts: 0,
-          lockedUntil: null,
-          updatedAt: new Date(),
-        })
-        .where(eq(users.id, id));
-      await closeSessions(tx, id);
-    });
-  }
-
   /** Asigna la tienda (comercio) de un administrador de comercio. */
   assignTenant(actor: Actor, id: string, tenantId: string) {
     return this.database.withContext(dbContext(actor), async (tx) => {
@@ -208,6 +275,7 @@ export class UsersService {
       }
       // Pertenece a un solo comercio: la asignación reemplaza la anterior.
       await closeSessions(tx, id);
+      await removeDevicePins(tx, id);
       const [user] = await tx
         .update(users)
         .set({ tenantId, updatedAt: new Date() })
@@ -246,6 +314,10 @@ export class UsersService {
       }
     });
   }
+}
+
+function removeDevicePins(tx: Tx, userId: string) {
+  return tx.delete(userDevicePins).where(eq(userDevicePins.userId, userId));
 }
 
 function closeSessions(tx: Tx, userId: string) {

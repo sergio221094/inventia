@@ -1,0 +1,74 @@
+<a routerLink="/comercios">← Gestión de comercios</a>
+<app-list-header
+  heading="Puntos de venta"
+  createLink="/comercios/puntos-de-venta/nuevo"
+  createLabel="Crear punto de venta"
+/>
+
+@if (failed()) {
+<p class="error" role="alert">No pudimos cargar los puntos de venta.</p>
+<button matButton="filled" type="button" (click)="load()">Reintentar</button>
+} @else if (points() === null) {
+<p role="status">Cargando…</p>
+} @else {
+<mat-form-field appearance="outline" class="search">
+  <mat-label>Buscar por nombre o comercio</mat-label>
+  <input
+    #box
+    matInput
+    type="search"
+    autocomplete="off"
+    (input)="search.set(box.value)"
+  />
+</mat-form-field>
+
+@if (error()) {
+<p class="error" role="alert">{{ error() }}</p>
+}
+
+<ul class="list" aria-label="Puntos de venta">
+  @for (point of results(); track point.id) {
+  <li>
+    <mat-card appearance="outlined">
+      <mat-card-content class="item">
+        <div class="info">
+          <h2>{{ point.name }}</h2>
+          <p class="muted details">
+            <span>Comercio: {{ point.tenantName }}</span>
+            <span
+              >{{ point.address ? 'Dirección: ' + point.address : 'Sin
+              dirección' }}</span
+            >
+            @if (!point.active) {
+            <span>Estado: <strong>Suspendido</strong></span>
+            }
+          </p>
+        </div>
+        <div class="actions">
+          <a
+            matButton="filled"
+            [routerLink]="['/comercios/puntos-de-venta', point.id]"
+            [attr.aria-label]="'Modificar ' + point.name"
+          >
+            Modificar
+          </a>
+          <app-suspend-button
+            [name]="point.name"
+            warning="Dejará de mostrarse a sus vendedores y no podrá asignarse. ¿Continuar?"
+            [suspended]="!point.active"
+            [busy]="busy() === point.id"
+            (changed)="suspend(point.id, $event)"
+          />
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </li>
+  }
+</ul>
+
+@if (!results().length) {
+<p role="status">
+  {{ points()?.length ? 'Ningún punto de venta coincide con la búsqueda.' : 'Aún
+  no hay puntos de venta.' }}
+</p>
+} }

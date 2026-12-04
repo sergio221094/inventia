@@ -7,6 +7,7 @@ import { InjectDatabase } from '../database/database.module';
 import type {
   CreatePointOfSaleDto,
   CreateTenantDto,
+  UpdatePointOfSaleDto,
   UpdateTenantDto,
 } from './tenants.dto';
 
@@ -14,6 +15,27 @@ export async function findTenant(tx: Tx, id: string) {
   const [tenant] = await tx.select().from(tenants).where(eq(tenants.id, id));
   if (!tenant) throw new NotFoundException('Comercio no encontrado.');
   return tenant;
+}
+
+function selectPointsOfSale(tx: Tx) {
+  return tx
+    .select({
+      id: pointsOfSale.id,
+      name: pointsOfSale.name,
+      address: pointsOfSale.address,
+      active: pointsOfSale.active,
+      tenantId: pointsOfSale.tenantId,
+      tenantName: tenants.name,
+    })
+    .from(pointsOfSale)
+    .innerJoin(tenants, eq(tenants.id, pointsOfSale.tenantId));
+}
+
+/** Con RLS, un punto de venta de otro comercio simplemente no existe. */
+async function findPointOfSale(tx: Tx, id: string) {
+  const [point] = await selectPointsOfSale(tx).where(eq(pointsOfSale.id, id));
+  if (!point) throw new NotFoundException('Punto de venta no encontrado.');
+  return point;
 }
 
 @Injectable()
@@ -69,6 +91,31 @@ export class TenantsService {
         .values({ ...data, tenantId })
         .returning();
       return pointOfSale;
+    });
+  }
+
+  /** Todos los visibles, con su comercio. RLS limita el resultado. */
+  listAllPointsOfSale(actor: Actor) {
+    return this.database.withContext(dbContext(actor), (tx) =>
+      selectPointsOfSale(tx).orderBy(asc(tenants.name), asc(pointsOfSale.name)),
+    );
+  }
+
+  getPointOfSale(actor: Actor, id: string) {
+    return this.database.withContext(dbContext(actor), (tx) =>
+      findPointOfSale(tx, id),
+    );
+  }
+
+  /** El comercio no cambia: las asignaciones dependen de él. */
+  updatePointOfSale(actor: Actor, id: string, data: UpdatePointOfSaleDto) {
+    return this.database.withContext(dbContext(actor), async (tx) => {
+      await findPointOfSale(tx, id);
+      await tx
+        .update(pointsOfSale)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(pointsOfSale.id, id));
+      return findPointOfSale(tx, id);
     });
   }
 

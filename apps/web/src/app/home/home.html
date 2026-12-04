@@ -1,33 +1,24 @@
-<mat-toolbar>
-  <img src="brand/logo.png" alt="" width="40" height="40" />
-  <span class="name">Inventia</span>
-  <button matButton="outlined" type="button" (click)="logout()">
-    Cerrar sesión
-  </button>
-</mat-toolbar>
-
-<main>
-  <mat-card appearance="outlined">
-    <mat-card-content>
-      @if (welcome(); as data) {
-      <h1>{{ data.message }}</h1>
-      @if (data.tenant) {
-      <p>Comercio: <strong>{{ data.tenant.name }}</strong></p>
-      } @if (data.pointsOfSale.length) {
-      <h2>Tus puntos de venta</h2>
-      <ul>
-        @for (point of data.pointsOfSale; track point.id) {
-        <li>{{ point.name }}</li>
-        }
-      </ul>
-      } } @else if (failed()) {
-      <p role="alert">No pudimos cargar tu información.</p>
-      <button matButton="filled" type="button" (click)="load()">
-        Reintentar
-      </button>
-      } @else {
-      <p role="status">Cargando…</p>
+<mat-card appearance="outlined">
+  <mat-card-content>
+    @if (welcome(); as data) {
+    <h1>{{ data.message }}</h1>
+    <p>Rol: <strong>{{ roleLabels[data.user.role] }}</strong></p>
+    @if (data.tenant) {
+    <p>Comercio: <strong>{{ data.tenant.name }}</strong></p>
+    } @if (data.pointsOfSale.length) {
+    <h2>Tus puntos de venta</h2>
+    <ul>
+      @for (point of data.pointsOfSale; track point.id) {
+      <li>{{ point.name }}</li>
       }
-    </mat-card-content>
-  </mat-card>
-</main>
+    </ul>
+    } } @else if (failed()) {
+    <p role="alert">No pudimos cargar tu información.</p>
+    <button matButton="filled" type="button" (click)="load()">
+      Reintentar
+    </button>
+    } @else {
+    <p role="status">Cargando…</p>
+    }
+  </mat-card-content>
+</mat-card>

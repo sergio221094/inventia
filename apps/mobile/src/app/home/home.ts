@@ -9,12 +9,12 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonMenuButton,
   IonSpinner,
   IonTitle,
   IonToolbar,
-  NavController,
 } from '@ionic/angular';
-import { AuthService, Welcome } from '@org/auth';
+import { AuthService, ROLE_LABELS, Welcome } from '@org/auth';
 
 /** Pantalla de bienvenida provisional, mientras se construye la app. */
 @Component({
@@ -29,6 +29,7 @@ import { AuthService, Welcome } from '@org/auth';
     IonItem,
     IonLabel,
     IonList,
+    IonMenuButton,
     IonSpinner,
     IonTitle,
     IonToolbar,
@@ -38,10 +39,10 @@ import { AuthService, Welcome } from '@org/auth';
 })
 export class Home {
   private readonly auth = inject(AuthService);
-  private readonly navigation = inject(NavController);
 
   protected readonly welcome = signal<Welcome | null>(null);
   protected readonly failed = signal(false);
+  protected readonly roleLabels = ROLE_LABELS;
 
   constructor() {
     this.load();
@@ -53,10 +54,5 @@ export class Home {
       next: (welcome) => this.welcome.set(welcome),
       error: () => this.failed.set(true),
     });
-  }
-
-  protected logout(): void {
-    this.auth.logout();
-    void this.navigation.navigateRoot('/login');
   }
 }

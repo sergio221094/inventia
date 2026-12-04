@@ -12,7 +12,6 @@ import type { Actor, Role } from './actor';
 export interface NewUser {
   role: Role;
   tenantId?: string;
-  pin?: string;
   pointOfSaleIds?: string[];
 }
 
@@ -59,12 +58,6 @@ export function resolveNewUserTenant(actor: Actor, user: NewUser): string {
       'A un administrador de comercio no se le asignan puntos de venta: ya tiene acceso a todo su comercio.',
     );
   }
-  if (user.pin !== undefined) {
-    if (user.role !== 'seller') {
-      throw new BadRequestException('El PIN solo se asigna a vendedores.');
-    }
-    assertCanManagePin(actor);
-  }
   return tenantId;
 }
 
@@ -110,16 +103,41 @@ export function assertCanChangeStatus(
   }
 }
 
-export function assertCanManagePin(
-  actor: Actor,
-  target?: { role: Role },
-): void {
-  if (actor.role !== 'tenant_admin') {
+/** Quién puede modificar los datos o la contraseña de otro usuario. */
+export function assertCanEditUser(actor: Actor, target: { role: Role }): void {
+  if (target.role === 'platform_admin') {
     throw new ForbiddenException(
-      'Solo el administrador del comercio puede asignar o reiniciar el PIN.',
+      'Los administradores globales se gestionan directamente en la base de datos.',
     );
   }
-  if (target && target.role !== 'seller') {
-    throw new BadRequestException('El PIN solo se asigna a vendedores.');
+  if (actor.role === 'seller') {
+    throw new ForbiddenException('Un vendedor no puede modificar usuarios.');
+  }
+  if (actor.role === 'tenant_admin' && target.role !== 'seller') {
+    throw new ForbiddenException(
+      'Un administrador de comercio solo puede modificar vendedores.',
+    );
+  }
+}
+
+/** A quién se le puede personalizar la configuración de sesión. */
+export function assertCanConfigureUser(
+  actor: Actor,
+  target: { id: string; role: Role },
+): void {
+  if (actor.role === 'seller') {
+    throw new ForbiddenException(
+      'Un vendedor no puede administrar la configuración.',
+    );
+  }
+  if (actor.id === target.id) {
+    throw new BadRequestException(
+      'Tu propia configuración se cambia en la configuración general.',
+    );
+  }
+  if (actor.role === 'tenant_admin' && target.role !== 'seller') {
+    throw new ForbiddenException(
+      'Un administrador de comercio solo puede configurar a sus vendedores.',
+    );
   }
 }

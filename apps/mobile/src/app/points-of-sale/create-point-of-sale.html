@@ -1,0 +1,73 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button
+        defaultHref="/comercios/puntos-de-venta"
+        aria-label="Volver"
+      />
+    </ion-buttons>
+    <ion-title>Crear punto de venta</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-card>
+    <ion-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <ion-select
+          formControlName="tenantId"
+          label="Comercio"
+          labelPlacement="floating"
+          fill="outline"
+          cancelText="Cancelar"
+          okText="Aceptar"
+          errorText="Selecciona el comercio."
+        >
+          @for (tenant of tenants(); track tenant.id) {
+          <ion-select-option [value]="tenant.id">
+            {{ tenant.name }}{{ tenant.status === 'suspended' ? ' (suspendido)'
+            : '' }}
+          </ion-select-option>
+          }
+        </ion-select>
+        @if (tenantsFailed()) {
+        <p class="message message--error" role="alert">
+          No pudimos cargar los comercios.
+        </p>
+        <ion-button fill="outline" (click)="loadTenants()"
+          >Reintentar</ion-button
+        >
+        } @else if (tenants()?.length === 0) {
+        <p role="status">
+          Aún no hay comercios. Crea uno antes de agregar puntos de venta.
+        </p>
+        }
+        <ion-input
+          formControlName="name"
+          label="Nombre del punto de venta"
+          labelPlacement="floating"
+          fill="outline"
+          [maxlength]="120"
+          errorText="Escribe el nombre del punto de venta."
+        />
+        <ion-input
+          formControlName="address"
+          label="Dirección (opcional)"
+          labelPlacement="floating"
+          fill="outline"
+          [maxlength]="200"
+        />
+        @if (created()) {
+        <p class="message" role="status">
+          Punto de venta "{{ created() }}" creado.
+        </p>
+        } @if (error()) {
+        <p class="message message--error" role="alert">{{ error() }}</p>
+        }
+        <ion-button type="submit" expand="block" [disabled]="saving()">
+          Crear
+        </ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

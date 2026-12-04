@@ -1,0 +1,83 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/comercios" aria-label="Volver" />
+    </ion-buttons>
+    <ion-title>Puntos de venta</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Crear punto de venta" (click)="create()">
+        <svg
+          viewBox="0 0 24 24"
+          width="26"
+          height="26"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (state() === 'loading') {
+  <div class="state"><ion-spinner aria-label="Cargando" /></div>
+  } @else if (state() === 'failed') {
+  <div class="state">
+    <p role="alert">No pudimos cargar los puntos de venta.</p>
+    <ion-button (click)="load()">Reintentar</ion-button>
+  </div>
+  } @else {
+  <ion-searchbar
+    placeholder="Buscar por nombre o comercio"
+    (ionInput)="search.set($event.detail.value ?? '')"
+  />
+  @if (error()) {
+  <p class="empty message--error" role="alert">{{ error() }}</p>
+  } @for (item of results(); track item.id) {
+  <ion-card>
+    <ion-card-content class="item">
+      <div class="info">
+        <h2>{{ item.name }}</h2>
+        <span>Comercio: {{ item.tenantName }}</span>
+        <span
+          >{{ item.address ? 'Dirección: ' + item.address : 'Sin dirección'
+          }}</span
+        >
+        @if (!item.active) {
+        <span>Estado: <strong>Suspendido</strong></span>
+        }
+      </div>
+      <div class="actions">
+        <ion-button
+          size="small"
+          [attr.aria-label]="'Modificar ' + item.name"
+          (click)="edit(item.id)"
+        >
+          Modificar
+        </ion-button>
+        <ion-button
+          size="small"
+          fill="outline"
+          [disabled]="busy() === item.id"
+          [attr.aria-label]="
+            (!item.active ? 'Reactivar ' : 'Suspender ') + item.name
+          "
+          (click)="toggle(item)"
+        >
+          {{ !item.active ? 'Reactivar' : 'Suspender' }}
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+  } @empty {
+  <p class="empty" role="status">
+    {{ points()?.length ? 'Ningún punto de venta coincide con la búsqueda.' :
+    'Aún no hay puntos de venta.' }}
+  </p>
+  } }
+</ion-content>

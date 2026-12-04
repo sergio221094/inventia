@@ -1,9 +1,9 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>InventiApp</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="logout()">Salir</ion-button>
+    <ion-buttons slot="start">
+      <ion-menu-button aria-label="Abrir menú" />
     </ion-buttons>
+    <ion-title>Inventia</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -12,6 +12,8 @@
   <ion-card>
     <ion-card-content>
       <h1>{{ data.message }}</h1>
+      <p>Usuario: <strong>{{ data.user.username }}</strong></p>
+      <p>Rol: <strong>{{ roleLabels[data.user.role] }}</strong></p>
       @if (data.tenant) {
       <p>Comercio: <strong>{{ data.tenant.name }}</strong></p>
       }

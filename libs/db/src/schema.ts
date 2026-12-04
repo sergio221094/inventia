@@ -78,11 +78,13 @@ export const users = pgTable(
     username: text('username').notNull(), // se guarda siempre en minúsculas
     fullName: text('full_name').notNull(),
     passwordHash: text('password_hash').notNull(), // Argon2id
-    pinHash: text('pin_hash'), // Argon2id; solo vendedores
     role: userRole('role').notNull(),
     active: boolean('active').notNull().default(true),
     failedAttempts: integer('failed_attempts').notNull().default(0),
     lockedUntil: timestamp('locked_until', { withTimezone: true }),
+    // Configuración de sesión personalizada. Nulos: usa la general.
+    idleLogout: boolean('idle_logout'),
+    idleMinutes: integer('idle_minutes'),
     ...timestamps,
   },
   (t) => [
@@ -95,6 +97,10 @@ export const users = pgTable(
       sql`(${t.role} = 'platform_admin') = (${t.tenantId} IS NULL)`,
     ),
     check('users_username_lower_ck', sql`${t.username} = lower(${t.username})`),
+    check(
+      'users_idle_settings_ck',
+      sql`(${t.idleLogout} IS NULL) = (${t.idleMinutes} IS NULL) AND ${t.idleMinutes} BETWEEN 1 AND 120`,
+    ),
   ],
 );
 
@@ -128,27 +134,6 @@ export const userPointsOfSale = pgTable(
   ],
 );
 
-// ---------- Dispositivos autorizados (ingreso con PIN) ----------
-
-export const devices = pgTable(
-  'devices',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    tenantId: uuid('tenant_id')
-      .notNull()
-      .references(() => tenants.id),
-    name: text('name').notNull(),
-    // SHA-256 del token del dispositivo; el token en claro nunca se guarda.
-    tokenHash: text('token_hash').notNull(),
-    revokedAt: timestamp('revoked_at', { withTimezone: true }),
-    ...timestamps,
-  },
-  (t) => [
-    unique('devices_token_hash_uq').on(t.tokenHash),
-    index('devices_tenant_idx').on(t.tenantId),
-  ],
-);
-
 // ---------- Sesiones (tokens de renovación) ----------
 
 export const refreshTokens = pgTable(
@@ -160,10 +145,6 @@ export const refreshTokens = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    // Con valor cuando la sesión se abrió con PIN en un dispositivo.
-    deviceId: uuid('device_id').references(() => devices.id, {
-      onDelete: 'cascade',
-    }),
     tokenHash: text('token_hash').notNull(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     revokedAt: timestamp('revoked_at', { withTimezone: true }),
@@ -174,5 +155,55 @@ export const refreshTokens = pgTable(
   (t) => [
     unique('refresh_tokens_token_hash_uq').on(t.tokenHash),
     index('refresh_tokens_user_idx').on(t.userId),
+  ],
+);
+
+// ---------- PIN personal de acceso (app móvil) ----------
+
+// Lo configura cada usuario en su teléfono.
+export const userDevicePins = pgTable(
+  'user_device_pins',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // Nulo solo para el administrador global.
+    tenantId: uuid('tenant_id').references(() => tenants.id, {
+      onDelete: 'cascade',
+    }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    // SHA-256 del token que guarda el teléfono.
+    tokenHash: text('token_hash').notNull(),
+    pinHash: text('pin_hash').notNull(), // Argon2id
+    failedAttempts: integer('failed_attempts').notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [
+    unique('user_device_pins_token_hash_uq').on(t.tokenHash),
+    index('user_device_pins_user_idx').on(t.userId),
+  ],
+);
+
+// ---------- Configuración de sesión ----------
+
+export const sessionSettings = pgTable(
+  'session_settings',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // Nulo para la configuración de los administradores globales.
+    tenantId: uuid('tenant_id').references(() => tenants.id, {
+      onDelete: 'cascade',
+    }),
+    idleLogout: boolean('idle_logout').notNull().default(true),
+    idleMinutes: integer('idle_minutes').notNull().default(3),
+    ...timestamps,
+  },
+  (t) => [
+    // Una sola fila por comercio, y una sola sin comercio.
+    unique('session_settings_tenant_uq').on(t.tenantId).nullsNotDistinct(),
+    check(
+      'session_settings_idle_minutes_ck',
+      sql`${t.idleMinutes} BETWEEN 1 AND 120`,
+    ),
   ],
 );
