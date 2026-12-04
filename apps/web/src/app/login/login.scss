@@ -1,0 +1,155 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 85% 90%, rgb(16 185 129 / 45%), transparent 45%),
+    linear-gradient(150deg, var(--inv-navy), var(--inv-primary-strong));
+
+  &__content {
+    max-width: 460px;
+  }
+
+  &__name {
+    margin: 0 0 24px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  h2 {
+    margin: 0 0 32px;
+    font-size: clamp(2rem, 3.5vw, 2.75rem);
+    line-height: 1.15;
+  }
+
+  ul {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 1.05rem;
+  }
+
+  li {
+    display: flex;
+    gap: 12px;
+
+    &::before {
+      content: '✓';
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--inv-success);
+      color: var(--inv-navy);
+      font-weight: 700;
+    }
+  }
+}
+
+.access {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  padding: 32px;
+  border-radius: 20px;
+  background: var(--mat-sys-surface);
+  box-shadow: 0 12px 32px rgb(23 43 77 / 10%);
+  text-align: center;
+
+  h1 {
+    margin: 8px 0 4px;
+    font-size: 1.6rem;
+  }
+}
+
+.subtitle,
+.help {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.subtitle {
+  margin: 0 0 24px;
+}
+
+.help {
+  margin: 24px 0 0;
+  font-size: 0.875rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.alert,
+.caps {
+  border-left: 4px solid var(--mat-sys-error);
+  border-radius: 8px;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.alert {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  background: var(--inv-error-soft);
+  color: var(--mat-sys-error);
+}
+
+.alert--warning,
+.caps {
+  border-color: var(--inv-warning);
+  background: var(--inv-warning-soft);
+  color: var(--inv-warning-strong);
+}
+
+.caps {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+}
+
+.submit {
+  height: 48px;
+  margin-top: 16px;
+  font-size: 1rem;
+}
+
+@media (width <= 860px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .brand {
+    display: none;
+  }
+
+  .access {
+    padding: 16px;
+  }
+
+  .card {
+    padding: 24px;
+  }
+}

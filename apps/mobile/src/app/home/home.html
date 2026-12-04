@@ -1,0 +1,39 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>InventiApp</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()">Salir</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (welcome(); as data) {
+  <ion-card>
+    <ion-card-content>
+      <h1>{{ data.message }}</h1>
+      @if (data.tenant) {
+      <p>Comercio: <strong>{{ data.tenant.name }}</strong></p>
+      }
+    </ion-card-content>
+  </ion-card>
+  @if (data.pointsOfSale.length) {
+  <h2>Tus puntos de venta</h2>
+  <ion-list [inset]="true">
+    @for (point of data.pointsOfSale; track point.id) {
+    <ion-item>
+      <ion-label>{{ point.name }}</ion-label>
+    </ion-item>
+    }
+  </ion-list>
+  } } @else if (failed()) {
+  <div class="state">
+    <p role="alert">No pudimos cargar tu información.</p>
+    <ion-button (click)="load()">Reintentar</ion-button>
+  </div>
+  } @else {
+  <div class="state">
+    <ion-spinner aria-label="Cargando" />
+  </div>
+  }
+</ion-content>

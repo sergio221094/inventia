@@ -19,16 +19,30 @@
           {
             "glob": "**/*",
             "input": "apps/mobile/public"
+          },
+          {
+            "glob": "*.png",
+            "input": "libs/ui/assets",
+            "output": "brand"
           }
         ],
-        "styles": ["apps/mobile/src/styles.scss"]
+        "styles": [
+          "@ionic/angular/css/core.css",
+          "@ionic/angular/css/normalize.css",
+          "@ionic/angular/css/structure.css",
+          "@ionic/angular/css/typography.css",
+          "@fontsource/roboto/400.css",
+          "@fontsource/roboto/500.css",
+          "@fontsource/roboto/700.css",
+          "apps/mobile/src/styles.scss"
+        ]
       },
       "configurations": {
         "production": {
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "500kb",
+              "maximumWarning": "800kb",
               "maximumError": "1mb"
             },
             {
@@ -42,7 +56,13 @@
         "development": {
           "optimization": false,
           "extractLicenses": false,
-          "sourceMap": true
+          "sourceMap": true,
+          "fileReplacements": [
+            {
+              "replace": "apps/mobile/src/environments/environment.ts",
+              "with": "apps/mobile/src/environments/environment.development.ts"
+            }
+          ]
         }
       }
     },
@@ -60,6 +80,9 @@
         "development": {
           "buildTarget": "mobile:build:development"
         }
+      },
+      "options": {
+        "proxyConfig": "apps/web/proxy.conf.json"
       }
     },
     "test": {

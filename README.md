@@ -10,7 +10,7 @@ Inventia es un servicio en la nube (SaaS) de inventario y punto de venta para ne
 
 ## Estado del proyecto
 
-Fase 1 en curso. La API se conecta a PostgreSQL y ya permite iniciar sesión (contraseña o PIN) y administrar comercios, puntos de venta, usuarios, asignaciones y dispositivos, con permisos por rol y separación por comercio (RLS). Las aplicaciones web y móvil todavía muestran la pantalla de bienvenida de Nx.
+Fase 1 en curso. La API se conecta a PostgreSQL y ya permite iniciar sesión (contraseña o PIN) y administrar comercios, puntos de venta, usuarios, asignaciones y dispositivos, con permisos por rol y separación por comercio (RLS). La web y la app móvil ya tienen inicio de sesión y una pantalla de bienvenida.
 
 ## Estructura
 
@@ -46,7 +46,8 @@ docker-compose.yml   Servicio de PostgreSQL para desarrollo local
 | Lenguaje                | TypeScript                                       | 6.0                   |
 | Web y móvil             | Angular (componentes standalone), SCSS, RxJS     | 22.2                  |
 | Móvil nativo            | Capacitor (Android e iOS)                        | 9                     |
-| Componentes móviles     | Ionic Angular (instalado, aún sin usar)          | 9                     |
+| Componentes web         | Angular Material (Material 3)                    | 22.2                  |
+| Componentes móviles     | Ionic Angular (modo Material Design)             | 9                     |
 | API                     | NestJS sobre Express                             | 12                    |
 | Base de datos           | PostgreSQL                                       | 17                    |
 | Acceso a datos          | Drizzle ORM                                      | 0.45                  |
@@ -177,7 +178,9 @@ Nadie puede crear administradores globales desde la API. Tras 5 intentos fallido
 pnpm exec nx serve web
 ```
 
-Disponible en `http://localhost:4200`.
+Disponible en `http://localhost:4200`. Para iniciar sesión la API debe estar arriba: el servidor de desarrollo reenvía `/api` a `http://localhost:3000` ([proxy.conf.json](apps/web/proxy.conf.json)). En producción, la web y la API deben publicarse bajo el mismo dominio con esa misma ruta.
+
+La interfaz usa Angular Material (Material 3). Los colores de marca y el tema están en `libs/ui/src/styles`, el logo en `libs/ui/assets` y la lógica de sesión en `@org/auth`.
 
 ## Levantar la app móvil
 
@@ -187,14 +190,14 @@ Disponible en `http://localhost:4200`.
 pnpm exec nx serve mobile --port=4201
 ```
 
-Disponible en `http://localhost:4201`. Se usa el puerto 4201 para poder levantarla junto con la web.
+Disponible en `http://localhost:4201`. Se usa el puerto 4201 para poder levantarla junto con la web. Con la API arriba, `/api` se reenvía igual que en la web.
 
 ### En Android o iOS
 
-1. Compila la app:
+1. Compila la app. Para probar contra la API local usa la configuración de desarrollo:
 
    ```bash
-   pnpm exec nx build mobile
+   pnpm exec nx build mobile --configuration=development
    ```
 
 2. Copia la compilación a los proyectos nativos:
@@ -212,6 +215,13 @@ Disponible en `http://localhost:4201`. Se usa el puerto 4201 para poder levantar
    ```
 
 Repite los pasos 1 y 2 después de cada cambio en el código.
+
+En el teléfono las peticiones salen por la capa nativa de Capacitor (`CapacitorHttp`), así que la API no necesita CORS. La dirección de la API está en `apps/mobile/src/environments`:
+
+- Desarrollo: `localhost:3000` en el simulador de iOS y `10.0.2.2:3000` en el emulador de Android. En un teléfono real, pon la IP de tu computador. En Android, HTTP sin cifrar solo se permite en compilaciones de depuración.
+- Producción: **pendiente**. Antes de distribuir la app, define la URL HTTPS en `environment.ts`; sin ella no puede iniciar sesión.
+
+La app usa Ionic en modo Material Design, con los mismos colores de la web.
 
 Datos de la app: nombre `InventiApp`, identificador `co.inventia.app`.
 

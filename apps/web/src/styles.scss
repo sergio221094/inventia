@@ -1,1 +1,15 @@
-/* You can add global styles to this file, and also import other style files */
+@use '../../../libs/ui/src/styles/theme' as inventia;
+
+@include inventia.theme();
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, system-ui, sans-serif;
+  background: var(--inv-background);
+  color: var(--mat-sys-on-surface);
+}

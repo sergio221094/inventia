@@ -1,0 +1,83 @@
+<ion-content>
+  <div class="screen">
+    <header class="brand">
+      <img
+        src="brand/logo.png"
+        alt="Logo de Inventia"
+        width="104"
+        height="104"
+      />
+      <p class="brand__name">Inventia</p>
+      <p class="brand__claim">Tu inventario y tus ventas, bajo control.</p>
+    </header>
+
+    <main class="sheet">
+      <h1>Iniciar sesión</h1>
+      <p class="subtitle">Ingresa con tu usuario y contraseña.</p>
+
+      @if (error(); as problem) {
+      <p
+        class="alert"
+        [class.alert--warning]="problem.kind === 'warning'"
+        role="alert"
+      >
+        {{ problem.message }}
+      </p>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <ion-input
+          formControlName="username"
+          label="Usuario"
+          labelPlacement="floating"
+          fill="outline"
+          autocomplete="username"
+          autocapitalize="none"
+          [spellcheck]="false"
+          enterkeyhint="next"
+          [maxlength]="50"
+          errorText="Escribe tu usuario."
+        />
+
+        <ion-input
+          formControlName="password"
+          type="password"
+          label="Contraseña"
+          labelPlacement="floating"
+          fill="outline"
+          autocomplete="current-password"
+          enterkeyhint="go"
+          [maxlength]="128"
+          errorText="Escribe tu contraseña."
+        >
+          <ion-input-password-toggle
+            slot="end"
+            aria-label="Mostrar u ocultar contraseña"
+          />
+        </ion-input>
+
+        <ion-checkbox
+          formControlName="remember"
+          labelPlacement="end"
+          justify="start"
+        >
+          Mantener la sesión iniciada
+        </ion-checkbox>
+
+        <ion-button
+          class="submit"
+          type="submit"
+          expand="block"
+          shape="round"
+          [disabled]="loading()"
+        >
+          @if (loading()) {
+          <ion-spinner name="crescent" aria-label="Ingresando" />
+          } @else { Ingresar }
+        </ion-button>
+      </form>
+
+      <p class="help">¿Olvidaste tu contraseña? Contacta a tu administrador.</p>
+    </main>
+  </div>
+</ion-content>

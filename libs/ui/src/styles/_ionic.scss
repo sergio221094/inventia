@@ -1,0 +1,44 @@
+@use 'sass:color';
+@use 'sass:math';
+@use 'tokens' as t;
+
+@function _rgb($value) {
+  $r: math.round(color.channel($value, 'red', $space: rgb));
+  $g: math.round(color.channel($value, 'green', $space: rgb));
+  $b: math.round(color.channel($value, 'blue', $space: rgb));
+  @return '#{$r}, #{$g}, #{$b}';
+}
+
+@mixin _color($name, $base, $contrast) {
+  --ion-color-#{$name}: #{$base};
+  --ion-color-#{$name}-rgb: #{_rgb($base)};
+  --ion-color-#{$name}-contrast: #{$contrast};
+  --ion-color-#{$name}-contrast-rgb: #{_rgb($contrast)};
+  --ion-color-#{$name}-shade: #{color.mix(black, $base, 12%)};
+  --ion-color-#{$name}-tint: #{color.mix(white, $base, 10%)};
+}
+
+// Los mismos colores de la web, traducidos a las variables de Ionic.
+@mixin theme() {
+  :root {
+    @include _color(primary, t.$primary, #ffffff);
+    @include _color(success, t.$success-strong, #ffffff);
+    @include _color(warning, t.$warning, t.$text);
+    @include _color(danger, t.$error, #ffffff);
+
+    --ion-font-family: Roboto, system-ui, sans-serif;
+    --ion-background-color: #{t.$background};
+    --ion-text-color: #{t.$text};
+
+    --inv-navy: #{t.$navy};
+    --inv-primary-strong: #{t.$primary-strong};
+    --inv-surface: #{t.$surface};
+    --inv-text-muted: #{t.$text-muted};
+    --inv-success: #{t.$success};
+    --inv-warning: #{t.$warning};
+    --inv-warning-strong: #{t.$warning-strong};
+    --inv-warning-soft: #{t.$warning-soft};
+    --inv-error: #{t.$error};
+    --inv-error-soft: #{t.$error-soft};
+  }
+}
