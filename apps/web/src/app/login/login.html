@@ -28,9 +28,7 @@
       } @else {
       <h1>Iniciar sesión</h1>
       <p class="subtitle">Ingresa con tu usuario y contraseña.</p>
-      }
-
-      @if (error(); as problem) {
+      } @if (error(); as problem) {
       <p
         class="alert"
         [class.alert--warning]="problem.kind === 'warning'"
