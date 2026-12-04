@@ -52,7 +52,7 @@ import { NewPasswordFields } from './new-password-fields';
     IonInput,
     IonSelect,
     IonSelectOption,
-      IonTitle,
+    IonTitle,
     IonToolbar,
   ],
   templateUrl: './create-user.html',

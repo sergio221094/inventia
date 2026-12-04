@@ -53,10 +53,14 @@ export class App {
   protected readonly options = signal<{ label: string; url: string }[]>([]);
 
   private menuOptions() {
+    const role = this.auth.session()?.user.role;
     return [
       { label: 'Inicio', url: '/' },
-      ...(isAdmin(this.auth.session()?.user.role)
+      ...(isAdmin(role)
         ? [{ label: 'Gestión de usuarios', url: '/usuarios' }]
+        : []),
+      ...(role === 'platform_admin'
+        ? [{ label: 'Gestión de comercios', url: '/comercios' }]
         : []),
       { label: 'Configuración', url: '/configuracion' },
     ];

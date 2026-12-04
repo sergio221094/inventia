@@ -443,3 +443,128 @@ test('un vendedor no gestiona usuarios', async ({ page }) => {
   await page.goto('/usuarios');
   await expect(page).not.toHaveURL(/usuarios/);
 });
+
+/** Simula comercios y puntos de venta con estado; devuelve los cambios. */
+async function mockTenants(page: Page, role: string) {
+  await mockApi(page);
+  await page.route('**/api/auth/login', (route) =>
+    route.fulfill({
+      json: { accessToken: 'a', refreshToken: 'r', user: { ...user, role } },
+    }),
+  );
+  let tenant = { id: 't1', name: 'El Tornillo', taxId: null, status: 'active' };
+  let point = {
+    id: 'p1',
+    name: 'Centro',
+    address: null,
+    active: true,
+    tenantName: 'El Tornillo',
+  };
+  const sent: { method: string; url: string; body: unknown }[] = [];
+  await page.route(/\/api\/(tenants|points-of-sale)(\/.*)?$/, (route) => {
+    const method = route.request().method();
+    const url = new URL(route.request().url()).pathname;
+    const body = route.request().postDataJSON();
+    if (method !== 'GET') sent.push({ method, url, body });
+    if (method === 'POST') {
+      return route.fulfill({ status: 201, json: { id: 'n', ...body } });
+    }
+    const isPoint = url.includes('points-of-sale');
+    if (method === 'PATCH') {
+      if (isPoint) point = { ...point, ...body };
+      else tenant = { ...tenant, ...body };
+    }
+    const item = isPoint ? point : tenant;
+    const list = url === '/api/tenants' || url === '/api/points-of-sale';
+    return route.fulfill({ json: list && method === 'GET' ? [item] : item });
+  });
+  await page.goto('/login');
+  await fill(page);
+  await expect(heading(page, 'Bienvenido, Ana')).toBeVisible();
+  await page.getByRole('button', { name: 'Abrir menú' }).click();
+  return sent;
+}
+
+async function openTenants(page: Page, option: string) {
+  await page.getByRole('button', { name: 'Gestión de comercios' }).click();
+  await page.locator('ion-item:visible', { hasText: option }).first().click();
+}
+
+const status = (page: Page) =>
+  page.getByRole('status').filter({ visible: true });
+
+test('crea, modifica y suspende un comercio', async ({ page }) => {
+  const sent = await mockTenants(page, 'platform_admin');
+  await openTenants(page, 'Crear, modificar y suspender.');
+
+  await press(page, 'Crear comercio');
+  await field(page, 'Nombre del comercio').fill('La Esquina');
+  await press(page, 'Crear');
+  await expect(status(page)).toContainText('"La Esquina" creado');
+  expect(sent[0].body).toEqual({ name: 'La Esquina' });
+  await press(page, 'Volver');
+
+  await press(page, 'Modificar El Tornillo');
+  await field(page, 'NIT o cédula (opcional)').fill('900123');
+  await press(page, 'Guardar cambios');
+  await expect(status(page)).toHaveText('Cambios guardados.');
+  expect(sent[1].body).toEqual({ name: 'El Tornillo', taxId: '900123' });
+  await press(page, 'Volver');
+  await expect(page.getByText('NIT o cédula: 900123')).toBeVisible();
+
+  await press(page, 'Suspender El Tornillo');
+  await press(page, 'Cancelar');
+  await expect(page.locator('ion-alert')).toHaveCount(0);
+  expect(sent).toHaveLength(2);
+  await press(page, 'Suspender El Tornillo');
+  await press(page, 'Confirmar');
+  await expect(page.getByText('Estado: Suspendido')).toBeVisible();
+  await press(page, 'Reactivar El Tornillo');
+  await expect(page.getByText('Estado: Suspendido')).toHaveCount(0);
+  expect(sent.slice(2).map((r) => r.body)).toEqual([
+    { status: 'suspended' },
+    { status: 'active' },
+  ]);
+});
+
+test('crea, modifica y suspende un punto de venta', async ({ page }) => {
+  const sent = await mockTenants(page, 'platform_admin');
+  await openTenants(page, 'Los locales de cada comercio.');
+
+  await press(page, 'Crear punto de venta');
+  await select(page, 'tenantId');
+  await choose(page, 'radio', 'El Tornillo');
+  await field(page, 'Nombre del punto de venta').fill('Norte');
+  await press(page, 'Crear');
+  await expect(status(page)).toContainText('"Norte" creado');
+  expect(sent[0]).toEqual({
+    method: 'POST',
+    url: '/api/tenants/t1/points-of-sale',
+    body: { name: 'Norte' },
+  });
+  await press(page, 'Volver');
+
+  await press(page, 'Modificar Centro');
+  await field(page, 'Dirección (opcional)').fill('Calle 1');
+  await press(page, 'Guardar cambios');
+  await expect(status(page)).toHaveText('Cambios guardados.');
+  await press(page, 'Volver');
+  await expect(page.getByText('Dirección: Calle 1')).toBeVisible();
+
+  await press(page, 'Suspender Centro');
+  await press(page, 'Confirmar');
+  await expect(page.getByText('Estado: Suspendido')).toBeVisible();
+  expect(sent[2].body).toEqual({ active: false });
+});
+
+test('solo el administrador global gestiona comercios', async ({ page }) => {
+  await mockTenants(page, 'tenant_admin');
+  await expect(
+    page.getByRole('button', { name: 'Gestión de usuarios' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Gestión de comercios' }),
+  ).toHaveCount(0);
+  await page.goto('/comercios/listado');
+  await expect(page).not.toHaveURL(/comercios/);
+});

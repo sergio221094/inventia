@@ -3,7 +3,6 @@ import {
   assertCanChangeStatus,
   assertCanConfigureUser,
   assertCanEditUser,
-  assertCanManagePin,
   assertCanReceivePointOfSale,
   assertCanReceiveTenant,
   assertTenantVisible,
@@ -105,11 +104,5 @@ describe('reglas por rol', () => {
     expect(() =>
       assertCanChangeStatus(admin, { role: 'tenant_admin' }),
     ).toThrow();
-  });
-
-  it('el PIN lo maneja el administrador de comercio sobre vendedores', () => {
-    expect(() => assertCanManagePin(admin, { role: 'seller' })).not.toThrow();
-    expect(() => assertCanManagePin(admin, { role: 'tenant_admin' })).toThrow();
-    expect(() => assertCanManagePin(platform, { role: 'seller' })).toThrow();
   });
 });

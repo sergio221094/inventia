@@ -22,10 +22,6 @@
       "value": "Clave-de-ejemplo-123"
     },
     {
-      "key": "pin",
-      "value": "4821"
-    },
-    {
       "key": "run",
       "value": ""
     },
@@ -75,14 +71,6 @@
     },
     {
       "key": "sellerId",
-      "value": ""
-    },
-    {
-      "key": "deviceId",
-      "value": ""
-    },
-    {
-      "key": "deviceToken",
       "value": ""
     }
   ],
@@ -1247,57 +1235,10 @@
       ]
     },
     {
-      "name": "6. PIN y dispositivos",
+      "name": "6. Ingreso del vendedor",
       "item": [
         {
-          "name": "Asignar o reiniciar PIN",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/users/{{sellerId}}/pin",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{sellerId}}", "pin"]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{adminToken}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"pin\": \"{{pin}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('responde 204', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Registrar dispositivo",
+          "name": "Login vendedor con contraseña",
           "request": {
             "method": "POST",
             "header": [
@@ -1307,101 +1248,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/devices",
+              "raw": "{{baseUrl}}/auth/login",
               "host": ["{{baseUrl}}"],
-              "path": ["devices"]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{adminToken}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Celular caja 1\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
-                  "if (pm.response.code === 201) {",
-                  "  const data = pm.response.json();",
-                  "  pm.collectionVariables.set('deviceId', data.id);",
-                  "  pm.collectionVariables.set('deviceToken', data.deviceToken);",
-                  "}"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Listar dispositivos",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/devices",
-              "host": ["{{baseUrl}}"],
-              "path": ["devices"]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{adminToken}}",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Login vendedor con PIN",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/auth/login/pin",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login", "pin"]
+              "path": ["auth", "login"]
             },
             "auth": {
               "type": "noauth"
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"deviceToken\": \"{{deviceToken}}\",\n  \"username\": \"vendedor.{{run}}\",\n  \"pin\": \"{{pin}}\"\n}",
+              "raw": "{\n  \"username\": \"vendedor.{{run}}\",\n  \"password\": \"{{userPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1454,51 +1310,6 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('responde 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Login vendedor con contraseña",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login"]
-            },
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"vendedor.{{run}}\",\n  \"password\": \"{{userPassword}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
-                  "if (pm.response.code === 200) {",
-                  "  const data = pm.response.json();",
-                  "  pm.collectionVariables.set('sellerToken', data.accessToken);",
-                  "  pm.collectionVariables.set('sellerRefresh', data.refreshToken);",
-                  "}"
                 ]
               }
             }
@@ -1977,7 +1788,7 @@
       ]
     },
     {
-      "name": "8. Cierre: revocar, reasignar y suspender",
+      "name": "8. Cierre: configuración, reasignar y suspender",
       "item": [
         {
           "name": "Consultar configuración de sesión",
@@ -2214,80 +2025,6 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('responde 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Revocar dispositivo",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/devices/{{deviceId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["devices", "{{deviceId}}"]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{adminToken}}",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('responde 204', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Login con PIN en dispositivo revocado",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/auth/login/pin",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login", "pin"]
-            },
-            "auth": {
-              "type": "noauth"
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"deviceToken\": \"{{deviceToken}}\",\n  \"username\": \"vendedor.{{run}}\",\n  \"pin\": \"{{pin}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('responde 401', () => pm.response.to.have.status(401));",
-                  "pm.test('mensaje indicativo', () => pm.expect(String(pm.response.json().message)).to.include(\"Dispositivo no autorizado\"));"
                 ]
               }
             }

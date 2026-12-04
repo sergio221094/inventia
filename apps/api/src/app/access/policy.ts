@@ -12,7 +12,6 @@ import type { Actor, Role } from './actor';
 export interface NewUser {
   role: Role;
   tenantId?: string;
-  pin?: string;
   pointOfSaleIds?: string[];
 }
 
@@ -59,12 +58,6 @@ export function resolveNewUserTenant(actor: Actor, user: NewUser): string {
       'A un administrador de comercio no se le asignan puntos de venta: ya tiene acceso a todo su comercio.',
     );
   }
-  if (user.pin !== undefined) {
-    if (user.role !== 'seller') {
-      throw new BadRequestException('El PIN solo se asigna a vendedores.');
-    }
-    assertCanManagePin(actor);
-  }
   return tenantId;
 }
 
@@ -107,20 +100,6 @@ export function assertCanChangeStatus(
     throw new ForbiddenException(
       'Un administrador de comercio solo puede activar o desactivar vendedores.',
     );
-  }
-}
-
-export function assertCanManagePin(
-  actor: Actor,
-  target?: { role: Role },
-): void {
-  if (actor.role !== 'tenant_admin') {
-    throw new ForbiddenException(
-      'Solo el administrador del comercio puede asignar o reiniciar el PIN.',
-    );
-  }
-  if (target && target.role !== 'seller') {
-    throw new BadRequestException('El PIN solo se asigna a vendedores.');
   }
 }
 

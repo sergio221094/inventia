@@ -6,7 +6,6 @@ import {
   DevicePinSetupDto,
   DeviceTokenDto,
   LoginDto,
-  PinLoginDto,
   RefreshDto,
 } from './auth.dto';
 import { AuthService } from './auth.service';
@@ -23,14 +22,6 @@ export class AuthController {
   @ApiOperation({ summary: 'Ingresar con usuario y contraseña' })
   login(@Body() body: LoginDto) {
     return this.auth.login(body.username, body.password);
-  }
-
-  @Public()
-  @Post('login/pin')
-  @HttpCode(200)
-  @ApiOperation({ summary: 'Ingresar con PIN en un dispositivo autorizado' })
-  loginWithPin(@Body() body: PinLoginDto) {
-    return this.auth.loginWithPin(body.deviceToken, body.username, body.pin);
   }
 
   @Public()

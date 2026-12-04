@@ -70,7 +70,7 @@ describe('reglas por rol', () => {
     admin = expectStatus(await login(`admin.${run}`), 200).accessToken;
 
     ids['seller'] = expectStatus(
-      await createUser(admin, 'seller', { role: 'seller', pin: '4821' }),
+      await createUser(admin, 'seller', { role: 'seller' }),
       201,
     ).id;
     seller = expectStatus(await login(`seller.${run}`), 200).accessToken;
@@ -328,7 +328,6 @@ describe('reglas por rol', () => {
       await call('get', `/users/${ids['seller']}`, admin),
       200,
     );
-    expect(user).toMatchObject({ hasPin: true });
     expect(user).not.toHaveProperty('passwordHash');
     expect(user).not.toHaveProperty('pinHash');
   });
@@ -543,35 +542,6 @@ describe('reglas por rol', () => {
       403,
       /no puede crear usuarios/,
     );
-  });
-
-  it('ingresa con PIN solo en un dispositivo autorizado', async () => {
-    expectStatus(await call('post', '/devices', root, { name: 'Caja' }), 403);
-    const device = expectStatus(
-      await call('post', '/devices', admin, { name: 'Caja' }),
-      201,
-    );
-    const body = {
-      deviceToken: device.deviceToken,
-      username: `seller.${run}`,
-      pin: '4821',
-    };
-    expectStatus(
-      await call('post', '/auth/login/pin', undefined, {
-        ...body,
-        deviceToken: 'inventado',
-      }),
-      401,
-      /Dispositivo/,
-    );
-    const session = expectStatus(
-      await call('post', '/auth/login/pin', undefined, body),
-      200,
-    );
-
-    expectStatus(await call('delete', `/devices/${device.id}`, admin), 204);
-    expectStatus(await call('get', '/auth/me', session.accessToken), 401);
-    expectStatus(await call('post', '/auth/login/pin', undefined, body), 401);
   });
 
   it('bloquea tras 5 intentos aunque lleguen en paralelo', async () => {

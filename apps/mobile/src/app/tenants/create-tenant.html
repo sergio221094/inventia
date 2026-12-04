@@ -1,0 +1,40 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/comercios/listado" aria-label="Volver" />
+    </ion-buttons>
+    <ion-title>Crear comercio</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-card>
+    <ion-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <ion-input
+          formControlName="name"
+          label="Nombre del comercio"
+          labelPlacement="floating"
+          fill="outline"
+          [maxlength]="120"
+          errorText="Escribe el nombre del comercio."
+        />
+        <ion-input
+          formControlName="taxId"
+          label="NIT o cédula (opcional)"
+          labelPlacement="floating"
+          fill="outline"
+          [maxlength]="30"
+        />
+        @if (created()) {
+        <p class="message" role="status">Comercio "{{ created() }}" creado.</p>
+        } @if (error()) {
+        <p class="message message--error" role="alert">{{ error() }}</p>
+        }
+        <ion-button type="submit" expand="block" [disabled]="saving()">
+          Crear
+        </ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

@@ -17,9 +17,6 @@ import { ROLES, type Role } from '../access/actor';
 import { Trim, TrimLowercase } from '../common/fields';
 import { NewPassword } from '../common/password';
 
-const PIN = /^\d{4,6}$/;
-const PIN_MESSAGE = 'El PIN debe tener entre 4 y 6 dígitos.';
-
 export class CreateUserDto {
   @ApiProperty({
     enum: ROLES,
@@ -60,14 +57,6 @@ export class CreateUserDto {
   tenantId?: string;
 
   @ApiPropertyOptional({
-    example: '4821',
-    description: 'Solo vendedores; lo asigna el administrador de comercio.',
-  })
-  @IsOptional()
-  @Matches(PIN, { message: PIN_MESSAGE })
-  pin?: string;
-
-  @ApiPropertyOptional({
     type: [String],
     format: 'uuid',
     description: 'Solo vendedores: puntos de venta de su comercio.',
@@ -99,12 +88,6 @@ export class UserStatusDto {
   @ApiProperty({ example: false })
   @IsBoolean({ message: 'active debe ser true o false.' })
   active!: boolean;
-}
-
-export class PinDto {
-  @ApiProperty({ example: '4821' })
-  @Matches(PIN, { message: PIN_MESSAGE })
-  pin!: string;
 }
 
 export class AssignTenantDto {

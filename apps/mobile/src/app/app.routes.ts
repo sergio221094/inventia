@@ -1,5 +1,10 @@
 import { Route } from '@angular/router';
-import { adminGuard, authGuard, guestGuard } from '@org/auth';
+import {
+  adminGuard,
+  authGuard,
+  guestGuard,
+  platformAdminGuard,
+} from '@org/auth';
 
 export const appRoutes: Route[] = [
   {
@@ -7,6 +12,64 @@ export const appRoutes: Route[] = [
     title: 'Iniciar sesión · Inventia',
     canActivate: [guestGuard],
     loadComponent: () => import('./login/login').then((m) => m.Login),
+  },
+  {
+    path: 'comercios',
+    pathMatch: 'full',
+    title: 'Gestión de comercios · Inventia',
+    canActivate: [authGuard, platformAdminGuard],
+    loadComponent: () =>
+      import('./tenants/tenant-management').then((m) => m.TenantManagement),
+  },
+  {
+    path: 'comercios/listado',
+    pathMatch: 'full',
+    title: 'Comercios · Inventia',
+    canActivate: [authGuard, platformAdminGuard],
+    loadComponent: () =>
+      import('./tenants/tenant-list').then((m) => m.TenantList),
+  },
+  {
+    path: 'comercios/listado/nuevo',
+    title: 'Crear comercio · Inventia',
+    canActivate: [authGuard, platformAdminGuard],
+    loadComponent: () =>
+      import('./tenants/create-tenant').then((m) => m.CreateTenant),
+  },
+  {
+    path: 'comercios/listado/:tenantId',
+    title: 'Modificar comercio · Inventia',
+    canActivate: [authGuard, platformAdminGuard],
+    loadComponent: () =>
+      import('./tenants/edit-tenant').then((m) => m.EditTenant),
+  },
+  {
+    path: 'comercios/puntos-de-venta',
+    pathMatch: 'full',
+    title: 'Puntos de venta · Inventia',
+    canActivate: [authGuard, platformAdminGuard],
+    loadComponent: () =>
+      import('./points-of-sale/point-of-sale-list').then(
+        (m) => m.PointOfSaleList,
+      ),
+  },
+  {
+    path: 'comercios/puntos-de-venta/nuevo',
+    title: 'Crear punto de venta · Inventia',
+    canActivate: [authGuard, platformAdminGuard],
+    loadComponent: () =>
+      import('./points-of-sale/create-point-of-sale').then(
+        (m) => m.CreatePointOfSale,
+      ),
+  },
+  {
+    path: 'comercios/puntos-de-venta/:pointId',
+    title: 'Modificar punto de venta · Inventia',
+    canActivate: [authGuard, platformAdminGuard],
+    loadComponent: () =>
+      import('./points-of-sale/edit-point-of-sale').then(
+        (m) => m.EditPointOfSale,
+      ),
   },
   {
     path: 'usuarios',

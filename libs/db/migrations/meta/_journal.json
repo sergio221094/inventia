@@ -64,6 +64,20 @@
       "when": 1796408221255,
       "tag": "0008_user_device_pins_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796413964416,
+      "tag": "0009_remove_shared_devices",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796413965253,
+      "tag": "0010_remove_shared_devices_functions",
+      "breakpoints": true
     }
   ]
 }

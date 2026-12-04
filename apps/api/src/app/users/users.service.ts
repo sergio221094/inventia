@@ -19,7 +19,6 @@ import { dbContext, type Actor } from '../access/actor';
 import {
   assertCanChangeStatus,
   assertCanEditUser,
-  assertCanManagePin,
   assertCanReceivePointOfSale,
   assertCanReceiveTenant,
   assertTenantVisible,
@@ -34,14 +33,13 @@ type UserRow = typeof users.$inferSelect;
 /** Nunca se devuelven los hashes. */
 function toView({
   passwordHash: _password,
-  pinHash,
   failedAttempts: _attempts,
   lockedUntil: _locked,
   idleLogout: _idleLogout,
   idleMinutes: _idleMinutes,
   ...user
 }: UserRow) {
-  return { ...user, hasPin: pinHash !== null };
+  return user;
 }
 
 /** Con RLS, un usuario de otro comercio simplemente no existe. */
@@ -138,7 +136,6 @@ export class UsersService {
   async create(actor: Actor, data: CreateUserDto) {
     const tenantId = resolveNewUserTenant(actor, data);
     const passwordHash = await hash(data.password);
-    const pinHash = data.pin ? await hash(data.pin) : null;
 
     return this.database.withContext(dbContext(actor), async (tx) => {
       await findTenant(tx, tenantId);
@@ -150,7 +147,6 @@ export class UsersService {
           fullName: data.fullName,
           role: data.role,
           passwordHash,
-          pinHash,
         })
         .returning();
       for (const pointOfSaleId of data.pointOfSaleIds ?? []) {
@@ -263,24 +259,6 @@ export class UsersService {
       if (!active) await closeSessions(tx, id);
       const [view] = await withPointsOfSale(tx, [user]);
       return view;
-    });
-  }
-
-  /** Asigna o reinicia el PIN; también desbloquea y cierra las sesiones. */
-  async setPin(actor: Actor, id: string, pin: string) {
-    const pinHash = await hash(pin);
-    await this.database.withContext(dbContext(actor), async (tx) => {
-      assertCanManagePin(actor, await findUser(tx, id));
-      await tx
-        .update(users)
-        .set({
-          pinHash,
-          failedAttempts: 0,
-          lockedUntil: null,
-          updatedAt: new Date(),
-        })
-        .where(eq(users.id, id));
-      await closeSessions(tx, id);
     });
   }
 

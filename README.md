@@ -10,7 +10,7 @@ Inventia es un servicio en la nube (SaaS) de inventario y punto de venta para ne
 
 ## Estado del proyecto
 
-Fase 1 en curso. La API se conecta a PostgreSQL y ya permite iniciar sesión (contraseña o PIN) y administrar comercios, puntos de venta, usuarios, asignaciones y dispositivos, con permisos por rol y separación por comercio (RLS). La web y la app móvil ya tienen inicio de sesión y una pantalla de bienvenida.
+Fase 1 en curso. La API se conecta a PostgreSQL y ya permite iniciar sesión y administrar comercios, puntos de venta, usuarios y asignaciones, con permisos por rol y separación por comercio (RLS). La web y la app móvil ya tienen inicio de sesión, pantalla de bienvenida, gestión de usuarios, comercios y puntos de venta, y configuración del cierre de sesión; la móvil suma el ingreso con PIN personal.
 
 ## Estructura
 
@@ -165,14 +165,12 @@ Disponible en `http://localhost:3000/api`. El puerto se cambia con la variable d
 | Crear usuarios                                     | Administradores de comercio y vendedores         | Vendedores de su comercio                | No       |
 | Modificar usuarios y restablecer contraseñas       | Administradores de comercio y vendedores         | Sus vendedores                           | No       |
 | Activar y desactivar usuarios                      | Administradores de comercio y vendedores         | Sus vendedores                           | No       |
-| Asignar o reiniciar PIN                            | No                                               | Sus vendedores                           | No       |
 | Asignar puntos de venta a vendedores               | Cualquier comercio                               | Su comercio                              | No       |
 | Cambiar la tienda de un administrador de comercio  | Sí                                               | No                                       | No       |
-| Registrar y revocar dispositivos                   | No (solo consulta)                               | Su comercio                              | No       |
 | Configurar el cierre de sesión por inactividad     | El general propio y el de cualquier otro usuario | El de su comercio y el de sus vendedores | No       |
 | Ver la pantalla de bienvenida (`GET /api/auth/me`) | Sí                                               | Sí                                       | Sí       |
 
-La configuración de sesión se puede personalizar por usuario o aplicar a todos a la vez; el cambio masivo del administrador global alcanza a todos los comercios. Las contraseñas nuevas requieren mínimo 8 caracteres, una mayúscula y un número. Nadie puede crear administradores globales desde la API. Tras 5 intentos fallidos de contraseña o PIN, el usuario se bloquea 15 minutos. En la app móvil cada usuario, de cualquier rol, puede además activar un PIN personal de 4 dígitos desde Configuración (confirma con su contraseña); a los 5 PIN errados se anula y hay que ingresar con contraseña. Restablecer la contraseña o cambiar de comercio también lo anula.
+La configuración de sesión se puede personalizar por usuario o aplicar a todos a la vez; el cambio masivo del administrador global alcanza a todos los comercios. Las contraseñas nuevas requieren mínimo 8 caracteres, una mayúscula y un número. Nadie puede crear administradores globales desde la API. Tras 5 intentos fallidos de contraseña, el usuario se bloquea 15 minutos. En la app móvil cada usuario, de cualquier rol, puede además activar un PIN personal de 4 dígitos desde Configuración (confirma con su contraseña); a los 5 PIN errados se anula y hay que ingresar con contraseña. Restablecer la contraseña o cambiar de comercio también lo anula.
 
 ## Levantar la web
 

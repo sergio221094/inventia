@@ -17,25 +17,6 @@ export class LoginDto {
   password!: string;
 }
 
-export class PinLoginDto {
-  @ApiProperty({ description: 'Token entregado al registrar el dispositivo.' })
-  @IsString()
-  @IsNotEmpty({ message: 'El token del dispositivo es obligatorio.' })
-  @MaxLength(100)
-  deviceToken!: string;
-
-  @ApiProperty({ example: 'vendedor1' })
-  @TrimLowercase()
-  @IsString()
-  @IsNotEmpty({ message: 'El usuario es obligatorio.' })
-  @MaxLength(50)
-  username!: string;
-
-  @ApiProperty({ example: '4821' })
-  @Matches(/^\d{4,6}$/, { message: 'El PIN debe tener entre 4 y 6 dígitos.' })
-  pin!: string;
-}
-
 export class RefreshDto {
   @ApiProperty()
   @IsString()

@@ -19,7 +19,6 @@ import {
   CreateUserDto,
   ListUsersQuery,
   PasswordDto,
-  PinDto,
   UpdateUserDto,
   UserStatusDto,
 } from './users.dto';
@@ -86,21 +85,6 @@ export class UsersController {
     @Body() body: UserStatusDto,
   ) {
     return this.users.setStatus(actor, id, body.active);
-  }
-
-  @Put(':userId/pin')
-  @HttpCode(204)
-  @Allow(
-    'Solo el administrador del comercio puede asignar o reiniciar el PIN.',
-    'tenant_admin',
-  )
-  @ApiOperation({ summary: 'Asignar o reiniciar el PIN de un vendedor' })
-  setPin(
-    @CurrentActor() actor: Actor,
-    @UuidParam('userId') id: string,
-    @Body() body: PinDto,
-  ) {
-    return this.users.setPin(actor, id, body.pin);
   }
 
   @Put(':userId/tenant')

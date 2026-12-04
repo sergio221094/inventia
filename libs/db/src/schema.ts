@@ -78,7 +78,6 @@ export const users = pgTable(
     username: text('username').notNull(), // se guarda siempre en minúsculas
     fullName: text('full_name').notNull(),
     passwordHash: text('password_hash').notNull(), // Argon2id
-    pinHash: text('pin_hash'), // Argon2id; solo vendedores
     role: userRole('role').notNull(),
     active: boolean('active').notNull().default(true),
     failedAttempts: integer('failed_attempts').notNull().default(0),
@@ -135,27 +134,6 @@ export const userPointsOfSale = pgTable(
   ],
 );
 
-// ---------- Dispositivos autorizados (ingreso con PIN) ----------
-
-export const devices = pgTable(
-  'devices',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    tenantId: uuid('tenant_id')
-      .notNull()
-      .references(() => tenants.id),
-    name: text('name').notNull(),
-    // SHA-256 del token del dispositivo; el token en claro nunca se guarda.
-    tokenHash: text('token_hash').notNull(),
-    revokedAt: timestamp('revoked_at', { withTimezone: true }),
-    ...timestamps,
-  },
-  (t) => [
-    unique('devices_token_hash_uq').on(t.tokenHash),
-    index('devices_tenant_idx').on(t.tenantId),
-  ],
-);
-
 // ---------- Sesiones (tokens de renovación) ----------
 
 export const refreshTokens = pgTable(
@@ -167,10 +145,6 @@ export const refreshTokens = pgTable(
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    // Con valor cuando la sesión se abrió con PIN en un dispositivo.
-    deviceId: uuid('device_id').references(() => devices.id, {
-      onDelete: 'cascade',
-    }),
     tokenHash: text('token_hash').notNull(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     revokedAt: timestamp('revoked_at', { withTimezone: true }),
@@ -186,8 +160,7 @@ export const refreshTokens = pgTable(
 
 // ---------- PIN personal de acceso (app móvil) ----------
 
-// Lo configura cada usuario en su teléfono; distinto del PIN que el comercio
-// asigna a sus vendedores para los dispositivos autorizados.
+// Lo configura cada usuario en su teléfono.
 export const userDevicePins = pgTable(
   'user_device_pins',
   {
