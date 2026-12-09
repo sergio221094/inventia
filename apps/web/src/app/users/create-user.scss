@@ -28,3 +28,29 @@ form button[type='submit'] {
   font-size: 0.9rem;
   text-align: center;
 }
+
+// Pares nombre/valor (características base del producto).
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: start;
+  gap: 12px;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.add {
+  align-self: flex-start;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9rem;
+}

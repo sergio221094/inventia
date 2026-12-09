@@ -1,0 +1,248 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/" aria-label="Volver" />
+    </ion-buttons>
+    <ion-title>Ingreso de existencias</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <p class="hint lead">
+    Registra entradas de mercancía en un punto de venta. Cada sede tiene su
+    propio inventario.
+  </p>
+
+  @if (result(); as done) {
+  <p class="message" role="status">
+    Ingreso registrado en {{ pointName() }}: {{ done.movement.quantityDelta |
+    number }} unidades de {{ done.product.name }} en el lote {{ done.lot.lotCode
+    }} ({{ done.lotCreated ? 'lote nuevo' : 'se sumó a un lote existente' }}).
+    @if (done.units.length) { Se registraron {{ done.units.length }} códigos por
+    unidad. }
+  </p>
+  }
+
+  <ion-card>
+    <ion-card-content>
+      @if (isPlatformAdmin) {
+      <h2><span class="num">1</span> Comercio</h2>
+      <app-searchable-select
+        [formControl]="tenantControl"
+        label="Comercio"
+        [options]="tenantOptions()"
+      />
+      } @if (!needsTenant()) {
+      <h2>
+        <span class="num">{{ isPlatformAdmin ? 2 : 1 }}</span> Punto de venta
+      </h2>
+      <app-searchable-select
+        [formControl]="posControl"
+        label="Punto de venta"
+        [options]="pointOptions()"
+      />
+      } @if (showProduct()) {
+      <h2><span class="num">{{ isPlatformAdmin ? 3 : 2 }}</span> Producto</h2>
+      <ion-input
+        #scan
+        label="Producto"
+        placeholder="Buscar producto…"
+        labelPlacement="floating"
+        fill="outline"
+        autocomplete="off"
+        enterkeyhint="search"
+        [value]="code()"
+        (ionInput)="code.set($event.detail.value ?? '')"
+        (keyup.enter)="submitCode()"
+      />
+      @if (searchError()) {
+      <p class="message message--error" role="alert">{{ searchError() }}</p>
+      } @if (suggestions().length) {
+      <div class="suggestions" role="list">
+        @for (item of suggestions(); track item.id) {
+        <button type="button" role="listitem" (click)="pickItem(item)">
+          <strong>{{ item.name }}</strong>
+          <span
+            >SKU {{ item.sku }}@if (item.barcode) { · {{ item.barcode }}}</span
+          >
+        </button>
+        }
+      </div>
+      } @else if (searched() && !searching()) {
+      <p class="hint" role="status">No encontramos «{{ code() }}».</p>
+      } }
+    </ion-card-content>
+  </ion-card>
+
+  @if (product(); as p) {
+  <ion-card>
+    <ion-card-content>
+      <h2>
+        <span class="num">{{ isPlatformAdmin ? 4 : 3 }}</span> Lote e ingreso
+      </h2>
+      <p class="hint">
+        <strong>{{ p.name }}</strong> · SKU {{ p.sku }} · Stock en {{
+        pointName() }}: {{ p.stock.onHand | number }} {{ p.unit }} @if
+        (p.tracksLots) {· Exige lote} @if (p.tracksExpiration) {· Exige
+        vencimiento}
+      </p>
+
+      @if (activeLots().length) {
+      <p class="hint">Sumar a un lote existente:</p>
+      <div class="chips">
+        @for (lot of activeLots(); track lot.id) {
+        <ion-chip (click)="useLot(lot)" [outline]="lotCode() !== lot.lotCode">
+          <ion-label>{{ lot.lotCode }} ({{ lot.currentQuantity }})</ion-label>
+        </ion-chip>
+        }
+        <ion-chip (click)="useLot(null)" [outline]="!!lotCode()">
+          <ion-label>Lote nuevo</ion-label>
+        </ion-chip>
+      </div>
+      }
+
+      <ion-input
+        label="Fecha de ingreso"
+        labelPlacement="floating"
+        fill="outline"
+        type="date"
+        [max]="maxDate"
+        [value]="entryDate()"
+        (ionInput)="entryDate.set($event.detail.value ?? '')"
+      />
+      <ion-input
+        label="Cantidad de productos"
+        labelPlacement="floating"
+        fill="outline"
+        type="number"
+        inputmode="numeric"
+        [value]="quantity()"
+        (ionInput)="quantity.set(asNumber($event.detail.value))"
+      />
+      <ion-input
+        label="Costo unitario del lote"
+        labelPlacement="floating"
+        fill="outline"
+        type="number"
+        inputmode="decimal"
+        [value]="unitCost()"
+        (ionInput)="unitCost.set(asNumber($event.detail.value))"
+      />
+      <ion-input
+        [label]="'Código de lote' + (p.tracksLots ? '' : ' (opcional)')"
+        labelPlacement="floating"
+        fill="outline"
+        [maxlength]="64"
+        [helperText]="p.tracksLots ? '' : 'Vacío = se genera uno automático.'"
+        [value]="lotCode()"
+        (ionInput)="lotCode.set($event.detail.value ?? '')"
+      />
+      <ion-input
+        [label]="'Vencimiento' + (p.tracksExpiration ? '' : ' (opcional)')"
+        labelPlacement="floating"
+        fill="outline"
+        type="date"
+        [value]="expirationDate()"
+        (ionInput)="expirationDate.set($event.detail.value ?? '')"
+      />
+      <ion-input
+        label="Referencia (opcional)"
+        labelPlacement="floating"
+        fill="outline"
+        [maxlength]="120"
+        [value]="reference()"
+        (ionInput)="reference.set($event.detail.value ?? '')"
+      />
+
+      <h3>Características adicionales del lote</h3>
+      @for (item of extra(); track $index) {
+      <div class="pair">
+        <ion-input
+          label="Característica"
+          labelPlacement="floating"
+          fill="outline"
+          [maxlength]="50"
+          [value]="item.name"
+          (ionInput)="setExtra($index, 'name', $event.detail.value ?? '')"
+        />
+        <ion-input
+          label="Valor"
+          labelPlacement="floating"
+          fill="outline"
+          [maxlength]="200"
+          [value]="item.value"
+          (ionInput)="setExtra($index, 'value', $event.detail.value ?? '')"
+        />
+        <ion-button
+          fill="outline"
+          color="danger"
+          size="small"
+          (click)="removeExtra($index)"
+        >
+          Quitar
+        </ion-button>
+      </div>
+      }
+      <ion-button fill="outline" size="small" (click)="addExtra()">
+        Agregar característica
+      </ion-button>
+
+      <label class="check">
+        <input
+          type="checkbox"
+          [checked]="useCodes()"
+          (change)="toggleCodes($any($event.target).checked)"
+        />
+        Ingresar códigos de barras de cada unidad
+      </label>
+      @if (useCodes()) {
+      <p class="hint">
+        Con la pistola lectora, escanea el código de cada unidad: el cursor pasa
+        al siguiente campo. {{ quantity() ? quantity()! - codeCheck().missing :
+        0 }} de {{ quantity() ?? 0 }} unidades con código.
+      </p>
+      @for (i of slots(); track i) {
+      <ion-input
+        #unitField
+        [label]="'Unidad ' + (i + 1)"
+        labelPlacement="floating"
+        fill="outline"
+        autocomplete="off"
+        enterkeyhint="next"
+        maxlength="64"
+        [value]="codeAt(i)"
+        [errorText]="isDuplicate(i) ? 'Código repetido' : ''"
+        [class.ion-invalid]="isDuplicate(i)"
+        [class.ion-touched]="isDuplicate(i)"
+        (ionInput)="setCode(i, $event.detail.value ?? '')"
+        (keyup.enter)="nextField(i)"
+      />
+      } } @if (total() > 0) {
+      <p class="hint">
+        Valor del ingreso: <strong>{{ total() | number: '1.2-2' }}</strong>
+      </p>
+      } @for (problem of problems(); track problem) {
+      <p class="message message--error" role="alert">{{ problem }}</p>
+      } @if (error()) {
+      <p class="message message--error" role="alert">{{ error() }}</p>
+      }
+
+      <ion-button
+        expand="block"
+        [disabled]="sending() || problems().length > 0"
+        (click)="save()"
+      >
+        {{ sending() ? 'Guardando…' : 'Registrar ingreso' }}
+      </ion-button>
+      <ion-button
+        expand="block"
+        fill="outline"
+        [disabled]="sending()"
+        (click)="cancel()"
+      >
+        Cancelar
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+  }
+</ion-content>

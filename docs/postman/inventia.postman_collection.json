@@ -72,6 +72,50 @@
     {
       "key": "sellerId",
       "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "productSku",
+      "value": ""
+    },
+    {
+      "key": "productBarcode",
+      "value": ""
+    },
+    {
+      "key": "perishableId",
+      "value": ""
+    },
+    {
+      "key": "perishableSku",
+      "value": ""
+    },
+    {
+      "key": "emptyProductId",
+      "value": ""
+    },
+    {
+      "key": "emptyProductSku",
+      "value": ""
+    },
+    {
+      "key": "lotId",
+      "value": ""
+    },
+    {
+      "key": "importFileHash",
+      "value": ""
+    },
+    {
+      "key": "importId",
+      "value": ""
+    },
+    {
+      "key": "secondPosId",
+      "value": ""
     }
   ],
   "item": [
@@ -90,8 +134,13 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
             },
             "auth": {
               "type": "noauth"
@@ -140,8 +189,13 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/auth/me",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "me"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -178,8 +232,13 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/refresh",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "refresh"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
             },
             "auth": {
               "type": "noauth"
@@ -228,8 +287,12 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tenants",
-              "host": ["{{baseUrl}}"],
-              "path": ["tenants"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenants"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -279,8 +342,12 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tenants",
-              "host": ["{{baseUrl}}"],
-              "path": ["tenants"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenants"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -325,8 +392,12 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tenants",
-              "host": ["{{baseUrl}}"],
-              "path": ["tenants"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenants"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -358,8 +429,13 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tenants/{{tenantId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["tenants", "{{tenantId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenants",
+                "{{tenantId}}"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -396,8 +472,13 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tenants/{{tenantId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["tenants", "{{tenantId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenants",
+                "{{tenantId}}"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -448,8 +529,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tenants/{{tenantId}}/points-of-sale",
-              "host": ["{{baseUrl}}"],
-              "path": ["tenants", "{{tenantId}}", "points-of-sale"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenants",
+                "{{tenantId}}",
+                "points-of-sale"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -499,8 +586,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tenants/{{otherTenantId}}/points-of-sale",
-              "host": ["{{baseUrl}}"],
-              "path": ["tenants", "{{otherTenantId}}", "points-of-sale"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenants",
+                "{{otherTenantId}}",
+                "points-of-sale"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -545,8 +638,12 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/points-of-sale",
-              "host": ["{{baseUrl}}"],
-              "path": ["points-of-sale"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "points-of-sale"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -583,8 +680,13 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/points-of-sale/{{posId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["points-of-sale", "{{posId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "points-of-sale",
+                "{{posId}}"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -625,8 +727,14 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tenants/{{tenantId}}/points-of-sale",
-              "host": ["{{baseUrl}}"],
-              "path": ["tenants", "{{tenantId}}", "points-of-sale"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenants",
+                "{{tenantId}}",
+                "points-of-sale"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -668,8 +776,12 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users",
-              "host": ["{{baseUrl}}"],
-              "path": ["users"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -719,8 +831,13 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
             },
             "auth": {
               "type": "noauth"
@@ -764,8 +881,12 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users",
-              "host": ["{{baseUrl}}"],
-              "path": ["users"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -810,8 +931,12 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/users",
-              "host": ["{{baseUrl}}"],
-              "path": ["users"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -843,8 +968,12 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/users?tenantId={{tenantId}}&role=seller",
-              "host": ["{{baseUrl}}"],
-              "path": ["users"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ],
               "query": [
                 {
                   "key": "tenantId",
@@ -886,8 +1015,13 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/users/{{sellerId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{sellerId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{sellerId}}"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -924,8 +1058,13 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users/{{sellerId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{sellerId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{sellerId}}"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -971,8 +1110,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users/{{sellerId}}/password",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{sellerId}}", "password"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{sellerId}}",
+                "password"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1018,8 +1163,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users/{{sellerId}}/status",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{sellerId}}", "status"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{sellerId}}",
+                "status"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1065,8 +1216,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users/{{sellerId}}/status",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{sellerId}}", "status"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{sellerId}}",
+                "status"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1117,8 +1274,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users/{{sellerId}}/points-of-sale",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{sellerId}}", "points-of-sale"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{sellerId}}",
+                "points-of-sale"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1159,8 +1322,15 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/users/{{sellerId}}/points-of-sale/{{posId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{sellerId}}", "points-of-sale", "{{posId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{sellerId}}",
+                "points-of-sale",
+                "{{posId}}"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1197,8 +1367,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users/{{sellerId}}/points-of-sale",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{sellerId}}", "points-of-sale"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{sellerId}}",
+                "points-of-sale"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1249,8 +1425,13 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
             },
             "auth": {
               "type": "noauth"
@@ -1289,8 +1470,13 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/auth/me",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "me"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1318,7 +1504,3050 @@
       ]
     },
     {
-      "name": "7. Reglas: operaciones no permitidas",
+      "name": "7. Catálogo e ingreso de existencias",
+      "item": [
+        {
+          "name": "Crear producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"LECHE-{{run}}\",\n  \"barcode\": \"7701{{run}}\",\n  \"name\": \"Leche entera 1L\",\n  \"unit\": \"unit\",\n  \"attributes\": {\n    \"marca\": \"Alpina\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('productId', data.id);",
+                  "  pm.collectionVariables.set('productSku', data.sku);",
+                  "  pm.collectionVariables.set('productBarcode', data.barcode);",
+                  "  pm.test('activo y sin stock en el producto', () => { pm.expect(data.active).to.eql(true); pm.expect(data).to.not.have.property('stock'); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con lote y vencimiento obligatorios",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"YOG-{{run}}\",\n  \"name\": \"Yogur de fresa 200g\",\n  \"tracksLots\": true,\n  \"tracksExpiration\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('perishableId', data.id);",
+                  "  pm.collectionVariables.set('perishableSku', data.sku);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto sin existencias (para activar y desactivar)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"VACIO-{{run}}\",\n  \"name\": \"Producto sin existencias\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('emptyProductId', data.id);",
+                  "  pm.collectionVariables.set('emptyProductSku', data.sku);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto con SKU repetido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"{{productSku}}\",\n  \"name\": \"Otro nombre\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('mensaje indicativo', () => pm.expect(String(pm.response.json().message)).to.include(\"SKU\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear producto sin nombre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"SIN-NOMBRE-{{run}}\",\n  \"name\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('mensaje indicativo', () => pm.expect(String(pm.response.json().message)).to.include(\"nombre\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar productos (búsqueda por SKU)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?search=LECHE-{{run}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "LECHE-{{run}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"encuentra el producto\", () => pm.expect(data.items.map(p => p.id)).to.include(pm.collectionVariables.get('productId')));",
+                  "pm.test(\"incluye paginación y stock\", () => { pm.expect(data).to.have.keys('items','total','limit','offset'); pm.expect(data.items[0].onHand).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar productos por nombre",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?search=yogur%20de%20fresa&active=true&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "yogur%20de%20fresa"
+                },
+                {
+                  "key": "active",
+                  "value": "true"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"encuentra el yogur\", () => pm.expect(pm.response.json().items.map(p => p.id)).to.include(pm.collectionVariables.get('perishableId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar productos por código de barras",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?search={{productBarcode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "{{productBarcode}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"un único resultado\", () => pm.expect(pm.response.json().total).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resolver producto escaneado (código de barras o SKU)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/lookup?code={{productBarcode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "{{productBarcode}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"es el mismo producto, con stock y lotes\", () => { const data = pm.response.json(); pm.expect(data.id).to.eql(pm.collectionVariables.get('productId')); pm.expect(data.stock.onHand).to.eql(0); pm.expect(data.lots).to.eql([]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resolver código que no existe",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/lookup?code=NO-EXISTE-{{run}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "NO-EXISTE-{{run}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalle del producto (stock y lotes)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"stock en cero\", () => pm.expect(pm.response.json().stock).to.eql({ onHand: 0, expired: 0, available: 0, blocked: 0, activeLots: 0 }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modificar producto",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Leche entera 1L (caja x12)\",\n  \"description\": \"Leche UHT entera\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.test(\"nombre actualizado, SKU intacto\", () => { pm.expect(data.name).to.eql('Leche entera 1L (caja x12)'); pm.expect(data.sku).to.eql(pm.collectionVariables.get('productSku')); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso: lote nuevo con código autogenerado (por SKU)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"sku\": \"{{productSku}}\",\n  \"quantity\": 24,\n  \"unitCost\": 2500.5,\n  \"reference\": \"FAC-1001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('lotId', data.lot.id);",
+                  "  pm.test(\"lote nuevo con código generado\", () => { pm.expect(data.lotCreated).to.eql(true); pm.expect(data.lot.lotCode).to.match(/^LOT-\\d{8}-\\d{3}$/); });",
+                  "  pm.test(\"movimiento de entrada\", () => { pm.expect(data.movement.type).to.eql('entry'); pm.expect(data.movement.quantityAfter).to.eql(24); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso: misma tanda por código de barras (suma al mismo lote)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"barcode\": \"{{productBarcode}}\",\n  \"quantity\": 12,\n  \"unitCost\": 2500.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.test(\"suma al lote existente\", () => { pm.expect(data.lotCreated).to.eql(false); pm.expect(data.lot.id).to.eql(pm.collectionVariables.get('lotId')); pm.expect(data.lot.currentQuantity).to.eql(36); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso: otro costo abre un lote separado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 6,\n  \"unitCost\": 2700\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.test(\"lote nuevo\", () => { pm.expect(data.lotCreated).to.eql(true); pm.expect(data.lot.id).to.not.eql(pm.collectionVariables.get('lotId')); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso: a un lote existente por lotId (sin repetir el costo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"productId\": \"{{productId}}\",\n  \"lotId\": \"{{lotId}}\",\n  \"quantity\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.test(\"suma al lote elegido con su costo\", () => { pm.expect(data.lot.id).to.eql(pm.collectionVariables.get('lotId')); pm.expect(data.lot.currentQuantity).to.eql(40); pm.expect(data.lot.unitCost).to.eql('2500.5000'); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso perecedero sin fecha de vencimiento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"sku\": \"{{perishableSku}}\",\n  \"quantity\": 10,\n  \"unitCost\": 1800,\n  \"lotCode\": \"L-{{run}}-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('mensaje indicativo', () => pm.expect(String(pm.response.json().message)).to.include(\"vencimiento\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso perecedero con lote, vencimiento y atributos extra",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"sku\": \"{{perishableSku}}\",\n  \"quantity\": 10,\n  \"unitCost\": 1800,\n  \"lotCode\": \"L-{{run}}-001\",\n  \"expirationDate\": \"2030-06-30\",\n  \"manufacturedDate\": \"2026-11-20\",\n  \"extraAttributes\": {\n    \"proveedor\": \"ACME\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.test(\"lote con fechas y atributos\", () => { pm.expect(data.lot.lotCode).to.eql('L-' + pm.collectionVariables.get('run') + '-001'); pm.expect(data.lot.expiresAt).to.eql('2030-06-30'); pm.expect(data.lot.attributes.proveedor).to.eql('ACME'); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso: el mismo lote con otro costo (conflicto)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"sku\": \"{{perishableSku}}\",\n  \"quantity\": 5,\n  \"unitCost\": 2100,\n  \"lotCode\": \"L-{{run}}-001\",\n  \"expirationDate\": \"2030-06-30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('mensaje indicativo', () => pm.expect(String(pm.response.json().message)).to.include(\"otro costo o fecha\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso con cantidad inválida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"sku\": \"{{productSku}}\",\n  \"quantity\": 0,\n  \"unitCost\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('mensaje indicativo', () => pm.expect(String(pm.response.json().message)).to.include(\"quantity\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso de un producto que no existe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"sku\": \"NO-EXISTE-{{run}}\",\n  \"quantity\": 1,\n  \"unitCost\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 404', () => pm.response.to.have.status(404));",
+                  "pm.test('mensaje indicativo', () => pm.expect(String(pm.response.json().message)).to.include(\"SKU\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso por lote de ítems (ráfaga del lector)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts/batch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts",
+                "batch"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"reference\": \"REC-{{run}}\",\n  \"items\": [\n    {\n      \"barcode\": \"{{productBarcode}}\",\n      \"quantity\": 1,\n      \"unitCost\": 2500.5\n    },\n    {\n      \"barcode\": \"{{productBarcode}}\",\n      \"quantity\": 1,\n      \"unitCost\": 2500.5\n    },\n    {\n      \"barcode\": \"{{productBarcode}}\",\n      \"quantity\": 1,\n      \"unitCost\": 2500.5\n    },\n    {\n      \"sku\": \"{{perishableSku}}\",\n      \"quantity\": 5,\n      \"unitCost\": 1800,\n      \"lotCode\": \"L-{{run}}-001\",\n      \"expirationDate\": \"2030-06-30\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.test(\"4 ítems, 8 unidades y ningún lote nuevo\", () => { pm.expect(data.count).to.eql(4); pm.expect(data.totalQuantity).to.eql(8); pm.expect(data.lotsCreated).to.eql(0); });",
+                  "  pm.test(\"la referencia se propaga\", () => pm.expect(data.items[0].movement.reference).to.eql('REC-' + pm.collectionVariables.get('run')));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso por lote con un ítem inválido (no se guarda ninguno)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts/batch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts",
+                "batch"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"items\": [\n    {\n      \"barcode\": \"{{productBarcode}}\",\n      \"quantity\": 100,\n      \"unitCost\": 2500.5\n    },\n    {\n      \"sku\": \"{{perishableSku}}\",\n      \"quantity\": 1,\n      \"unitCost\": 1800,\n      \"lotCode\": \"L-{{run}}-002\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('mensaje indicativo', () => pm.expect(String(pm.response.json().message)).to.include(\"Ítem 2\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear segunda sede del comercio (inventario independiente)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tenants/{{tenantId}}/points-of-sale",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenants",
+                "{{tenantId}}",
+                "points-of-sale"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rootToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sede Norte {{run}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('secondPosId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso a la segunda sede (inventario separado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{secondPosId}}\",\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 7,\n  \"unitCost\": 2500.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('el lote es de la segunda sede', () => pm.expect(pm.response.json().lot.pointOfSaleId).to.eql(pm.collectionVariables.get('secondPosId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso sin punto de venta (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 1,\n  \"unitCost\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalle del producto: solo la segunda sede",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}?pointOfSaleId={{secondPosId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ],
+              "query": [
+                {
+                  "key": "pointOfSaleId",
+                  "value": "{{secondPosId}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('stock de la sede = 7', () => pm.expect(pm.response.json().stock.onHand).to.eql(7));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar productos con el stock de una sede",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?search={{productSku}}&pointOfSaleId={{secondPosId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "{{productSku}}"
+                },
+                {
+                  "key": "pointOfSaleId",
+                  "value": "{{secondPosId}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('muestra solo el stock de esa sede', () => pm.expect(pm.response.json().items[0].onHand).to.eql(7));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalle con stock agregado y lotes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test(\"43 + 6 unidades en 2 lotes; el lote fallido no sumó nada\", () => { pm.expect(data.stock.onHand).to.eql(49); pm.expect(data.stock.activeLots).to.eql(2); pm.expect(data.lots.length).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar productos con su stock",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?search={{productSku}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "{{productSku}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"onHand = 49\", () => pm.expect(pm.response.json().items[0].onHand).to.eql(49));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Desactivar un producto con existencias",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('mensaje indicativo', () => pm.expect(String(pm.response.json().message)).to.include(\"existencias\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Desactivar un producto sin existencias",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{emptyProductId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{emptyProductId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.test(\"inactivo\", () => pm.expect(data.active).to.eql(false));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso a un producto inactivo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"productId\": \"{{emptyProductId}}\",\n  \"quantity\": 1,\n  \"unitCost\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('mensaje indicativo', () => pm.expect(String(pm.response.json().message)).to.include(\"inactivo\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Activar el producto",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{emptyProductId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{emptyProductId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.test(\"activo\", () => pm.expect(data.active).to.eql(true));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vendedor consulta el catálogo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?search=LECHE-{{run}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "LECHE-{{run}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"ve el producto\", () => pm.expect(pm.response.json().total).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vendedor resuelve un producto escaneado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/lookup?code={{productBarcode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "{{productBarcode}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vendedor intenta crear un producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"NO-{{run}}\",\n  \"name\": \"No permitido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vendedor intenta ingresar existencias",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"sku\": \"{{productSku}}\",\n  \"quantity\": 1,\n  \"unitCost\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Administrador global sin indicar el comercio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rootToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"GLOBAL-{{run}}\",\n  \"name\": \"Sin comercio\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('mensaje indicativo', () => pm.expect(String(pm.response.json().message)).to.include(\"tenantId\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Administrador global lista el catálogo de un comercio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?tenantId={{tenantId}}&search=LECHE-{{run}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "tenantId",
+                  "value": "{{tenantId}}"
+                },
+                {
+                  "key": "search",
+                  "value": "LECHE-{{run}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rootToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"ve el producto del comercio\", () => pm.expect(pm.response.json().total).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Administrador de comercio no opera en otro comercio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"{{otherTenantId}}\",\n  \"sku\": \"AJENO-{{run}}\",\n  \"name\": \"Ajeno\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Importación masiva de existencias (Excel/CSV)",
+      "item": [
+        {
+          "name": "Preparar producto de ejemplo: leche (IMP-LECHE-1L)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"IMP-LECHE-1L\",\n  \"barcode\": \"7709990000011\",\n  \"name\": \"Leche entera 1L (importación)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('creado (201) o ya existente (409)', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preparar producto de ejemplo: yogur con lote y vencimiento (IMP-YOGUR-200G)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"IMP-YOGUR-200G\",\n  \"barcode\": \"7709990000028\",\n  \"name\": \"Yogur 200g (importación)\",\n  \"tracksLots\": true,\n  \"tracksExpiration\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('creado (201) o ya existente (409)', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preparar producto de ejemplo: arroz (IMP-ARROZ-1KG)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"IMP-ARROZ-1KG\",\n  \"barcode\": \"7709990000035\",\n  \"name\": \"Arroz 1kg (importación)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('creado (201) o ya existente (409)', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Descargar la plantilla (.xlsx)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/imports/template",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "imports",
+                "template"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"es un libro de Excel\", () => pm.expect(pm.response.headers.get('Content-Type')).to.include('spreadsheetml'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Descargar la plantilla con ejemplos (.csv)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/imports/template?format=csv&examples=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "imports",
+                "template"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "csv"
+                },
+                {
+                  "key": "examples",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"es un CSV\", () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv'));",
+                  "pm.test(\"trae el encabezado esperado\", () => pm.expect(pm.response.text()).to.include('sku,barcode,lot_code,quantity,unit_cost'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vista previa de un archivo con errores",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/imports/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "imports",
+                "preview"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "docs/examples/importacion-existencias-con-errores.csv"
+                },
+                {
+                  "key": "pointOfSaleId",
+                  "value": "{{posId}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Adjunta docs/examples/importacion-existencias-con-errores.csv. Cada fila con error trae su número, la columna y el motivo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.test(\"no guarda nada y reporta 9 filas con error\", () => { pm.expect(data.dryRun).to.eql(true); pm.expect(data.committed).to.eql(false); pm.expect(data.summary.totalRows).to.eql(11); pm.expect(data.summary.invalidRows).to.eql(9); });",
+                  "  pm.test(\"la fila 3 indica el producto inexistente\", () => { const row = data.rows.find(r => r.row === 3); pm.expect(row.status).to.eql('error'); pm.expect(row.errors[0].code).to.eql('PRODUCT_NOT_FOUND'); pm.expect(row.errors[0].field).to.eql('sku'); });",
+                  "  pm.test(\"la fila 10 es un conflicto de lote\", () => pm.expect(data.rows.find(r => r.row === 10).errors[0].code).to.eql('LOT_CONFLICT'));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Importar el archivo con errores (modo estricto → 422, no se importa nada)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/imports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "imports"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "docs/examples/importacion-existencias-con-errores.csv"
+                },
+                {
+                  "key": "mode",
+                  "value": "strict",
+                  "type": "text"
+                },
+                {
+                  "key": "pointOfSaleId",
+                  "value": "{{posId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 422', () => pm.response.to.have.status(422));",
+                  "pm.test(\"el reporte viene en la respuesta\", () => { const body = pm.response.json(); pm.expect(body.message).to.include('no se importó nada'); pm.expect(body.report.committed).to.eql(false); pm.expect(body.report.summary.invalidRows).to.eql(9); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Importar solo las filas válidas (skip_invalid)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/imports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "imports"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "docs/examples/importacion-existencias-con-errores.csv"
+                },
+                {
+                  "key": "mode",
+                  "value": "skip_invalid",
+                  "type": "text"
+                },
+                {
+                  "key": "allowDuplicate",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "pointOfSaleId",
+                  "value": "{{posId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.test(\"2 filas importadas y 9 omitidas\", () => { pm.expect(data.committed).to.eql(true); pm.expect(data.summary.validRows).to.eql(2); pm.expect(data.summary.invalidRows).to.eql(9); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vista previa del archivo correcto",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/imports/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "imports",
+                "preview"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "docs/examples/importacion-existencias-ejemplo.csv"
+                },
+                {
+                  "key": "pointOfSaleId",
+                  "value": "{{posId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('importFileHash', data.fileHash);",
+                  "  pm.test(\"6 filas válidas y ninguna con error\", () => { pm.expect(data.summary.validRows).to.eql(6); pm.expect(data.summary.invalidRows).to.eql(0); pm.expect(data.summary.totalQuantity).to.eql(192); });",
+                  "  pm.test(\"cada fila indica qué lote usaría\", () => pm.expect(data.rows.every(r => r.status === 'valid' && r.lotCode)).to.eql(true));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Importar el archivo validado (con expectedFileHash)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/imports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "imports"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "docs/examples/importacion-existencias-ejemplo.csv"
+                },
+                {
+                  "key": "expectedFileHash",
+                  "value": "{{importFileHash}}",
+                  "type": "text"
+                },
+                {
+                  "key": "allowDuplicate",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "reference",
+                  "value": "OC-{{run}}",
+                  "type": "text"
+                },
+                {
+                  "key": "pointOfSaleId",
+                  "value": "{{posId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('importId', data.importId);",
+                  "  pm.test(\"importado y confirmado\", () => { pm.expect(data.committed).to.eql(true); pm.expect(data.summary.validRows).to.eql(6); pm.expect(data.summary.totalQuantity).to.eql(192); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Importar otra vez el mismo archivo (409: ya se importó)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/imports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "imports"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "docs/examples/importacion-existencias-ejemplo.csv"
+                },
+                {
+                  "key": "pointOfSaleId",
+                  "value": "{{posId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test(\"mensaje indicativo\", () => pm.expect(String(pm.response.json().message)).to.include('ya se importó'));",
+                  "pm.test(\"indica la importación previa\", () => pm.expect(pm.response.json().importId).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Importar con un archivo distinto al validado (409)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/imports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "imports"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "docs/examples/importacion-existencias-con-errores.csv"
+                },
+                {
+                  "key": "expectedFileHash",
+                  "value": "{{importFileHash}}",
+                  "type": "text"
+                },
+                {
+                  "key": "pointOfSaleId",
+                  "value": "{{posId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test(\"mensaje indicativo\", () => pm.expect(String(pm.response.json().message)).to.include('distinto al que se validó'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Historial de importaciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/imports?limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "imports"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"la última es la importación confirmada\", () => { const first = pm.response.json().items[0]; pm.expect(first.id).to.eql(pm.collectionVariables.get('importId')); pm.expect(first.importedRows).to.eql(6); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver el stock importado (yogur)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/lookup?code=IMP-YOGUR-200G",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "IMP-YOGUR-200G"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test(\"tiene el lote L-2026-045 con vencimiento\", () => { const lot = pm.response.json().lots.find(l => l.lotCode === 'L-2026-045'); pm.expect(lot.expiresAt).to.eql('2030-06-30'); pm.expect(lot.attributes.proveedor).to.eql('Lácteos ACME'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Importar sin adjuntar archivo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/imports/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "imports",
+                "preview"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "pointOfSaleId",
+                  "value": "{{posId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensaje indicativo\", () => pm.expect(String(pm.response.json().message)).to.include('campo \"file\"'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vendedor intenta importar",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/imports/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "imports",
+                "preview"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{sellerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "docs/examples/importacion-existencias-ejemplo.csv"
+                },
+                {
+                  "key": "pointOfSaleId",
+                  "value": "{{posId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Administrador global sin indicar el comercio",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/imports/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "imports",
+                "preview"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{rootToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "docs/examples/importacion-existencias-ejemplo.csv"
+                },
+                {
+                  "key": "pointOfSaleId",
+                  "value": "{{posId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensaje indicativo\", () => pm.expect(String(pm.response.json().message)).to.include('tenantId'));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Sube los archivos de docs/examples/ (en Postman, abre la colección desde la raíz del repositorio o vuelve a seleccionar el archivo en cada petición). Formato de columnas: docs/stock-import.md."
+    },
+    {
+      "name": "9. Reglas: operaciones no permitidas",
       "item": [
         {
           "name": "Asignar una tienda a un vendedor",
@@ -1332,8 +4561,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users/{{sellerId}}/tenant",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{sellerId}}", "tenant"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{sellerId}}",
+                "tenant"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1380,8 +4615,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users/{{adminId}}/points-of-sale",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{adminId}}", "points-of-sale"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{adminId}}",
+                "points-of-sale"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1428,8 +4669,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users/{{sellerId}}/points-of-sale",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{sellerId}}", "points-of-sale"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{sellerId}}",
+                "points-of-sale"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1476,8 +4723,12 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users",
-              "host": ["{{baseUrl}}"],
-              "path": ["users"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1524,8 +4775,12 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tenants",
-              "host": ["{{baseUrl}}"],
-              "path": ["tenants"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenants"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1572,8 +4827,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tenants/{{tenantId}}/points-of-sale",
-              "host": ["{{baseUrl}}"],
-              "path": ["tenants", "{{tenantId}}", "points-of-sale"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenants",
+                "{{tenantId}}",
+                "points-of-sale"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1620,8 +4881,12 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users",
-              "host": ["{{baseUrl}}"],
-              "path": ["users"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1663,8 +4928,13 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tenants/{{otherTenantId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["tenants", "{{otherTenantId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenants",
+                "{{otherTenantId}}"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1702,8 +4972,12 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/session-settings",
-              "host": ["{{baseUrl}}"],
-              "path": ["session-settings"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session-settings"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1749,8 +5023,12 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users",
-              "host": ["{{baseUrl}}"],
-              "path": ["users"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1788,7 +5066,7 @@
       ]
     },
     {
-      "name": "8. Cierre: configuración, reasignar y suspender",
+      "name": "10. Cierre: configuración, reasignar y suspender",
       "item": [
         {
           "name": "Consultar configuración de sesión",
@@ -1797,8 +5075,12 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/session-settings",
-              "host": ["{{baseUrl}}"],
-              "path": ["session-settings"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session-settings"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1835,8 +5117,12 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/session-settings",
-              "host": ["{{baseUrl}}"],
-              "path": ["session-settings"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session-settings"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1882,8 +5168,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/session-settings/users/{{sellerId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["session-settings", "users", "{{sellerId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session-settings",
+                "users",
+                "{{sellerId}}"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1924,8 +5216,14 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/session-settings/users/{{sellerId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["session-settings", "users", "{{sellerId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session-settings",
+                "users",
+                "{{sellerId}}"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -1962,8 +5260,13 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/session-settings/users",
-              "host": ["{{baseUrl}}"],
-              "path": ["session-settings", "users"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session-settings",
+                "users"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -2004,8 +5307,13 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/session-settings/users",
-              "host": ["{{baseUrl}}"],
-              "path": ["session-settings", "users"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session-settings",
+                "users"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -2042,8 +5350,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users/{{adminId}}/tenant",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{adminId}}", "tenant"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{adminId}}",
+                "tenant"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -2089,8 +5403,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tenants/{{tenantId}}/status",
-              "host": ["{{baseUrl}}"],
-              "path": ["tenants", "{{tenantId}}", "status"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenants",
+                "{{tenantId}}",
+                "status"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -2136,8 +5456,13 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
             },
             "auth": {
               "type": "noauth"
@@ -2177,8 +5502,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tenants/{{tenantId}}/status",
-              "host": ["{{baseUrl}}"],
-              "path": ["tenants", "{{tenantId}}", "status"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tenants",
+                "{{tenantId}}",
+                "status"
+              ]
             },
             "auth": {
               "type": "bearer",
@@ -2224,8 +5555,13 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/logout",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "logout"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
             },
             "auth": {
               "type": "noauth"
@@ -2255,7 +5591,7 @@
       ]
     },
     {
-      "name": "9. PIN personal (app móvil)",
+      "name": "11. PIN personal (app móvil)",
       "item": [
         {
           "name": "Activar PIN personal",
@@ -2269,8 +5605,13 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/device-pin",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "device-pin"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "device-pin"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -2317,8 +5658,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login/device-pin",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login", "device-pin"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                "device-pin"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -2357,8 +5704,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/device-pin/revoke",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "device-pin", "revoke"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "device-pin",
+                "revoke"
+              ]
             },
             "body": {
               "mode": "raw",

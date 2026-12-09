@@ -1,0 +1,187 @@
+<a class="back-link" routerLink="/gestion-productos">← Gestión de productos</a>
+@if (canWrite) {
+<app-list-header
+  heading="Productos"
+  createLink="/productos/nuevo"
+  createLabel="Crear producto"
+/>
+} @else {
+<h1>Productos</h1>
+} @if (canWrite || isPlatformAdmin) {
+<mat-card appearance="outlined" class="filters">
+  <mat-card-content>
+    <div class="filters__row">
+      @if (isPlatformAdmin) {
+      <app-tenant-picker [(tenantId)]="tenantId" />
+      } @if (canWrite) {
+      <app-pos-picker
+        label="Sede"
+        allowAll
+        [tenantId]="tenantId()"
+        [(pointOfSaleId)]="pointOfSaleId"
+      />
+      }
+    </div>
+    <p class="filters__hint" role="status">
+      {{ pointOfSaleId() ? 'Inventario de la sede' : 'Inventario por comercio'
+      }} @if (page(); as data) { <span aria-hidden="true">•</span>
+      {{ data.total }} {{ data.total === 1 ? 'producto encontrado' : 'productos
+      encontrados' }} }
+    </p>
+  </mat-card-content>
+</mat-card>
+}
+
+<div class="toolbar">
+  <mat-form-field class="search" appearance="outline" subscriptSizing="dynamic">
+    <svg
+      matPrefix
+      class="search-icon"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+    <input
+      matInput
+      type="search"
+      placeholder="Buscar por nombre, SKU o código de barras"
+      aria-label="Buscar productos"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+    />
+  </mat-form-field>
+  @if (page(); as data) {
+  <span class="count">
+    {{ data.total }} {{ data.total === 1 ? 'producto encontrado' : 'productos
+    encontrados' }}
+  </span>
+  }
+  <button
+    matButton="outlined"
+    type="button"
+    class="sort"
+    [matMenuTriggerFor]="sortMenu"
+  >
+    <svg
+      matButtonIcon
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 7h10M4 12h7M4 17h4M17 6v12m0 0-3-3m3 3 3-3" />
+    </svg>
+    Ordenar por: {{ sortLabel() }}
+  </button>
+  <mat-menu #sortMenu="matMenu">
+    @for (option of sortOptions; track option.key) {
+    <button mat-menu-item type="button" (click)="sort.set(option.key)">
+      {{ option.label }}
+    </button>
+    }
+  </mat-menu>
+</div>
+
+@if (isPlatformAdmin && !tenantId()) {
+<p class="banner banner--info" role="status">
+  Selecciona un comercio para ver su catálogo.
+</p>
+} @else if (failed()) {
+<p class="banner banner--error" role="alert">
+  No pudimos cargar los productos.
+</p>
+<button matButton="outlined" type="button" (click)="retry()">Reintentar</button>
+} @else if (page(); as data) { @if (data.items.length) {
+<ul class="list">
+  @for (product of sorted(); track product.id) {
+  <li>
+    <mat-card appearance="outlined">
+      <mat-card-content class="item">
+        <span class="avatar" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m21 8-9-5-9 5v8l9 5 9-5V8Z" />
+            <path d="m3 8 9 5 9-5M12 13v8" />
+          </svg>
+        </span>
+        <div class="info">
+          <h2>{{ product.name }}</h2>
+          <p class="muted details">
+            <span>SKU {{ product.sku }}</span>
+            @if (product.barcode) {<span>Código {{ product.barcode }}</span>}
+            <span>
+              Stock {{ pointOfSaleId() ? 'en la sede' : 'total' }}:
+              <strong>{{ product.onHand }}</strong> {{ product.unit }}
+            </span>
+          </p>
+          @if (product.active) {
+          <span class="chip">Activo</span>
+          } @else {
+          <span class="chip chip--off">Inactivo</span>
+          } @if (product.tracksLots) {
+          <span class="chip chip--info">Por lotes</span>
+          }
+        </div>
+        <div class="actions">
+          <a
+            matButton="outlined"
+            class="btn-edit"
+            [routerLink]="['/productos', product.id]"
+            [queryParams]="context()"
+          >
+            Ver lotes
+          </a>
+          @if (canWrite) {
+          <a
+            matButton="outlined"
+            class="btn-edit"
+            [routerLink]="['/productos', product.id, 'editar']"
+            [queryParams]="isPlatformAdmin ? { tenantId: tenantId() } : null"
+          >
+            Modificar
+          </a>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </li>
+  }
+</ul>
+<p class="summary">
+  Mostrando {{ data.items.length }} de {{ data.total }} productos
+</p>
+@if (data.items.length < data.total) {
+<button
+  matButton="outlined"
+  type="button"
+  (click)="more()"
+  [disabled]="loading()"
+>
+  Cargar más
+</button>
+} } @else {
+<p role="status">No hay productos que coincidan.</p>
+} } @else {
+<p role="status">Cargando…</p>
+}

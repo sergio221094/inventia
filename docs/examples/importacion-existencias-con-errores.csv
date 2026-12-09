@@ -1,0 +1,12 @@
+﻿sku,barcode,lot_code,quantity,unit_cost,expiration_date,manufactured_date,extra_attributes,reference
+IMP-LECHE-1L,,,10,2500.50,,,,
+NO-EXISTE-999,,,5,100,,,,
+IMP-LECHE-1L,,,0,100,,,,
+IMP-LECHE-1L,,,3,-50,,,,
+IMP-YOGUR-200G,,L-ERR-1,8,1800,31/02/2030,,,
+IMP-YOGUR-200G,,,8,1800,2030-06-30,,,
+IMP-YOGUR-200G,,L-ERR-2,8,1800,,,,
+IMP-YOGUR-200G,,L-ERR-3,4,1800,2030-06-30,,,
+IMP-YOGUR-200G,,L-ERR-3,4,2100,2030-06-30,,,
+IMP-ARROZ-1KG,7709990000011,,2,3200,,,,
+,,,2,3200,,,,

@@ -1,0 +1,127 @@
+<a
+  class="back-link"
+  [routerLink]="productId() ? ['/productos', productId()] : '/productos'"
+  [queryParams]="tenantId() ? { tenantId: tenantId() } : null"
+>
+  ← {{ productId() ? 'Volver al producto' : 'Productos' }}
+</a>
+<h1>{{ productId() ? 'Modificar producto' : 'Crear producto' }}</h1>
+
+@if (failed()) {
+<p class="banner banner--error" role="alert">No pudimos cargar el producto.</p>
+<button matButton="outlined" type="button" (click)="load()">Reintentar</button>
+} @else if (loading()) {
+<p role="status">Cargando…</p>
+} @else {
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (isPlatformAdmin && !productId()) {
+      <app-tenant-picker [(tenantId)]="tenant" />
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="name" maxlength="160" required />
+        <mat-error>Escribe el nombre.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>SKU</mat-label>
+        <input
+          matInput
+          formControlName="sku"
+          maxlength="64"
+          autocomplete="off"
+          required
+        />
+        <mat-error>Escribe el SKU.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Código de barras (opcional)</mat-label>
+        <input
+          matInput
+          formControlName="barcode"
+          maxlength="64"
+          autocomplete="off"
+          inputmode="numeric"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Unidad</mat-label>
+        <input matInput formControlName="unit" maxlength="20" />
+        <mat-hint>Por ejemplo: unidad, kg, caja.</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Descripción (opcional)</mat-label>
+        <input matInput formControlName="description" maxlength="500" />
+      </mat-form-field>
+
+      <mat-slide-toggle formControlName="tracksLots">
+        Controlar por lotes (el código de lote es obligatorio al ingresar)
+      </mat-slide-toggle>
+      <mat-slide-toggle formControlName="tracksExpiration">
+        Controlar vencimiento (la fecha es obligatoria al ingresar)
+      </mat-slide-toggle>
+
+      <p class="muted">
+        El producto es general del comercio. Las existencias se ingresan por
+        sede desde «Ingreso rápido» o «Importar existencias».
+      </p>
+
+      <h2>Características base</h2>
+      @for (attribute of attributes(); track $index) {
+      <div class="pair">
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre</mat-label>
+          <input
+            matInput
+            [value]="attribute.name"
+            (input)="setAttribute($index, 'name', $any($event.target).value)"
+            maxlength="50"
+          />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Valor</mat-label>
+          <input
+            matInput
+            [value]="attribute.value"
+            (input)="setAttribute($index, 'value', $any($event.target).value)"
+            maxlength="200"
+          />
+        </mat-form-field>
+        <button
+          matButton="outlined"
+          class="btn-danger"
+          type="button"
+          (click)="removeAttribute($index)"
+        >
+          Quitar
+        </button>
+      </div>
+      }
+      <button
+        matButton="outlined"
+        type="button"
+        class="add"
+        (click)="addAttribute()"
+      >
+        Agregar característica
+      </button>
+
+      @if (error()) {
+      <p class="banner banner--error" role="alert">{{ error() }}</p>
+      } @if (saved()) {
+      <p class="banner banner--success" role="status">Cambios guardados.</p>
+      }
+
+      <button matButton="filled" type="submit" [disabled]="saving()">
+        {{ productId() ? 'Guardar cambios' : 'Crear producto' }}
+      </button>
+    </form>
+  </mat-card-content>
+</mat-card>
+}

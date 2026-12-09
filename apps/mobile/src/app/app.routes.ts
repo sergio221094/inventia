@@ -100,6 +100,12 @@ export const appRoutes: Route[] = [
       import('./users/reset-password').then((m) => m.ResetPassword),
   },
   {
+    path: 'inventario/ingreso',
+    title: 'Ingreso de existencias · Inventia',
+    canActivate: [authGuard, adminGuard],
+    loadComponent: () => import('./inventory/intake').then((m) => m.Intake),
+  },
+  {
     path: 'configuracion',
     pathMatch: 'full',
     title: 'Configuración · Inventia',

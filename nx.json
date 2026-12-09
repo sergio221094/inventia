@@ -48,7 +48,7 @@
     },
     {
       "plugin": "@nx/jest/plugin",
-      "exclude": ["apps/api-e2e/**/*"],
+      "exclude": ["apps/api-e2e/**/*", "libs/db/**/*"],
       "options": {
         "targetName": "test"
       }

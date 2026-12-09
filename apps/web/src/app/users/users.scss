@@ -180,3 +180,49 @@ h1 + .error {
   font-size: 0.9rem;
   text-align: center;
 }
+
+// Stock total del producto y tabla de lotes.
+.stock {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px 20px;
+  margin: 12px 0 16px;
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.85rem;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.lots {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  th,
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  thead th {
+    color: var(--mat-sys-on-surface-variant);
+    font-weight: 500;
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+}

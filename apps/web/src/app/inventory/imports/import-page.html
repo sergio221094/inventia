@@ -1,0 +1,239 @@
+<a class="back-link" routerLink="/gestion-productos">← Gestión de productos</a>
+<h1>Importar existencias</h1>
+
+@if (isPlatformAdmin) {
+<app-tenant-picker [(tenantId)]="tenantId" />
+}
+<app-pos-picker
+  label="Sede que recibe la mercancía"
+  onlyActive
+  [tenantId]="tenantId()"
+  [(pointOfSaleId)]="pointOfSaleId"
+  (loadedPoints)="points.set($event)"
+  (pointOfSaleIdChange)="scopeChanged()"
+  hint="Todas las filas del archivo ingresan a esta sede."
+/>
+
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <h2>1. Descarga la plantilla</h2>
+    <p class="muted">
+      Cada fila del archivo es una entrada de mercancía. Máximo 2.000 filas y 5
+      MB.
+    </p>
+    <mat-slide-toggle
+      [ngModel]="examples()"
+      (ngModelChange)="examples.set($event)"
+    >
+      Incluir filas de ejemplo
+    </mat-slide-toggle>
+    <div class="actions">
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="busy() === 'template'"
+        (click)="download('xlsx')"
+      >
+        Excel (.xlsx)
+      </button>
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="busy() === 'template'"
+        (click)="download('csv')"
+      >
+        CSV
+      </button>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <h2>2. Sube el archivo</h2>
+    <label
+      class="drop"
+      (dragover)="$event.preventDefault()"
+      (drop)="drop($event)"
+    >
+      <input
+        type="file"
+        accept=".xlsx,.csv"
+        (change)="choose($event)"
+        [disabled]="needsTenant() || busy() !== null"
+      />
+      <span>
+        @if (file(); as f) {<strong>{{ f.name }}</strong> ({{ f.size / 1024 |
+        number: '1.0-0' }} KB)} @else {Arrastra un archivo aquí o haz clic para
+        elegirlo}
+      </span>
+    </label>
+    @if (needsTenant()) {
+    <p class="banner banner--info" role="status">
+      Selecciona {{ isPlatformAdmin && !tenantId() ? 'el comercio y la sede' :
+      'la sede' }} para validar el archivo.
+    </p>
+    } @if (busy() === 'preview') {
+    <p role="status">Validando archivo…</p>
+    }
+    <mat-form-field appearance="outline">
+      <mat-label>Referencia (opcional)</mat-label>
+      <input
+        matInput
+        maxlength="120"
+        placeholder="Factura, remisión…"
+        [ngModel]="reference()"
+        (ngModelChange)="reference.set($event)"
+      />
+    </mat-form-field>
+  </mat-card-content>
+</mat-card>
+
+@if (error()) {
+<p class="banner banner--error" role="alert">{{ error() }}</p>
+} @if (done(); as result) {
+<p class="banner banner--success" role="status">
+  Importación completada en {{ pointName() }}: {{ result.summary.validRows }}
+  filas, {{ result.summary.totalQuantity | number }} unidades en {{
+  result.summary.productsAffected }} productos. @if (result.summary.invalidRows)
+  {Se omitieron {{ result.summary.invalidRows }} filas con error.}
+</p>
+<div class="actions">
+  <button matButton="filled" type="button" (click)="reset()">
+    Importar otro archivo
+  </button>
+  <a matButton="outlined" routerLink="/productos">Ver productos</a>
+</div>
+} @if (report(); as r) {
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <h2>3. Revisa y confirma</h2>
+    <dl class="stock">
+      <div>
+        <dt>Filas</dt>
+        <dd>{{ r.summary.totalRows }}</dd>
+      </div>
+      <div>
+        <dt>Válidas</dt>
+        <dd class="ok">{{ r.summary.validRows }}</dd>
+      </div>
+      <div>
+        <dt>Con error</dt>
+        <dd [class.bad]="r.summary.invalidRows">{{ r.summary.invalidRows }}</dd>
+      </div>
+      <div>
+        <dt>Unidades</dt>
+        <dd>{{ r.summary.totalQuantity | number }}</dd>
+      </div>
+      <div>
+        <dt>Lotes nuevos</dt>
+        <dd>{{ r.summary.lotsCreated }}</dd>
+      </div>
+      <div>
+        <dt>Lotes sumados</dt>
+        <dd>{{ r.summary.lotsUpdated }}</dd>
+      </div>
+    </dl>
+
+    @if (r.ignoredColumns.length) {
+    <p class="banner banner--info" role="status">
+      Columnas ignoradas: {{ r.ignoredColumns.join(', ') }}.
+    </p>
+    } @if (duplicate()) {
+    <p class="banner banner--info" role="status">
+      Este archivo ya se importó antes.
+    </p>
+    <mat-slide-toggle
+      [ngModel]="allowDuplicate()"
+      (ngModelChange)="allowDuplicate.set($event)"
+    >
+      Importarlo de nuevo de todos modos
+    </mat-slide-toggle>
+    } @if (hasErrors()) {
+    <mat-slide-toggle
+      [ngModel]="mode() === 'skip_invalid'"
+      (ngModelChange)="mode.set($event ? 'skip_invalid' : 'strict')"
+    >
+      Importar solo las filas válidas y omitir las que tienen error
+    </mat-slide-toggle>
+    @if (mode() === 'strict') {
+    <p class="banner banner--error" role="alert">
+      Hay filas con error: corrige el archivo y vuelve a subirlo, o activa la
+      opción de omitirlas.
+    </p>
+    } } @if (r.summary.validRows === 0) {
+    <p class="banner banner--error" role="alert">Ninguna fila es válida.</p>
+    }
+
+    <mat-slide-toggle
+      [ngModel]="onlyErrors()"
+      (ngModelChange)="onlyErrors.set($event)"
+    >
+      Mostrar solo filas con error
+    </mat-slide-toggle>
+
+    <div class="table-wrap">
+      <table class="preview">
+        <thead>
+          <tr>
+            <th scope="col">Fila</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Producto</th>
+            <th scope="col">Lote</th>
+            <th scope="col">Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of visibleRows(); track row.row) {
+          <tr [class.row-error]="row.status === 'error'">
+            <td>{{ row.row }}</td>
+            <td>
+              @if (row.status === 'valid') {<span class="chip">Válida</span>}
+              @else {<span class="chip chip--off">Error</span>}
+            </td>
+            <td>{{ row.product?.name ?? row.sku ?? row.barcode ?? '—' }}</td>
+            <td>
+              {{ row.lotCode ?? '—' }} @if (row.action === 'lot_created') {<span
+                class="muted"
+                >(nuevo)</span
+              >} @if (row.action === 'lot_updated') {<span class="muted"
+                >(suma)</span
+              >}
+            </td>
+            <td>
+              @for (e of row.errors; track $index) {
+              <div><strong>{{ e.field }}:</strong> {{ e.message }}</div>
+              }
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="5">No hay filas para mostrar.</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="actions">
+      <button
+        matButton="filled"
+        type="button"
+        [disabled]="!canImport()"
+        (click)="confirm()"
+      >
+        {{ busy() === 'import' ? 'Importando…' : 'Confirmar carga (' +
+        r.summary.validRows + ' filas)' }}
+      </button>
+      <button
+        matButton="outlined"
+        type="button"
+        (click)="reset()"
+        [disabled]="busy() === 'import'"
+      >
+        Cancelar
+      </button>
+    </div>
+  </mat-card-content>
+</mat-card>
+}

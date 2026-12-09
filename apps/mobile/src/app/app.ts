@@ -57,7 +57,9 @@ export class App {
   /** Una opción está activa en su ruta y en las que cuelgan de ella. */
   protected isActive(url: string): boolean {
     const path = this.currentUrl().split(/[?#]/)[0];
-    return url === '/' ? path === '/' : path === url || path.startsWith(url + '/');
+    return url === '/'
+      ? path === '/'
+      : path === url || path.startsWith(url + '/');
   }
 
   private menuOptions() {
@@ -65,7 +67,10 @@ export class App {
     return [
       { label: 'Inicio', url: '/' },
       ...(isAdmin(role)
-        ? [{ label: 'Gestión de usuarios', url: '/usuarios' }]
+        ? [
+            { label: 'Ingreso de existencias', url: '/inventario/ingreso' },
+            { label: 'Gestión de usuarios', url: '/usuarios' },
+          ]
         : []),
       ...(role === 'platform_admin'
         ? [{ label: 'Gestión de comercios', url: '/comercios' }]

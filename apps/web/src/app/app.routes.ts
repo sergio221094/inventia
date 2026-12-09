@@ -25,6 +25,56 @@ export const appRoutes: Route[] = [
         loadComponent: () => import('./home/home').then((m) => m.Home),
       },
       {
+        path: 'gestion-productos',
+        title: 'Gestión de productos · Inventia',
+        loadComponent: () =>
+          import('./inventory/hub/product-hub').then((m) => m.ProductHub),
+      },
+      {
+        path: 'productos',
+        pathMatch: 'full',
+        title: 'Productos · Inventia',
+        loadComponent: () =>
+          import('./inventory/products/product-list').then((m) => m.ProductList),
+      },
+      {
+        path: 'productos/nuevo',
+        title: 'Crear producto · Inventia',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./inventory/products/product-form').then((m) => m.ProductForm),
+      },
+      {
+        path: 'productos/:productId',
+        pathMatch: 'full',
+        title: 'Detalle del producto · Inventia',
+        loadComponent: () =>
+          import('./inventory/products/product-detail').then(
+            (m) => m.ProductDetail,
+          ),
+      },
+      {
+        path: 'productos/:productId/editar',
+        title: 'Modificar producto · Inventia',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./inventory/products/product-form').then((m) => m.ProductForm),
+      },
+      {
+        path: 'inventario/ingreso',
+        title: 'Ingreso rápido · Inventia',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./inventory/intake/intake').then((m) => m.Intake),
+      },
+      {
+        path: 'inventario/importar',
+        title: 'Importar existencias · Inventia',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./inventory/imports/import-page').then((m) => m.ImportPage),
+      },
+      {
         path: 'usuarios',
         pathMatch: 'full',
         title: 'Gestión de usuarios · Inventia',

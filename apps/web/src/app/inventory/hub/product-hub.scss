@@ -1,0 +1,57 @@
+h2 {
+  margin: 32px 0 16px;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+// Tarjetas del mismo alto; se acomodan solas según el ancho.
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+  }
+
+  mat-card {
+    flex: 1;
+  }
+
+  mat-card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  p {
+    margin: 0;
+    color: var(--mat-sys-on-surface-variant);
+    line-height: 1.5;
+  }
+
+  a[matButton] {
+    margin-top: auto;
+  }
+}
+
+// Ilustración a color, como en la gestión de comercios.
+.icon {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+}

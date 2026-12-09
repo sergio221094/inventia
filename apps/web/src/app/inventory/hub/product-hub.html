@@ -1,0 +1,106 @@
+<a class="back-link" routerLink="/">← Volver al inicio</a>
+<h1>Gestión de productos</h1>
+
+<h2>¿Qué quieres gestionar?</h2>
+<ul class="options">
+  <li>
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <svg
+          class="icon"
+          viewBox="0 0 64 64"
+          width="56"
+          height="56"
+          fill="none"
+          stroke="#1e3a8a"
+          stroke-width="2.5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M6 34h24v22H6Z" fill="#93c5fd" />
+          <path d="M6 34 12 26h24l-6 8Z" fill="#dbeafe" />
+          <path d="M14 34v8h8v-8" fill="#6366f1" />
+          <path d="M34 38h24v18H34Z" fill="#60a5fa" />
+          <path d="M34 38l6-8h24l-6 8Z" fill="#dbeafe" />
+          <path d="M42 38v7h8v-7" fill="#6366f1" />
+          <path d="M18 8h22l10 10-12 12-20-6Z" fill="#a5b4fc" />
+          <circle cx="42" cy="16" r="2.5" fill="#fff" />
+        </svg>
+        <h3>Productos</h3>
+        <p>
+          Consulta el catálogo, crea y edita productos y revisa su stock por
+          lotes.
+        </p>
+        <a matButton="filled" routerLink="/productos">Entrar</a>
+      </mat-card-content>
+    </mat-card>
+  </li>
+  @if (isAdmin) {
+  <li>
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <svg
+          class="icon"
+          viewBox="0 0 64 64"
+          width="56"
+          height="56"
+          fill="none"
+          stroke="#155e75"
+          stroke-width="2.5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M8 14h4M8 20h4M8 26h4" />
+          <path d="M18 10h18a4 4 0 0 1 4 4v8H18Z" fill="#7dd3fc" />
+          <path d="M40 18h6l4 10-6 6H30l-4-12h14Z" fill="#bae6fd" />
+          <path d="M26 34l-4 12a3 3 0 0 0 3 4h6l4-14Z" fill="#38bdf8" />
+          <rect x="20" y="54" width="38" height="2" rx="1" fill="#155e75" />
+          <path d="M26 58h4M32 58h2M38 58h4M46 58h2M52 58h4" />
+          <circle cx="45" cy="15" r="3" fill="#fca5a5" />
+        </svg>
+        <h3>Ingreso rápido</h3>
+        <p>
+          Ingresa múltiples productos rápidamente utilizando un lector de código
+          de barras.
+        </p>
+        <a matButton="filled" routerLink="/inventario/ingreso">Entrar</a>
+      </mat-card-content>
+    </mat-card>
+  </li>
+  <li>
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <svg
+          class="icon"
+          viewBox="0 0 64 64"
+          width="56"
+          height="56"
+          fill="none"
+          stroke="#14532d"
+          stroke-width="2.5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M14 6h26l12 12v38a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"
+            fill="#dcfce7"
+          />
+          <path d="M40 6v12h12" fill="#86efac" />
+          <path d="M18 28h24M18 36h24M18 44h24M28 24v24" />
+          <rect x="18" y="28" width="10" height="8" fill="#86efac" />
+          <circle cx="46" cy="46" r="12" fill="#22c55e" />
+          <path d="M46 52V40M40.5 45.5 46 40l5.5 5.5" stroke="#fff" />
+        </svg>
+        <h3>Importar existencias</h3>
+        <p>
+          Agrega existencias importando archivos de Excel o CSV directamente.
+        </p>
+        <a matButton="filled" routerLink="/inventario/importar">Entrar</a>
+      </mat-card-content>
+    </mat-card>
+  </li>
+  }
+</ul>

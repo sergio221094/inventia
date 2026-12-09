@@ -1,0 +1,92 @@
+@use '../../users/users.scss';
+
+mat-card {
+  margin-top: 20px;
+}
+
+app-tenant-picker {
+  margin-top: 20px;
+}
+
+mat-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+
+  > * {
+    max-width: 100%;
+  }
+}
+
+h2 {
+  margin: 0;
+}
+
+.drop {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-height: 96px;
+  padding: 16px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  color: var(--mat-sys-on-surface-variant);
+  text-align: center;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+
+  &:hover,
+  &:focus-within {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+}
+
+.ok {
+  color: var(--inv-success-strong);
+}
+
+.bad {
+  color: var(--mat-sys-error);
+}
+
+.stock,
+.table-wrap {
+  align-self: stretch;
+}
+
+.preview {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  th,
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    color: var(--mat-sys-on-surface-variant);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .row-error {
+    background: var(--inv-error-soft);
+  }
+}
+
+mat-form-field {
+  align-self: stretch;
+}

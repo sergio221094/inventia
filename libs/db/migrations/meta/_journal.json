@@ -78,6 +78,48 @@
       "when": 1796413965253,
       "tag": "0010_remove_shared_devices_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796845714769,
+      "tag": "0011_inventory_lots",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796845722834,
+      "tag": "0012_inventory_lots_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796847440158,
+      "tag": "0013_stock_imports",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796847441065,
+      "tag": "0014_stock_imports_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796849572806,
+      "tag": "0015_inventory_by_point_of_sale",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796851683410,
+      "tag": "0016_lot_units_and_entry_date",
+      "breakpoints": true
     }
   ]
 }

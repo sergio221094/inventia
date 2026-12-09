@@ -13,6 +13,14 @@
         >
           Inicio
         </a>
+        <a
+          mat-list-item
+          routerLink="/gestion-productos"
+          [activated]="inProducts()"
+          (click)="menu.close()"
+        >
+          Gestionar productos
+        </a>
         @if (showMenu) {
         <a
           mat-list-item

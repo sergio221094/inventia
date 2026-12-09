@@ -1,0 +1,129 @@
+<a class="back-link" routerLink="/productos">← Productos</a>
+
+@if (failed()) {
+<p class="banner banner--error" role="alert">No pudimos cargar el producto.</p>
+<button matButton="outlined" type="button" (click)="load()">Reintentar</button>
+} @else if (product(); as p) {
+<h1>{{ p.name }}</h1>
+<p class="muted details">
+  <span>SKU {{ p.sku }}</span>
+  @if (p.barcode) {<span>Código de barras {{ p.barcode }}</span>} @if
+  (p.description) {<span>{{ p.description }}</span>}
+</p>
+<p>
+  @if (p.active) {<span class="chip">Activo</span>} @else {<span
+    class="chip chip--off"
+    >Inactivo</span
+  >} @if (p.tracksLots) {<span class="chip chip--info">Por lotes</span>} @if
+  (p.tracksExpiration) {<span class="chip chip--info">Con vencimiento</span>}
+</p>
+
+@if (error()) {
+<p class="banner banner--error" role="alert">{{ error() }}</p>
+} @if (canWrite) {
+<app-pos-picker
+  label="Sede"
+  allowAll
+  [tenantId]="tenantId() ?? ''"
+  [pointOfSaleId]="pos()"
+  (pointOfSaleIdChange)="setPos($event)"
+  (loadedPoints)="points.set($event)"
+/>
+}
+
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <h2>Stock {{ pos() ? 'de la sede' : 'total del comercio' }}</h2>
+    <dl class="stock">
+      <div>
+        <dt>Total</dt>
+        <dd>{{ p.stock.onHand | number }} {{ p.unit }}</dd>
+      </div>
+      <div>
+        <dt>Disponible</dt>
+        <dd>{{ p.stock.available | number }}</dd>
+      </div>
+      <div>
+        <dt>Vencido</dt>
+        <dd>{{ p.stock.expired | number }}</dd>
+      </div>
+      <div>
+        <dt>Bloqueado</dt>
+        <dd>{{ p.stock.blocked | number }}</dd>
+      </div>
+      <div>
+        <dt>Lotes activos</dt>
+        <dd>{{ p.stock.activeLots }}</dd>
+      </div>
+    </dl>
+    @if (canWrite) {
+    <div class="actions">
+      <a
+        matButton="outlined"
+        class="btn-edit"
+        [routerLink]="['/productos', p.id, 'editar']"
+        [queryParams]="tenantId() ? { tenantId: tenantId() } : null"
+      >
+        Modificar
+      </a>
+      <app-suspend-button
+        [name]="p.name"
+        warning="El producto no podrá recibir nuevos ingresos. ¿Suspender?"
+        [suspended]="!p.active"
+        [busy]="busy()"
+        (changed)="setActive($event)"
+      />
+    </div>
+    }
+  </mat-card-content>
+</mat-card>
+
+<h2 class="section">Lotes</h2>
+@if (p.lots.length) {
+<mat-card appearance="outlined">
+  <mat-card-content class="table-wrap">
+    <table class="lots">
+      <thead>
+        <tr>
+          <th scope="col">Lote</th>
+          <th scope="col">Sede</th>
+          <th scope="col">Existencia</th>
+          <th scope="col">Costo unit.</th>
+          <th scope="col">Vence</th>
+          <th scope="col">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (lot of p.lots; track lot.id) {
+        <tr>
+          <th scope="row">{{ lot.lotCode }}</th>
+          <td>{{ posName(lot.pointOfSaleId) }}</td>
+          <td>
+            {{ lot.currentQuantity | number }} / {{ lot.initialQuantity | number
+            }}
+          </td>
+          <td>{{ lot.unitCost | number: '1.2-4' }}</td>
+          <td>
+            {{ lot.expiresAt ? (lot.expiresAt | date: 'dd/MM/yyyy') : '—' }}
+          </td>
+          <td>
+            <span
+              class="chip"
+              [class.chip--off]="isExpired(lot) || lot.status === 'blocked'"
+              [class.chip--neutral]="lot.status === 'depleted'"
+              >{{ statusLabel(lot) }}</span
+            >
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </mat-card-content>
+</mat-card>
+} @else {
+<p role="status">
+  Este producto aún no tiene lotes{{ pos() ? ' en esta sede' : '' }}.
+</p>
+} } @else {
+<p role="status">Cargando…</p>
+}

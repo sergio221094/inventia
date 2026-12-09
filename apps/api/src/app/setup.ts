@@ -15,7 +15,8 @@ export function configureApp(app: INestApplication, prefix: string) {
   const config = new DocumentBuilder()
     .setTitle('Inventia API')
     .setDescription(
-      'Usuarios, comercios (tiendas), puntos de venta, asignaciones y dispositivos. ' +
+      'Usuarios, comercios (tiendas), puntos de venta, asignaciones, dispositivos, ' +
+        'catálogo de productos, ingreso de existencias por lote e importación masiva desde Excel/CSV. ' +
         'Ingresa con POST /api/auth/login y pega el accessToken en "Authorize".',
     )
     .setVersion('1.0')

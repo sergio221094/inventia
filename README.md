@@ -154,6 +154,7 @@ Disponible en `http://localhost:3000/api`. El puerto se cambia con la variable d
 
 - Swagger: `http://localhost:3000/api/docs` (OpenAPI en `/api/docs-json`).
 - Postman: importa [la colección](docs/postman/inventia.postman_collection.json), define `rootUsername` y `rootPassword` en sus variables y ejecuta las carpetas en orden. Crea datos de ejemplo en la base.
+- Importación masiva de existencias desde Excel/CSV: formato de columnas y archivos de ejemplo en [docs/stock-import.md](docs/stock-import.md).
 
 ### Permisos por rol
 

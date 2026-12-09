@@ -12,3 +12,5 @@ export * from './lib/search';
 export * from './lib/new-password';
 export * from './lib/tenants-api';
 export * from './lib/users-api';
+export * from './lib/inventory-api';
+export * from './lib/unit-codes';

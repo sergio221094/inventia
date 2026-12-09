@@ -5,6 +5,12 @@ import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { DatabaseExceptionFilter } from './common/database-exception.filter';
 import { DatabaseModule } from './database/database.module';
+import { ImportsController } from './inventory/imports/imports.controller';
+import { ImportsService } from './inventory/imports/imports.service';
+import { ProductsController } from './inventory/products/products.controller';
+import { ProductsService } from './inventory/products/products.service';
+import { StockController } from './inventory/stock/stock.controller';
+import { StockService } from './inventory/stock/stock.service';
 import { SessionSettingsController } from './session-settings/session-settings.controller';
 import { SessionSettingsService } from './session-settings/session-settings.service';
 import { PointsOfSaleController } from './tenants/points-of-sale.controller';
@@ -21,12 +27,18 @@ import { UsersService } from './users/users.service';
     PointsOfSaleController,
     UsersController,
     SessionSettingsController,
+    ProductsController,
+    StockController,
+    ImportsController,
   ],
   providers: [
     AppService,
     TenantsService,
     UsersService,
     SessionSettingsService,
+    ProductsService,
+    StockService,
+    ImportsService,
     { provide: APP_FILTER, useClass: DatabaseExceptionFilter },
   ],
 })

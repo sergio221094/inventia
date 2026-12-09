@@ -1,0 +1,7 @@
+﻿sku,barcode,lot_code,quantity,unit_cost,expiration_date,manufactured_date,extra_attributes,reference
+IMP-LECHE-1L,,,24,2500.50,,,,FAC-2001
+,7709990000011,,12,2500.50,,,,FAC-2001
+IMP-LECHE-1L,,,6,2700,,,,FAC-2002
+IMP-YOGUR-200G,,L-2026-045,40,1800,2030-06-30,2026-11-20,"{""proveedor"":""Lácteos ACME"",""factura"":""FAC-1024""}",FAC-1024
+,7709990000028,L-2026-045,10,1800,30/06/2030,20/11/2026,,FAC-1024
+IMP-ARROZ-1KG,,,100,3200,,,marca=Diana|origen=Tolima,FAC-2003

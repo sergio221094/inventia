@@ -19,6 +19,12 @@
           "TS_NODE_PROJECT": "libs/db/tsconfig.lib.json"
         }
       }
+    },
+    "test-integration": {
+      "command": "jest -c libs/db/jest.config.cts --runInBand",
+      "options": {
+        "cwd": "{workspaceRoot}"
+      }
     }
   }
 }

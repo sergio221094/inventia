@@ -1,0 +1,371 @@
+<a class="back-link" routerLink="/gestion-productos">← Gestión de productos</a>
+<h1>Ingreso de existencias</h1>
+<p class="muted lead">
+  Registra entradas de mercancía en un punto de venta. Cada sede tiene su propio
+  inventario.
+</p>
+
+@if (result(); as done) {
+<p class="banner banner--success" role="status">
+  Ingreso registrado en {{ pointName() }}: {{ done.movement.quantityDelta |
+  number }} unidades de {{ done.product.name }} en el lote {{ done.lot.lotCode
+  }} ({{ done.lotCreated ? 'lote nuevo' : 'se sumó a un lote existente' }}). @if
+  (done.units.length) { Se registraron {{ done.units.length }} códigos por
+  unidad. }
+</p>
+}
+
+<div class="layout">
+  <mat-card appearance="outlined" class="steps">
+    <mat-card-content>
+      <h2 class="card-title">1. Información del destino y producto</h2>
+      @if (isPlatformAdmin) {
+      <section class="step">
+        <app-tenant-picker
+          [(tenantId)]="tenantId"
+          (tenantIdChange)="scopeChanged()"
+        />
+      </section>
+      } @if (showPos()) {
+      <section class="step">
+        <app-pos-picker
+          label="Punto de venta que recibe la mercancía"
+          onlyActive
+          [tenantId]="tenantId()"
+          [(pointOfSaleId)]="pointOfSaleId"
+          (loadedPoints)="points.set($event)"
+          (pointOfSaleIdChange)="scopeChanged()"
+        />
+      </section>
+      } @if (showProduct()) {
+      <section class="step">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Producto</mat-label>
+          <svg
+            matPrefix
+            class="search-icon"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            #scan
+            matInput
+            type="text"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="search"
+            placeholder="Buscar producto…"
+            [value]="code()"
+            [matAutocomplete]="auto"
+            (input)="code.set($any($event.target).value)"
+            (keydown.enter)="onEnter($event)"
+          />
+          <mat-autocomplete
+            #auto="matAutocomplete"
+            [displayWith]="clearDisplay"
+            (optionSelected)="pickItem($event.option.value)"
+          >
+            @for (item of suggestions(); track item.id) {
+            <mat-option [value]="item">
+              <strong>{{ item.name }}</strong>
+              <span class="muted">
+                SKU {{ item.sku }}@if (item.barcode) { · {{ item.barcode }}}
+              </span>
+            </mat-option>
+            } @if (searched() && !suggestions().length && !searching()) {
+            <p class="no-results" role="status">
+              No encontramos «{{ code() }}».
+            </p>
+            }
+          </mat-autocomplete>
+        </mat-form-field>
+        @if (searchError()) {
+        <p class="banner banner--error" role="alert">{{ searchError() }}</p>
+        }
+      </section>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined" class="block">
+    <mat-card-content>
+      <h2 class="card-title">2. Datos del lote e ingreso</h2>
+      @if (product(); as p) {
+      <form class="entry" (submit)="$event.preventDefault(); save()" novalidate>
+        <p class="product-info">
+          <strong>{{ p.name }}</strong>
+          <span>SKU {{ p.sku }}</span>
+          <span
+            >Stock en {{ pointName() }}: {{ p.stock.onHand | number }} {{ p.unit
+            }}</span
+          >
+          @if (p.tracksLots) {<span class="chip chip--info">Exige lote</span>}
+          @if (p.tracksExpiration) {<span class="chip chip--info"
+            >Exige vencimiento</span
+          >}
+        </p>
+
+        @if (activeLots().length) {
+        <div class="lots-section">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Seleccionar lote</mat-label>
+            <svg
+              matPrefix
+              class="search-icon"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              matInput
+              type="text"
+              name="lotPicker"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Buscar lote por código…"
+              [value]="lotFieldText()"
+              [matAutocomplete]="lotAuto"
+              (focus)="$any($event.target).select()"
+              (input)="lotQuery.set($any($event.target).value)"
+            />
+            <mat-autocomplete
+              #lotAuto="matAutocomplete"
+              (optionSelected)="chooseLot($event.option.value)"
+              (closed)="lotQuery.set(null)"
+            >
+              <mat-option value="new">+ Lote nuevo</mat-option>
+              @for (lot of lotOptions(); track lot.id) {
+              <mat-option [value]="lot">
+                <strong>{{ lot.lotCode }}</strong>
+                <span class="muted">{{ lot.currentQuantity }} unidades</span>
+              </mat-option>
+              }
+            </mat-autocomplete>
+            <mat-hint>Sumar a un lote existente o crear uno nuevo.</mat-hint>
+          </mat-form-field>
+        </div>
+        }
+
+        <div class="grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha de ingreso</mat-label>
+            <input
+              matInput
+              type="date"
+              name="entryDate"
+              required
+              [max]="maxDate"
+              [ngModel]="entryDate()"
+              (ngModelChange)="entryDate.set($event)"
+            />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Cantidad de productos</mat-label>
+            <input
+              #quantityInput
+              matInput
+              type="number"
+              name="quantity"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              required
+              [ngModel]="quantity()"
+              (ngModelChange)="quantity.set($event)"
+            />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Costo unitario del lote</mat-label>
+            <input
+              matInput
+              type="number"
+              name="cost"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+              [ngModel]="unitCost()"
+              (ngModelChange)="unitCost.set($event)"
+            />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label
+              >Código de lote{{ p.tracksLots ? '' : ' (opcional)' }}</mat-label
+            >
+            <input
+              matInput
+              name="lotCode"
+              maxlength="64"
+              autocomplete="off"
+              [required]="p.tracksLots"
+              [ngModel]="lotCode()"
+              (ngModelChange)="lotCode.set($event)"
+            />
+            @if (!p.tracksLots) {<mat-hint
+              >Vacío = se genera uno automático.</mat-hint
+            >}
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label
+              >Vencimiento{{ p.tracksExpiration ? '' : ' (opcional)'
+              }}</mat-label
+            >
+            <input
+              matInput
+              type="date"
+              name="expiration"
+              [required]="p.tracksExpiration"
+              [ngModel]="expirationDate()"
+              (ngModelChange)="expirationDate.set($event)"
+            />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Referencia (opcional)</mat-label>
+            <input
+              matInput
+              name="reference"
+              maxlength="120"
+              placeholder="Factura, remisión…"
+              [ngModel]="reference()"
+              (ngModelChange)="reference.set($event)"
+            />
+          </mat-form-field>
+        </div>
+
+        <h3>Características adicionales del lote</h3>
+        @for (item of extra(); track $index) {
+        <div class="pair">
+          <mat-form-field appearance="outline">
+            <mat-label>Característica</mat-label>
+            <input
+              matInput
+              [value]="item.name"
+              (input)="setExtra($index, 'name', $any($event.target).value)"
+              maxlength="50"
+            />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Valor</mat-label>
+            <input
+              matInput
+              [value]="item.value"
+              (input)="setExtra($index, 'value', $any($event.target).value)"
+              maxlength="200"
+            />
+          </mat-form-field>
+          <button
+            matButton="outlined"
+            class="btn-danger"
+            type="button"
+            (click)="removeExtra($index)"
+          >
+            Quitar
+          </button>
+        </div>
+        }
+        <button
+          matButton="outlined"
+          type="button"
+          class="add"
+          (click)="addExtra()"
+        >
+          Agregar característica
+        </button>
+
+        <h3>Códigos de barra por unidad</h3>
+        <label class="check">
+          <input
+            type="checkbox"
+            [checked]="useCodes()"
+            (change)="toggleCodes($any($event.target).checked)"
+          />
+          Ingresar códigos de barras de cada unidad
+        </label>
+        @if (useCodes()) {
+        <p class="muted hint">
+          Con la pistola lectora, escanea el código de cada unidad: al terminar
+          cada lectura el cursor pasa al siguiente campo. {{ quantity() ?
+          quantity()! - codeCheck().missing : 0 }} de {{ quantity() ?? 0 }}
+          unidades con código.
+        </p>
+        <div class="unit-fields">
+          @for (i of slots(); track i) {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Unidad {{ i + 1 }}</mat-label>
+            <input
+              #unitField
+              matInput
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="next"
+              maxlength="64"
+              [value]="codeAt(i)"
+              (input)="setCode(i, $any($event.target).value)"
+              (keydown.enter)="nextField($event, i)"
+            />
+            @if (isDuplicate(i)) {
+            <mat-hint class="dup-hint">Código repetido</mat-hint>
+            }
+          </mat-form-field>
+          }
+        </div>
+        } @if (total() > 0) {
+        <p class="total">
+          Valor del ingreso: <strong>{{ total() | number: '1.2-2' }}</strong>
+        </p>
+        } @if (problems().length) {
+        <div class="banner banner--error" role="alert">
+          <ul>
+            @for (problem of problems(); track problem) {
+            <li>{{ problem }}</li>
+            }
+          </ul>
+        </div>
+        } @if (error()) {
+        <p class="banner banner--error" role="alert">{{ error() }}</p>
+        }
+
+        <div class="actions">
+          <button
+            matButton="filled"
+            type="submit"
+            [disabled]="sending() || problems().length > 0"
+          >
+            {{ sending() ? 'Guardando…' : 'Registrar ingreso' }}
+          </button>
+          <button
+            matButton="outlined"
+            type="button"
+            (click)="cancel()"
+            [disabled]="sending()"
+          >
+            Cancelar
+          </button>
+        </div>
+      </form>
+      } @else {
+      <p class="banner banner--info" role="status">
+        Selecciona comercio, punto de venta y producto para registrar el lote.
+      </p>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>
