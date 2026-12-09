@@ -19,7 +19,12 @@ import { MatButtonModule } from '@angular/material/button';
         >
           Confirmar
         </button>
-        <button matButton="outlined" type="button" (click)="asking.set(false)">
+        <button
+          matButton="outlined"
+          type="button"
+          class="cancel"
+          (click)="asking.set(false)"
+        >
           Cancelar
         </button>
       </div>
@@ -33,41 +38,28 @@ import { MatButtonModule } from '@angular/material/button';
         [attr.aria-label]="(suspended() ? 'Reactivar ' : 'Suspender ') + name()"
         (click)="suspended() ? changed.emit(false) : asking.set(true)"
       >
-        @if (suspended()) {
-          <svg
-            matButtonIcon
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="9" />
+        <!-- El ícono va fuera de @if: así Material lo coloca junto al texto,
+             centrado, y no dentro de la etiqueta. -->
+        <svg
+          matButtonIcon
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          @if (suspended()) {
             <path d="m10 8.5 5 3.5-5 3.5Z" />
-          </svg>
-          Reactivar
-        } @else {
-          <svg
-            matButtonIcon
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="9" />
+          } @else {
             <path d="M10 9v6M14 9v6" />
-          </svg>
-          Suspender
-        }
+          }
+        </svg>
+        {{ suspended() ? 'Reactivar' : 'Suspender' }}
       </button>
     }
   `,
@@ -80,14 +72,22 @@ import { MatButtonModule } from '@angular/material/button';
       display: flex;
       flex-basis: 100%;
       flex-wrap: wrap;
-      justify-content: flex-end;
+      justify-content: flex-start;
       gap: 12px;
       padding: 16px;
       border: 1px solid #fde68a;
       border-radius: 12px;
       background: var(--inv-warning-soft);
       color: var(--inv-warning-strong);
-      text-align: right;
+      text-align: left;
+    }
+
+    // Fondo propio: el botón outline transparente se confunde con el ámbar.
+    .cancel {
+      --mat-button-outlined-outline-color: #cbd5e1;
+      --mat-button-outlined-label-text-color: #1e293b;
+
+      background: #fff;
     }
 
     p {
