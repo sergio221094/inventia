@@ -9,7 +9,13 @@
       <ion-list>
         @for (option of options(); track option.url) {
         <ion-menu-toggle [autoHide]="false">
-          <ion-item [button]="true" [detail]="false" (click)="open(option.url)">
+          <ion-item
+            [button]="true"
+            [detail]="false"
+            [class.menu-active]="isActive(option.url)"
+            [attr.aria-current]="isActive(option.url) ? 'page' : null"
+            (click)="open(option.url)"
+          >
             <ion-label>{{ option.label }}</ion-label>
           </ion-item>
         </ion-menu-toggle>

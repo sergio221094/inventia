@@ -1,4 +1,4 @@
-<a routerLink="/comercios">← Gestión de comercios</a>
+<a class="back-link" routerLink="/comercios">← Gestión de comercios</a>
 <app-list-header
   heading="Comercios"
   createLink="/comercios/nuevo"
@@ -6,7 +6,7 @@
 />
 
 @if (failed()) {
-<p class="error" role="alert">No pudimos cargar los comercios.</p>
+<p class="banner banner--error" role="alert">No pudimos cargar los comercios.</p>
 <button matButton="filled" type="button" (click)="load()">Reintentar</button>
 } @else if (tenants() === null) {
 <p role="status">Cargando…</p>
@@ -23,7 +23,7 @@
 </mat-form-field>
 
 @if (error()) {
-<p class="error" role="alert">{{ error() }}</p>
+<p class="banner banner--error" role="alert">{{ error() }}</p>
 }
 
 <ul class="list" aria-label="Comercios">

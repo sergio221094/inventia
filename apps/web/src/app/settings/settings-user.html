@@ -1,8 +1,8 @@
-<a routerLink="/configuraciones/usuarios">← Volver al listado</a>
+<a class="back-link" routerLink="/configuraciones/usuarios">← Volver al listado</a>
 <h1>Configurar usuario</h1>
 
 @if (failed()) {
-<p class="error" role="alert">No pudimos cargar el usuario.</p>
+<p class="banner banner--error" role="alert">No pudimos cargar el usuario.</p>
 <button matButton="filled" type="button" (click)="load()">Reintentar</button>
 } @else if (user(); as current) {
 <mat-card appearance="outlined">
@@ -18,9 +18,9 @@
       <app-idle-fields [group]="idle.group" />
 
       @if (error()) {
-      <p class="error" role="alert">{{ error() }}</p>
+      <p class="banner banner--error" role="alert">{{ error() }}</p>
       } @if (message()) {
-      <p role="status">{{ message() }}</p>
+      <p class="banner banner--success" role="status">{{ message() }}</p>
       }
 
       <div class="actions">

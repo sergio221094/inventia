@@ -35,15 +35,11 @@ import { IDLE_MINUTES, IdleFormGroup } from '@org/auth';
     div {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 20px;
     }
     ion-toggle {
       width: 100%;
       min-height: 48px;
-    }
-    ion-input {
-      --border-radius: 8px;
-      min-height: 56px;
     }
   `,
 })

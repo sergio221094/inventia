@@ -41,7 +41,12 @@ import { IDLE_MINUTES, type IdleFormGroup } from '@org/auth';
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 16px;
+      gap: 20px;
+    }
+
+    mat-form-field {
+      width: 100%;
+      max-width: 280px;
     }
   `,
 })

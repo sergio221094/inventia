@@ -1,5 +1,5 @@
 h1 {
-  font-size: 1.5rem;
+  margin-bottom: 20px;
 }
 
 h2 {
@@ -11,15 +11,33 @@ form {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
+  gap: 20px;
 }
 
 .note {
-  margin: 0;
+  margin: -12px 0 0;
   color: var(--mat-sys-on-surface-variant);
-  font-size: 0.875rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+form .banner {
+  align-self: stretch;
 }
 
 mat-card {
-  margin-bottom: 16px;
+  margin-bottom: 20px;
+}
+
+// Tarjeta de acceso a otra sección: texto y acción con aire.
+mat-card:not(:has(form)) .note {
+  margin: 4px 0 16px;
+}
+
+:host > .banner {
+  margin-block: 16px;
+}
+
+.banner + button[matButton] {
+  margin-top: 12px;
 }

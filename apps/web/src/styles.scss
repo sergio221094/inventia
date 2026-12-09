@@ -13,3 +13,130 @@ body {
   background: var(--inv-background);
   color: var(--mat-sys-on-surface);
 }
+
+// ── Tokens de componentes: una sola fuente de verdad para toda la web ──────
+html {
+  --inv-radius-card: 16px;
+  --inv-radius-field: 10px;
+  --inv-shadow-card: 0 1px 3px rgb(15 23 42 / 6%), 0 8px 24px rgb(15 23 42 / 6%);
+
+  // Botones: pill, igual que "Ingresar" del login, 44px de alto.
+  --mat-button-filled-container-height: 44px;
+  --mat-button-outlined-container-height: 44px;
+  --mat-button-filled-container-shape: 9999px;
+  --mat-button-outlined-container-shape: 9999px;
+  --mat-button-filled-horizontal-padding: 24px;
+  --mat-button-outlined-horizontal-padding: 24px;
+  --mat-button-filled-label-text-weight: 600;
+  --mat-button-outlined-label-text-weight: 600;
+  --mat-button-outlined-outline-color: #cbd5e1;
+  --mat-button-outlined-label-text-color: #1e293b;
+
+  // Campos: 44px, borde gris claro, foco azul de 2px.
+  --mat-form-field-container-height: 44px;
+  --mat-form-field-container-vertical-padding: 10px;
+  --mat-form-field-outlined-container-shape: var(--inv-radius-field);
+  --mat-form-field-outlined-outline-color: #cbd5e1;
+  --mat-form-field-outlined-hover-outline-color: #94a3b8;
+  --mat-form-field-outlined-focus-outline-color: #2563eb;
+  --mat-form-field-outlined-focus-outline-width: 2px;
+  --mat-form-field-outlined-focus-label-text-color: #1d4ed8;
+
+  // Tarjetas: blancas, sin borde duro, sombra difusa.
+  --mat-card-outlined-container-shape: var(--inv-radius-card);
+  --mat-card-outlined-outline-color: #eef2f7;
+  --mat-card-outlined-container-color: #fff;
+}
+
+.mat-mdc-card {
+  box-shadow: var(--inv-shadow-card);
+}
+
+.mat-mdc-card-content {
+  padding: 24px;
+
+  &:last-child {
+    padding-bottom: 24px;
+  }
+}
+
+// ── Utilidades compartidas por todas las páginas internas ──────────────────
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--mat-sys-on-background);
+}
+
+h2 {
+  font-weight: 600;
+  color: var(--mat-sys-on-background);
+}
+
+// Enlace "← Volver": discreto, con hover suave.
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px -10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+
+  &:hover {
+    background: #e8edf5;
+    color: #1d4ed8;
+  }
+}
+
+// Banners de estado con ícono (⚠ / ✓ / i).
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    background: currentcolor;
+    mask: var(--banner-icon) center / contain no-repeat;
+  }
+
+  &--success {
+    --banner-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.6-4-4 1.4-1.4 2.6 2.6 5-5 1.4 1.4-6.4 6.4Z'/%3E%3C/svg%3E");
+    border-color: #a7f3d0;
+    background: var(--inv-success-soft);
+    color: var(--inv-success-strong);
+  }
+
+  &--error {
+    --banner-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z'/%3E%3C/svg%3E");
+    border-color: #fecaca;
+    background: var(--inv-error-soft);
+    color: var(--mat-sys-error);
+  }
+
+  &--info {
+    --banner-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z'/%3E%3C/svg%3E");
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+}

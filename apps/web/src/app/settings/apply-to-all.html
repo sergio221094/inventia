@@ -10,9 +10,9 @@
       <app-idle-fields [group]="idle.group" />
 
       @if (error()) {
-      <p class="error" role="alert">{{ error() }}</p>
+      <p class="banner banner--error" role="alert">{{ error() }}</p>
       } @if (message()) {
-      <p role="status">{{ message() }}</p>
+      <p class="banner banner--success" role="status">{{ message() }}</p>
       } @if (pending(); as action) {
       <div role="group" aria-label="Confirmar cambio">
         <p>

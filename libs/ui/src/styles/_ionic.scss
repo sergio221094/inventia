@@ -29,12 +29,18 @@
     --ion-font-family: Roboto, system-ui, sans-serif;
     --ion-background-color: #{t.$background};
     --ion-text-color: #{t.$text};
+    --ion-toolbar-background: #fff;
+    --ion-toolbar-color: #{t.$navy};
+    --ion-card-background: #fff;
 
     --inv-navy: #{t.$navy};
     --inv-primary-strong: #{t.$primary-strong};
     --inv-surface: #{t.$surface};
     --inv-text-muted: #{t.$text-muted};
     --inv-success: #{t.$success};
+    --inv-success-strong: #{t.$success-strong};
+    --inv-success-soft: #{t.$success-soft};
+    --inv-primary-soft: #{t.$primary-soft};
     --inv-warning: #{t.$warning};
     --inv-warning-strong: #{t.$warning-strong};
     --inv-warning-soft: #{t.$warning-soft};

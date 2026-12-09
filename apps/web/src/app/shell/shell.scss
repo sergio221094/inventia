@@ -1,14 +1,50 @@
 mat-sidenav-container {
   height: 100dvh;
+  background: var(--inv-background);
 }
 
 mat-sidenav {
   width: 280px;
+  padding: 16px 12px;
+  border-radius: 0 var(--inv-radius-card) var(--inv-radius-card) 0;
+  background: #fff;
+  box-shadow: 0 8px 32px rgb(15 23 42 / 12%);
+}
+
+// Ítem activo: fondo azul suave, texto azul intenso y barra de acento.
+mat-nav-list {
+  --mat-list-active-indicator-color: #eff6ff;
+  --mat-list-active-indicator-shape: 10px;
+  --mat-list-list-item-label-text-color: #1e293b;
+  --mat-list-list-item-label-text-weight: 500;
+  --mat-list-list-item-hover-label-text-color: #1d4ed8;
+  --mat-list-list-item-one-line-container-height: 48px;
+
+  padding: 0;
+
+  a {
+    margin-bottom: 4px;
+    padding-inline: 16px;
+    transition: background-color 0.15s;
+  }
+
+  a.mdc-list-item--activated {
+    --mat-list-list-item-label-text-color: #1d4ed8;
+    --mat-list-list-item-label-text-weight: 600;
+
+    box-shadow: inset 3px 0 0 #2563eb;
+  }
 }
 
 mat-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   gap: 12px;
+  padding-inline: 24px;
   border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: #fff;
+  --mat-toolbar-container-background-color: #fff;
 }
 
 .home {
@@ -17,12 +53,30 @@ mat-toolbar {
   align-items: center;
   gap: 12px;
   font-weight: 700;
+  font-size: 1.1rem;
   color: var(--inv-navy);
   text-decoration: none;
 }
 
+// "Cerrar sesión": outline discreto, más bajo que los botones de acción.
+mat-toolbar button[matButton] {
+  --mat-button-outlined-container-height: 38px;
+  --mat-button-outlined-horizontal-padding: 18px;
+}
+
 main {
-  max-width: 720px;
+  max-width: 768px;
   margin: 32px auto;
-  padding: 0 16px;
+  padding: 0 24px 32px;
+}
+
+@media (width <= 600px) {
+  main {
+    margin-top: 20px;
+    padding-inline: 16px;
+  }
+
+  mat-toolbar {
+    padding-inline: 12px;
+  }
 }

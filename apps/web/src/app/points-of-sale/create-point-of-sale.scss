@@ -1,18 +1,22 @@
 h1 {
-  font-size: 1.5rem;
+  margin-bottom: 20px;
 }
 
 form {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-width: 420px;
+  gap: 20px;
 }
 
 p {
-  margin: 0 0 8px;
+  margin: 0;
 }
 
 .error {
   color: var(--mat-sys-error);
+}
+
+form button[type='submit'] {
+  align-self: flex-start;
+  min-width: 140px;
 }

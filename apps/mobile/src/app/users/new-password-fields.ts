@@ -24,7 +24,7 @@ import { startWith, switchMap } from 'rxjs';
       <ul aria-label="Requisitos de la contraseña">
         @for (rule of rules; track rule.label) {
           <li [class.met]="rule.met(value())">
-            <span aria-hidden="true">{{ rule.met(value()) ? '✓' : '○' }}</span>
+            <span aria-hidden="true">✓</span>
             {{ rule.label }}
           </li>
         }
@@ -53,11 +53,7 @@ import { startWith, switchMap } from 'rxjs';
     div {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-    }
-    ion-input {
-      --border-radius: 8px;
-      min-height: 56px;
+      gap: 20px;
     }
     ion-button {
       align-self: flex-start;
@@ -65,14 +61,40 @@ import { startWith, switchMap } from 'rxjs';
       text-transform: none;
     }
     ul {
-      margin: 0;
-      padding: 0;
+      display: grid;
+      gap: 8px;
+      margin: -8px 0 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #f8fafc;
       list-style: none;
       font-size: 0.875rem;
-      line-height: 1.7;
+      color: var(--inv-text-muted);
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    li > span {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: transparent;
+      font-size: 0.7rem;
+      font-weight: 700;
     }
     .met {
-      color: var(--ion-color-success);
+      color: var(--inv-success-strong);
+      font-weight: 500;
+    }
+    .met > span {
+      background: var(--inv-success);
+      color: #fff;
     }
   `,
 })

@@ -32,10 +32,7 @@ import { RouterLink } from '@angular/router';
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-    }
-
-    h1 {
-      font-size: 1.5rem;
+      margin-bottom: 4px;
     }
 
     svg {

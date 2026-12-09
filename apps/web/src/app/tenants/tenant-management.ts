@@ -7,7 +7,7 @@ import { RouterLink } from '@angular/router';
   selector: 'app-tenant-management',
   imports: [MatButtonModule, MatCardModule, RouterLink],
   template: `
-    <a routerLink="/">← Volver al inicio</a>
+    <a class="back-link" routerLink="/">← Volver al inicio</a>
     <h1>Gestión de comercios</h1>
 
     <mat-card appearance="outlined">

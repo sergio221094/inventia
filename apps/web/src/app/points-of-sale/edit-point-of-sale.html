@@ -1,8 +1,8 @@
-<a routerLink="/comercios/puntos-de-venta">← Puntos de venta</a>
+<a class="back-link" routerLink="/comercios/puntos-de-venta">← Puntos de venta</a>
 <h1>Modificar punto de venta</h1>
 
 @if (failed()) {
-<p class="error" role="alert">No pudimos cargar el punto de venta.</p>
+<p class="banner banner--error" role="alert">No pudimos cargar el punto de venta.</p>
 <button matButton="filled" type="button" (click)="load()">Reintentar</button>
 } @else if (current(); as item) {
 <mat-card appearance="outlined">
@@ -22,9 +22,9 @@
       </mat-form-field>
 
       @if (error()) {
-      <p class="error" role="alert">{{ error() }}</p>
+      <p class="banner banner--error" role="alert">{{ error() }}</p>
       } @if (saved()) {
-      <p role="status">Cambios guardados.</p>
+      <p class="banner banner--success" role="status">Cambios guardados.</p>
       }
 
       <button matButton="filled" type="submit" [disabled]="saving()">

@@ -46,6 +46,11 @@ import { MatButtonModule } from '@angular/material/button';
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: 12px;
+      padding: 16px;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      background: var(--inv-warning-soft);
+      color: var(--inv-warning-strong);
       text-align: right;
     }
 

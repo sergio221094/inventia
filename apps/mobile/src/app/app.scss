@@ -1,12 +1,58 @@
-ion-menu ion-toolbar {
-  --background: var(--inv-navy);
-  --color: #fff;
+ion-menu {
+  --background: #fff;
+  --width: 300px;
+
+  ion-toolbar {
+    --background: #fff;
+    --color: var(--inv-navy);
+  }
+
+  ion-content {
+    --background: #fff;
+  }
+
+  ion-list {
+    padding: 12px;
+    background: #fff;
+  }
+
+  ion-item {
+    --background: transparent;
+    --border-radius: 10px;
+    --min-height: 48px;
+    --padding-start: 16px;
+    --inner-border-width: 0;
+    --border-width: 0;
+    position: relative;
+    margin-bottom: 4px;
+    font-weight: 500;
+    color: #1e293b;
+
+    // Opción activa: fondo azul suave, texto azul y barra de acento.
+    &.menu-active {
+      --background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 600;
+
+      // Barra de acento propia: un box-shadow inset se corta con el radio.
+      &::before {
+        content: '';
+        position: absolute;
+        inset-block: 10px;
+        inset-inline-start: 6px;
+        z-index: 1;
+        width: 3px;
+        border-radius: 3px;
+        background: var(--ion-color-primary);
+      }
+    }
+  }
 }
 
 ion-footer {
   padding-bottom: var(--ion-safe-area-bottom, 0px);
-  border-top: 1px solid rgb(0 0 0 / 12%);
-  background: var(--ion-background-color);
+  border-top: 1px solid #e2e8f0;
+  background: #fff;
 
   svg {
     margin-inline-end: 16px;

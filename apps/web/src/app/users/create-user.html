@@ -1,4 +1,4 @@
-<a routerLink="/usuarios">← Gestión de usuarios</a>
+<a class="back-link" routerLink="/usuarios">← Gestión de usuarios</a>
 <h1>{{ isPlatformAdmin ? 'Crear usuario' : 'Crear vendedor' }}</h1>
 
 <mat-card appearance="outlined">
@@ -34,7 +34,7 @@
       </mat-form-field>
 
       @if (tenantsFailed()) {
-      <p class="error" role="alert">No pudimos cargar los comercios.</p>
+      <p class="banner banner--error" role="alert">No pudimos cargar los comercios.</p>
       <button matButton="outlined" type="button" (click)="loadTenants()">
         Reintentar
       </button>
@@ -59,7 +59,7 @@
       </mat-form-field>
 
       @if (pointsFailed()) {
-      <p class="error" role="alert">No pudimos cargar los puntos de venta.</p>
+      <p class="banner banner--error" role="alert">No pudimos cargar los puntos de venta.</p>
       <button matButton="outlined" type="button" (click)="loadPoints()">
         Reintentar
       </button>
@@ -90,9 +90,11 @@
       <app-new-password-fields [group]="form.controls.credentials" />
 
       @if (error()) {
-      <p class="error" role="alert">{{ error() }}</p>
+      <p class="banner banner--error" role="alert">{{ error() }}</p>
       } @if (created()) {
-      <p role="status">Usuario "{{ created() }}" creado.</p>
+      <p class="banner banner--success" role="status">
+        Usuario "{{ created() }}" creado.
+      </p>
       }
 
       <button matButton="filled" type="submit" [disabled]="saving()">

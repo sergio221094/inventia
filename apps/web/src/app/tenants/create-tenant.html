@@ -1,4 +1,4 @@
-<a routerLink="/comercios/listado">← Comercios</a>
+<a class="back-link" routerLink="/comercios/listado">← Comercios</a>
 <h1>Crear comercio</h1>
 
 <mat-card appearance="outlined">
@@ -21,9 +21,9 @@
       </mat-form-field>
 
       @if (error()) {
-      <p class="error" role="alert">{{ error() }}</p>
+      <p class="banner banner--error" role="alert">{{ error() }}</p>
       } @if (created()) {
-      <p role="status">Comercio "{{ created() }}" creado.</p>
+      <p class="banner banner--success" role="status">Comercio "{{ created() }}" creado.</p>
       }
 
       <button matButton="filled" type="submit" [disabled]="saving()">

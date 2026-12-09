@@ -1,7 +1,3 @@
-h1 {
-  font-size: 1.5rem;
-}
-
 h2 {
   margin: 0;
   font-size: 1.05rem;
@@ -10,12 +6,12 @@ h2 {
 form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  max-width: 420px;
+  gap: 20px;
 }
 
 .search {
   width: 100%;
+  margin-top: 20px;
 }
 
 .actions {
@@ -26,7 +22,7 @@ form {
 
 .list {
   display: grid;
-  gap: 12px;
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -75,4 +71,36 @@ p {
 .item .actions {
   justify-content: flex-end;
   margin-left: auto;
+}
+
+// Los formularios y el detalle viven dentro de una tarjeta; cada bloque
+// (título, tarjeta) se separa del anterior con el mismo ritmo.
+h1 + mat-card,
+h1 + .error {
+  margin-top: 20px;
+}
+
+// Mensajes de estado a nivel de página (fuera de un formulario).
+:host > .banner {
+  margin-block: 16px;
+}
+
+.banner + button[matButton] {
+  margin-top: 12px;
+}
+
+// Confirmaciones (suspender, aplicar a todos): panel ámbar suave.
+[role='group'] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  background: var(--inv-warning-soft);
+  color: var(--inv-warning-strong);
+
+  p {
+    margin: 0;
+  }
 }

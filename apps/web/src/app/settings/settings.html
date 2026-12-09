@@ -1,10 +1,10 @@
-<a routerLink="/">← Volver al inicio</a>
+<a class="back-link" routerLink="/">← Volver al inicio</a>
 <h1>Configuraciones</h1>
 
 @if (state() === 'loading') {
 <p role="status">Cargando…</p>
 } @else if (state() === 'failed') {
-<p role="alert">No pudimos cargar la configuración.</p>
+<p class="banner banner--error" role="alert">No pudimos cargar la configuración.</p>
 <button matButton="filled" type="button" (click)="load()">Reintentar</button>
 } @else {
 <mat-card appearance="outlined">
@@ -25,9 +25,9 @@
         Guardar
       </button>
       @if (saved()) {
-      <p role="status">Configuración guardada.</p>
+      <p class="banner banner--success" role="status">Configuración guardada.</p>
       } @if (error()) {
-      <p role="alert">{{ error() }}</p>
+      <p class="banner banner--error" role="alert">{{ error() }}</p>
       }
     </form>
   </mat-card-content>

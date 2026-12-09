@@ -51,6 +51,14 @@ export class App {
   protected readonly menuEnabled = signal(false);
   /** Se recalcula en cada pantalla: puede haber ingresado otra persona. */
   protected readonly options = signal<{ label: string; url: string }[]>([]);
+  /** Ruta actual, para resaltar la opción activa del menú. */
+  protected readonly currentUrl = signal('/');
+
+  /** Una opción está activa en su ruta y en las que cuelgan de ella. */
+  protected isActive(url: string): boolean {
+    const path = this.currentUrl().split(/[?#]/)[0];
+    return url === '/' ? path === '/' : path === url || path.startsWith(url + '/');
+  }
 
   private menuOptions() {
     const role = this.auth.session()?.user.role;
@@ -80,16 +88,20 @@ export class App {
       .events.pipe(takeUntilDestroyed())
       .subscribe((event) => {
         if (event instanceof NavigationEnd) {
-          this.menuEnabled.set(!event.urlAfterRedirects.startsWith('/login'));
+          const inLogin = event.urlAfterRedirects.startsWith('/login');
+          this.menuEnabled.set(!inLogin);
+          this.currentUrl.set(event.urlAfterRedirects);
           this.options.set(this.menuOptions());
+          // Login tiene fondo azul oscuro; el resto de pantallas, barra blanca.
+          if (Capacitor.isNativePlatform()) {
+            void SystemBars.setStyle({
+              style: inLogin ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
+              bar: SystemBarType.StatusBar,
+            });
+          }
         }
       });
     if (!Capacitor.isNativePlatform()) return;
-    // Arriba el fondo es azul oscuro; abajo, claro.
-    void SystemBars.setStyle({
-      style: SystemBarsStyle.Dark,
-      bar: SystemBarType.StatusBar,
-    });
     // iOS ignora "bar": una segunda llamada pisaría el estilo de arriba.
     if (Capacitor.getPlatform() === 'android') {
       void SystemBars.setStyle({
