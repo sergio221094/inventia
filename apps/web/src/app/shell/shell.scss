@@ -11,6 +11,33 @@ mat-sidenav {
   box-shadow: 0 8px 32px rgb(15 23 42 / 12%);
 }
 
+// Lista arriba y "Cerrar sesión" fijo abajo, separado por una línea sutil.
+.menu {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  &__footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--mat-sys-outline-variant);
+
+    // Es un <button>: se le quita el borde y el centrado del navegador.
+    button {
+      width: 100%;
+      border: 0;
+      text-align: start;
+    }
+
+    // Material rellena los íconos de la lista; el candado es solo trazo.
+    svg {
+      fill: none !important;
+      stroke: currentcolor;
+      color: #475569;
+    }
+  }
+}
+
 // Ítem activo: fondo azul suave, texto azul intenso y barra de acento.
 mat-nav-list {
   --mat-list-active-indicator-color: #eff6ff;
@@ -19,6 +46,10 @@ mat-nav-list {
   --mat-list-list-item-label-text-weight: 500;
   --mat-list-list-item-hover-label-text-color: #1d4ed8;
   --mat-list-list-item-one-line-container-height: 48px;
+  // Foco y hover: capa translúcida (opacidad por defecto de Material). Con
+  // opacidad 1 el color tapa el texto del ítem.
+  --mat-list-list-item-hover-state-layer-color: #475569;
+  --mat-list-list-item-focus-state-layer-color: #475569;
 
   padding: 0;
 
@@ -56,12 +87,6 @@ mat-toolbar {
   font-size: 1.1rem;
   color: var(--inv-navy);
   text-decoration: none;
-}
-
-// "Cerrar sesión": outline discreto, más bajo que los botones de acción.
-mat-toolbar button[matButton] {
-  --mat-button-outlined-container-height: 38px;
-  --mat-button-outlined-horizontal-padding: 18px;
 }
 
 main {

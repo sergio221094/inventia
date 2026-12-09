@@ -1,4 +1,6 @@
-<a class="back-link" routerLink="/comercios/puntos-de-venta">← Puntos de venta</a>
+<a class="back-link" routerLink="/comercios/puntos-de-venta"
+  >← Puntos de venta</a
+>
 <h1>Crear punto de venta</h1>
 
 <mat-card appearance="outlined">
@@ -11,24 +13,39 @@
     >
       <mat-form-field appearance="outline">
         <mat-label>Comercio</mat-label>
-        <mat-select formControlName="tenantId" required>
-          @for (tenant of tenants(); track tenant.id) {
+        <mat-select
+          formControlName="tenantId"
+          required
+          (openedChange)="$event ? tenantSearch.focus() : tenantQuery.set('')"
+        >
+          <app-select-search
+            #tenantSearch
+            [(query)]="tenantQuery"
+            placeholder="Buscar comercio…"
+          />
+          @for (tenant of visibleTenants(); track tenant.id) {
           <mat-option [value]="tenant.id">
             {{ tenant.name }} @if (tenant.status === 'suspended') { (suspendido)
             }
           </mat-option>
+          } @if (tenantQuery() && visibleTenants().length === 0) {
+          <p class="no-results" role="status">Ningún comercio coincide.</p>
           }
         </mat-select>
         <mat-error>Selecciona el comercio.</mat-error>
       </mat-form-field>
 
       @if (tenantsFailed()) {
-      <p class="banner banner--error" role="alert">No pudimos cargar los comercios.</p>
+      <p class="banner banner--error" role="alert">
+        No pudimos cargar los comercios.
+      </p>
       <button matButton="outlined" type="button" (click)="loadTenants()">
         Reintentar
       </button>
       } @else if (tenants()?.length === 0) {
-      <p class="banner banner--info" role="status">Aún no hay comercios. Crea uno antes de agregar puntos de venta.</p>
+      <p class="banner banner--info" role="status">
+        Aún no hay comercios. Crea uno antes de agregar puntos de venta.
+      </p>
       }
 
       <mat-form-field appearance="outline">
@@ -45,7 +62,9 @@
       @if (error()) {
       <p class="banner banner--error" role="alert">{{ error() }}</p>
       } @if (created()) {
-      <p class="banner banner--success" role="status">Punto de venta "{{ created() }}" creado.</p>
+      <p class="banner banner--success" role="status">
+        Punto de venta "{{ created() }}" creado.
+      </p>
       }
 
       <button matButton="filled" type="submit" [disabled]="saving()">

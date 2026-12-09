@@ -1,4 +1,4 @@
-import { apiErrorMessage, Tenant, TenantsApi } from '@org/auth';
+import { apiErrorMessage, filterBy, Tenant, TenantsApi } from '@org/auth';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -14,6 +14,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
+import { SelectSearch } from '../shared/select-search';
 
 @Component({
   selector: 'app-create-point-of-sale',
@@ -25,6 +26,7 @@ import { RouterLink } from '@angular/router';
     MatInputModule,
     MatSelectModule,
     RouterLink,
+    SelectSearch,
   ],
   templateUrl: './create-point-of-sale.html',
   styleUrl: './create-point-of-sale.scss',
@@ -41,12 +43,28 @@ export class CreatePointOfSale {
 
   protected readonly tenants = signal<Tenant[] | null>(null);
   protected readonly tenantsFailed = signal(false);
+  /** Texto del buscador dentro del selector de comercio. */
+  protected readonly tenantQuery = signal('');
   protected readonly saving = signal(false);
   protected readonly created = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
 
   constructor() {
     this.loadTenants();
+  }
+
+  /**
+   * Comercios que coinciden con la búsqueda. El ya elegido se conserva aunque
+   * no coincida: si no, el selector quedaría en blanco.
+   */
+  protected visibleTenants(): Tenant[] {
+    const selected = this.form.controls.tenantId.value;
+    const query = this.tenantQuery();
+    return (this.tenants() ?? []).filter(
+      (tenant) =>
+        tenant.id === selected ||
+        filterBy([tenant], query, (item) => [item.name, item.taxId]).length > 0,
+    );
   }
 
   protected loadTenants(): void {

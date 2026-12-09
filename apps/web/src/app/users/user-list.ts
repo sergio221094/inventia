@@ -30,6 +30,7 @@ import { ListHeader } from '../shared/list-header';
   ],
   templateUrl: './user-list.html',
   styleUrl: './users.scss',
+  host: { class: 'page-wide' },
 })
 export class UserList {
   private readonly api = inject(UsersApi);

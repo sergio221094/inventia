@@ -6,21 +6,44 @@
 />
 
 @if (failed()) {
-<p class="banner banner--error" role="alert">No pudimos cargar los comercios.</p>
+<p class="banner banner--error" role="alert">
+  No pudimos cargar los comercios.
+</p>
 <button matButton="filled" type="button" (click)="load()">Reintentar</button>
 } @else if (tenants() === null) {
 <p role="status">Cargando…</p>
 } @else {
-<mat-form-field appearance="outline" class="search">
-  <mat-label>Buscar por nombre o NIT</mat-label>
-  <input
-    #box
-    matInput
-    type="search"
-    autocomplete="off"
-    (input)="search.set(box.value)"
-  />
-</mat-form-field>
+<div class="toolbar">
+  <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic"
+    ><svg
+      matPrefix
+      class="search-icon"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+    <mat-label>Buscar por nombre o NIT</mat-label>
+    <input
+      #box
+      matInput
+      type="search"
+      autocomplete="off"
+      (input)="search.set(box.value)"
+    />
+  </mat-form-field>
+  <span class="count" role="status"
+    >{{ results().length }} {{ results().length === 1 ? 'comercio encontrado' :
+    'comercios encontrados' }}</span
+  >
+</div>
 
 @if (error()) {
 <p class="banner banner--error" role="alert">{{ error() }}</p>
@@ -31,6 +54,24 @@
   <li>
     <mat-card appearance="outlined">
       <mat-card-content class="item">
+        <span class="avatar" aria-hidden="true"
+          ><svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 9 5.5 4h13L20 9" />
+            <path
+              d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"
+            />
+            <path d="M5 12v8h14v-8" />
+            <path d="M10 20v-5h4v5" /></svg
+        ></span>
         <div class="info">
           <h2>{{ tenant.name }}</h2>
           <p class="muted details">
@@ -38,17 +79,33 @@
               >{{ tenant.taxId ? 'NIT o cédula: ' + tenant.taxId : 'Sin NIT o
               cédula' }}</span
             >
-            @if (tenant.status === 'suspended') {
-            <span>Estado: <strong>Suspendido</strong></span>
-            }
           </p>
+          <span class="chip" [class.chip--off]="tenant.status === 'suspended'">
+            {{ tenant.status === 'suspended' ? 'Suspendido' : 'Activo' }}
+          </span>
         </div>
         <div class="actions">
           <a
-            matButton="filled"
+            matButton="outlined"
+            class="btn-edit"
             [routerLink]="['/comercios/listado', tenant.id]"
             [attr.aria-label]="'Modificar ' + tenant.name"
           >
+            <svg
+              matButtonIcon
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
             Modificar
           </a>
           <app-suspend-button
@@ -65,7 +122,12 @@
   }
 </ul>
 
-@if (!results().length) {
+@if (results().length) {
+<p class="summary" role="status">
+  Mostrando {{ results().length }} de {{ (tenants() ?? []).length }} {{
+  (tenants() ?? []).length === 1 ? 'comercio' : 'comercios' }}
+</p>
+} @if (!results().length) {
 <p role="status">
   {{ tenants()?.length ? 'Ningún comercio coincide con la búsqueda.' : 'Aún no
   hay comercios.' }}

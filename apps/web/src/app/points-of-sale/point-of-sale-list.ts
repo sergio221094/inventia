@@ -28,6 +28,7 @@ import { SuspendButton } from '../shared/suspend-button';
   ],
   templateUrl: './point-of-sale-list.html',
   styleUrl: '../users/users.scss',
+  host: { class: 'page-wide' },
 })
 export class PointOfSaleList {
   private readonly api = inject(TenantsApi);

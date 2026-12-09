@@ -27,11 +27,47 @@ import { MatButtonModule } from '@angular/material/button';
       <button
         matButton="outlined"
         type="button"
+        [class.btn-danger]="!suspended()"
+        [class.btn-success]="suspended()"
         [disabled]="busy()"
         [attr.aria-label]="(suspended() ? 'Reactivar ' : 'Suspender ') + name()"
         (click)="suspended() ? changed.emit(false) : asking.set(true)"
       >
-        {{ suspended() ? 'Reactivar' : 'Suspender' }}
+        @if (suspended()) {
+          <svg
+            matButtonIcon
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="m10 8.5 5 3.5-5 3.5Z" />
+          </svg>
+          Reactivar
+        } @else {
+          <svg
+            matButtonIcon
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M10 9v6M14 9v6" />
+          </svg>
+          Suspender
+        }
       </button>
     }
   `,

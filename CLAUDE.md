@@ -56,9 +56,9 @@ Roboto (la del Login), sin cambiar de fuente. Títulos `h1` 1.5rem bold; `h2` 1.
 ## Superficies y layout
 
 - Tarjetas: `<mat-card appearance="outlined">` (los tokens globales la vuelven blanca, radio 16px, sombra difusa, sin borde duro). Padding interior 24px; no lo sobrescribas.
-- Contenido centrado, `max-width: 768px` (lo da el shell). No pongas `max-width` propios en formularios: ocupan el ancho de la tarjeta.
+- Contenido centrado, `max-width: 768px` (lo da el shell; los listados usan 1200px con `page-wide`). No pongas `max-width` propios en formularios: ocupan el ancho de la tarjeta.
 - Separación vertical entre campos de formulario: `gap: 20px` en el `<form>`. Entre bloques de página (título → tarjeta): 20px.
-- Sidebar blanco; ítem activo con `routerLinkActive` + `[activated]` (fondo azul suave, texto azul, barra de acento a la izquierda). Topbar blanco fijo; "Cerrar sesión" es `matButton="outlined"` compacto.
+- Sidebar blanco; ítem activo con `routerLinkActive` + `[activated]` (fondo azul suave, texto azul, barra de acento a la izquierda). Topbar blanco fijo, solo con el botón de menú y el logo. "Cerrar sesión" vive al final del menú lateral (con ícono de candado), igual que en la móvil; el botón de menú se muestra a todos los roles.
 
 ## Formularios
 
@@ -89,7 +89,17 @@ Nunca texto plano para éxito/error. Usa el banner con ícono:
 
 ## Listados
 
-Encabezado con `<app-list-header>` (título + botón de crear), buscador `mat-form-field` con clase `search`, y `<ul class="list">` de tarjetas con la estructura `.item > .info + .actions` (datos a la izquierda, botones a la derecha). Ver `users/user-list.html`.
+Estructura (ver `users/user-list.html`, `tenants/tenant-list.html`):
+
+1. `<app-list-header>` (título + botón de crear).
+2. Fila `.toolbar`: buscador `mat-form-field.search` con ícono de lupa (`matPrefix`, `subscriptSizing="dynamic"`) y a la derecha `.count` ("N usuarios encontrados", con singular/plural).
+3. `<ul class="list">`: **grilla responsive** (`auto-fill`, columnas de mínimo 340px; se ajusta sola al ancho) de tarjetas del mismo alto: `.item` = `.avatar` (círculo azul suave con ícono de la entidad) + `.info` (nombre `h2`, datos `.muted.details`, chip de estado `.chip`) + `.actions`.
+4. Pie `.summary`: "Mostrando N de M …".
+
+Las páginas de listado deben declarar `host: { class: 'page-wide' }` en el componente: el shell amplía entonces el contenedor de 768px a 1200px (regla `main:has(.page-wide)` en `styles.scss`). Los formularios y páginas de detalle NO lo llevan y se quedan angostos.
+
+- Estado: `.chip` (verde, punto + texto "Activo"); `.chip--off` para Suspendido/Inactivo, `.chip--info` (azul) y `.chip--neutral` (gris) para estados no binarios, como Personalizada/General. No uses "Estado: …" en texto plano.
+- Acciones de tarjeta: `matButton="outlined"` con ícono (`matButtonIcon`, 18px) y color semántico: `.btn-edit` (azul, Modificar y similares), `.btn-danger` (rojo, Suspender), `.btn-success` (verde, Reactivar). `app-suspend-button` ya lo resuelve.
 
 ## Checklist para una pantalla nueva
 

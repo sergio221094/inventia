@@ -23,6 +23,7 @@ import { SuspendButton } from '../shared/suspend-button';
   ],
   templateUrl: './tenant-list.html',
   styleUrl: '../users/users.scss',
+  host: { class: 'page-wide' },
 })
 export class TenantList {
   private readonly api = inject(TenantsApi);

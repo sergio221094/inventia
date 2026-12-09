@@ -18,9 +18,19 @@
       @if (isPlatformAdmin && current.role === 'tenant_admin') {
       <mat-form-field appearance="outline">
         <mat-label>Comercio</mat-label>
-        <mat-select formControlName="tenantId">
-          @for (tenant of tenants(); track tenant.id) {
+        <mat-select
+          formControlName="tenantId"
+          (openedChange)="$event ? tenantSearch.focus() : tenantQuery.set('')"
+        >
+          <app-select-search
+            #tenantSearch
+            [(query)]="tenantQuery"
+            placeholder="Buscar comercio…"
+          />
+          @for (tenant of visibleTenants(); track tenant.id) {
           <mat-option [value]="tenant.id">{{ tenant.name }}</mat-option>
+          } @if (tenantQuery() && visibleTenants().length === 0) {
+          <p class="no-results" role="status">Ningún comercio coincide.</p>
           }
         </mat-select>
       </mat-form-field>
@@ -51,9 +61,22 @@
       @if (current.role === 'seller') {
       <mat-form-field appearance="outline">
         <mat-label>Puntos de venta</mat-label>
-        <mat-select formControlName="pointOfSaleIds" multiple>
-          @for (point of points(); track point.id) {
+        <mat-select
+          formControlName="pointOfSaleIds"
+          multiple
+          (openedChange)="$event ? pointSearch.focus() : pointQuery.set('')"
+        >
+          <app-select-search
+            #pointSearch
+            [(query)]="pointQuery"
+            placeholder="Buscar punto de venta…"
+          />
+          @for (point of visiblePoints(); track point.id) {
           <mat-option [value]="point.id">{{ point.name }}</mat-option>
+          } @if (pointQuery() && visiblePoints().length === 0) {
+          <p class="no-results" role="status">
+            Ningún punto de venta coincide.
+          </p>
           }
         </mat-select>
         @if (!points().length) {

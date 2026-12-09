@@ -18,6 +18,7 @@ import {
   ROLE_LABELS,
   apiErrorMessage,
   ManagedRole,
+  filterBy,
   UsersApi,
   manageableRoles,
   PointOfSale,
@@ -32,6 +33,7 @@ import {
   distinctUntilChanged,
   switchMap,
 } from 'rxjs';
+import { SelectSearch } from '../shared/select-search';
 import { NewPasswordFields } from './new-password-fields';
 
 @Component({
@@ -45,6 +47,7 @@ import { NewPasswordFields } from './new-password-fields';
     MatSelectModule,
     NewPasswordFields,
     RouterLink,
+    SelectSearch,
   ],
   templateUrl: './create-user.html',
   styleUrl: './create-user.scss',
@@ -84,6 +87,9 @@ export class CreateUser {
   /** Puntos de venta activos del comercio; nulo mientras no se conocen. */
   protected readonly points = signal<PointOfSale[] | null>(null);
   protected readonly pointsFailed = signal(false);
+  /** Texto de los buscadores dentro de los selectores. */
+  protected readonly tenantQuery = signal('');
+  protected readonly pointQuery = signal('');
   protected readonly saving = signal(false);
   protected readonly created = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
@@ -117,6 +123,30 @@ export class CreateUser {
 
     if (this.isPlatformAdmin) this.loadTenants();
     else this.loadPoints();
+  }
+
+  /**
+   * Comercios que coinciden con la búsqueda. El ya elegido se conserva aunque
+   * no coincida: si no, el selector quedaría en blanco.
+   */
+  protected visibleTenants(): Tenant[] {
+    const selected = this.form.controls.tenantId.value;
+    const query = this.tenantQuery();
+    return (this.tenants() ?? []).filter(
+      (tenant) =>
+        tenant.id === selected ||
+        filterBy([tenant], query, (item) => [item.name, item.taxId]).length > 0,
+    );
+  }
+
+  protected visiblePoints(): PointOfSale[] {
+    const selected = this.form.controls.pointOfSaleIds.value;
+    const query = this.pointQuery();
+    return (this.points() ?? []).filter(
+      (point) =>
+        selected.includes(point.id) ||
+        filterBy([point], query, (item) => [item.name]).length > 0,
+    );
   }
 
   protected loadPoints(): void {

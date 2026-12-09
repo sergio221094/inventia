@@ -14,6 +14,57 @@ form {
   margin-top: 20px;
 }
 
+// Buscador + contador de resultados en una misma fila.
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 20px 0;
+
+  .search {
+    flex: 1 1 280px;
+    width: auto;
+    margin: 0;
+  }
+}
+
+.search-icon {
+  margin-inline: 14px 4px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.count,
+.summary {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9rem;
+}
+
+.count {
+  white-space: nowrap;
+}
+
+.summary {
+  margin: 16px 0 0;
+  text-align: center;
+}
+
+// Ícono redondo a la izquierda de cada tarjeta.
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.info .chip {
+  margin-top: 6px;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -22,6 +73,8 @@ form {
 
 .list {
   display: grid;
+  // Tantas columnas como quepan (mínimo 340px cada una); se ajusta solo.
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -44,17 +97,29 @@ p {
   margin: 24px 0 12px;
 }
 
-/* Tarjeta de listado: datos a la izquierda y botones a la derecha. */
+// Las tarjetas de una misma fila miden lo mismo.
+.list > li {
+  display: flex;
+
+  mat-card {
+    flex: 1;
+  }
+}
+
+/* Tarjeta de listado: avatar y datos arriba; botones en una fila debajo. */
 .item {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  align-content: flex-start;
+  align-items: flex-start;
   gap: 16px;
+  height: 100%;
+  box-sizing: border-box;
 }
 
 .info {
-  flex: 1 1 220px;
+  flex: 1 1 0;
+  min-width: 180px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -69,8 +134,10 @@ p {
 }
 
 .item .actions {
-  justify-content: flex-end;
-  margin-left: auto;
+  flex: 1 0 100%;
+  justify-content: flex-start;
+  margin-top: auto;
+  padding-top: 4px;
 }
 
 // Los formularios y el detalle viven dentro de una tarjeta; cada bloque
@@ -103,4 +170,13 @@ h1 + .error {
   p {
     margin: 0;
   }
+}
+
+// Mensaje dentro del panel de un selector con buscador (app-select-search).
+.no-results {
+  margin: 0;
+  padding: 16px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9rem;
+  text-align: center;
 }

@@ -25,6 +25,7 @@ import { ApplyToAll } from './apply-to-all';
   ],
   templateUrl: './settings-users.html',
   styleUrl: '../users/users.scss',
+  host: { class: 'page-wide' },
 })
 export class SettingsUsers {
   private readonly settings = inject(SessionSettingsService);

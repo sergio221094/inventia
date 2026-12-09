@@ -20,3 +20,11 @@ form button[type='submit'] {
   align-self: flex-start;
   min-width: 140px;
 }
+
+.no-results {
+  margin: 0;
+  padding: 16px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9rem;
+  text-align: center;
+}

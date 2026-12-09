@@ -20,6 +20,7 @@ import {
   AuthService,
   ROLE_LABELS,
   apiErrorMessage,
+  filterBy,
   User,
   UserChanges,
   UsersApi,
@@ -27,6 +28,7 @@ import {
   TenantsApi,
 } from '@org/auth';
 import { forkJoin, map, of, switchMap } from 'rxjs';
+import { SelectSearch } from '../shared/select-search';
 
 /** Datos de un usuario, salvo la contraseña. */
 @Component({
@@ -40,6 +42,7 @@ import { forkJoin, map, of, switchMap } from 'rxjs';
     MatSelectModule,
     MatSlideToggleModule,
     RouterLink,
+    SelectSearch,
   ],
   templateUrl: './edit-user.html',
   styleUrl: './users.scss',
@@ -69,6 +72,9 @@ export class EditUser implements OnInit {
   protected readonly user = signal<User | null>(null);
   protected readonly tenants = signal<Tenant[]>([]);
   protected readonly points = signal<{ id: string; name: string }[]>([]);
+  /** Texto de los buscadores dentro de los selectores. */
+  protected readonly tenantQuery = signal('');
+  protected readonly pointQuery = signal('');
   protected readonly failed = signal(false);
   protected readonly saving = signal(false);
   protected readonly saved = signal(false);
@@ -122,6 +128,30 @@ export class EditUser implements OnInit {
 
   protected tenantName(id: string | null) {
     return this.tenants().find((tenant) => tenant.id === id)?.name;
+  }
+
+  /**
+   * Comercios que coinciden con la búsqueda. El ya elegido se conserva aunque
+   * no coincida: si no, el selector quedaría en blanco.
+   */
+  protected visibleTenants(): Tenant[] {
+    const selected = this.form.controls.tenantId.value;
+    const query = this.tenantQuery();
+    return this.tenants().filter(
+      (tenant) =>
+        tenant.id === selected ||
+        filterBy([tenant], query, (item) => [item.name, item.taxId]).length > 0,
+    );
+  }
+
+  protected visiblePoints(): { id: string; name: string }[] {
+    const selected = this.form.controls.pointOfSaleIds.value;
+    const query = this.pointQuery();
+    return this.points().filter(
+      (point) =>
+        selected.includes(point.id) ||
+        filterBy([point], query, (item) => [item.name]).length > 0,
+    );
   }
 
   protected save(): void {
