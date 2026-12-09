@@ -1,5 +1,5 @@
 import { NewPasswordGroup, PASSWORD_RULES } from '@org/auth';
-import { Component, input, signal } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -30,5 +30,17 @@ export class NewPasswordFields {
       ),
     ),
     { initialValue: '' },
+  );
+  private readonly confirmation = toSignal(
+    toObservable(this.group).pipe(
+      switchMap(({ controls: { confirmation } }) =>
+        confirmation.valueChanges.pipe(startWith(confirmation.value)),
+      ),
+    ),
+    { initialValue: '' },
+  );
+  /** La confirmación está escrita y es igual a la contraseña. */
+  protected readonly matches = computed(
+    () => this.confirmation() !== '' && this.confirmation() === this.value(),
   );
 }

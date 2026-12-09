@@ -1,4 +1,4 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { IonButton, IonInput } from '@ionic/angular';
@@ -39,6 +39,12 @@ import { startWith, switchMap } from 'rxjs';
         [maxlength]="128"
         errorText="Las contraseñas no coinciden."
       />
+      <ul aria-label="Coincidencia de las contraseñas">
+        <li [class.met]="matches()">
+          <span aria-hidden="true">✓</span>
+          Las contraseñas coinciden
+        </li>
+      </ul>
       <ion-button
         fill="clear"
         size="small"
@@ -110,5 +116,17 @@ export class NewPasswordFields {
       ),
     ),
     { initialValue: '' },
+  );
+  private readonly confirmation = toSignal(
+    toObservable(this.group).pipe(
+      switchMap(({ controls: { confirmation } }) =>
+        confirmation.valueChanges.pipe(startWith(confirmation.value)),
+      ),
+    ),
+    { initialValue: '' },
+  );
+  /** La confirmación está escrita y es igual a la contraseña. */
+  protected readonly matches = computed(
+    () => this.confirmation() !== '' && this.confirmation() === this.value(),
   );
 }
