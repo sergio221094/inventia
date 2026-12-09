@@ -14,22 +14,12 @@
   <ion-card>
     <ion-card-content>
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <ion-select
+        <app-searchable-select
           formControlName="tenantId"
           label="Comercio"
-          labelPlacement="floating"
-          fill="outline"
-          cancelText="Cancelar"
-          okText="Aceptar"
+          [options]="tenantOptions()"
           errorText="Selecciona el comercio."
-        >
-          @for (tenant of tenants(); track tenant.id) {
-          <ion-select-option [value]="tenant.id">
-            {{ tenant.name }}{{ tenant.status === 'suspended' ? ' (suspendido)'
-            : '' }}
-          </ion-select-option>
-          }
-        </ion-select>
+        />
         @if (tenantsFailed()) {
         <p class="message message--error" role="alert">
           No pudimos cargar los comercios.

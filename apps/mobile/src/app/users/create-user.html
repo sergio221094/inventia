@@ -29,22 +29,12 @@
           </ion-select-option>
           }
         </ion-select>
-        <ion-select
+        <app-searchable-select
           formControlName="tenantId"
           label="Comercio"
-          labelPlacement="floating"
-          fill="outline"
-          cancelText="Cancelar"
-          okText="Aceptar"
+          [options]="tenantOptions()"
           errorText="Selecciona el comercio."
-        >
-          @for (tenant of tenants(); track tenant.id) {
-          <ion-select-option [value]="tenant.id">
-            {{ tenant.name }}{{ tenant.status === 'suspended' ? ' (suspendido)'
-            : '' }}
-          </ion-select-option>
-          }
-        </ion-select>
+        />
         @if (tenantsFailed()) {
         <p class="message message--error" role="alert">
           No pudimos cargar los comercios.
@@ -57,21 +47,12 @@
           Aún no hay comercios. Crea uno antes de agregar usuarios.
         </p>
         } } @if (form.controls.role.value === 'seller') {
-        <ion-select
+        <app-searchable-select
           formControlName="pointOfSaleIds"
           label="Puntos de venta (opcional)"
-          labelPlacement="floating"
-          fill="outline"
-          cancelText="Cancelar"
-          okText="Aceptar"
           [multiple]="true"
-        >
-          @for (point of points(); track point.id) {
-          <ion-select-option [value]="point.id"
-            >{{ point.name }}</ion-select-option
-          >
-          }
-        </ion-select>
+          [options]="pointOptions()"
+        />
         <p class="hint">
           @if (isPlatformAdmin && !form.controls.tenantId.value) { Selecciona
           primero el comercio. } @else if (points()?.length === 0) { Este

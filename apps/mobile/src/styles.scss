@@ -101,9 +101,7 @@ ion-textarea.md.md {
 ion-searchbar.md.md {
   --background: #fff;
   --border-radius: 12px;
-  --box-shadow:
-    inset 0 0 0 1px #cbd5e1,
-    0 1px 2px rgb(15 23 42 / 6%);
+  --box-shadow: inset 0 0 0 1px #cbd5e1, 0 1px 2px rgb(15 23 42 / 6%);
   --placeholder-color: var(--inv-text-muted);
   --icon-color: var(--inv-text-muted);
   padding: 12px 16px;
@@ -118,4 +116,55 @@ ion-list.list-inset {
 
 ion-item {
   --background: #fff;
+}
+
+// Botones outline con color semántico para las acciones de una tarjeta.
+ion-button.btn-edit {
+  --color: var(--ion-color-primary-shade);
+  --border-color: #bfdbfe;
+}
+
+ion-button.btn-danger {
+  --color: var(--inv-error);
+  --border-color: #fecaca;
+}
+
+ion-button.btn-success {
+  --color: var(--inv-success-strong);
+  --border-color: #a7f3d0;
+}
+
+// Chip de estado: punto + texto (verde activo, rojo suspendido/inactivo).
+.chip {
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background: var(--inv-success-soft);
+  color: var(--inv-success-strong);
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentcolor;
+  }
+
+  &--off {
+    background: var(--inv-error-soft);
+    color: var(--inv-error);
+  }
+
+  &--info {
+    background: var(--inv-primary-soft);
+    color: var(--ion-color-primary-shade);
+  }
+
+  &--neutral {
+    background: #f1f5f9;
+    color: #475569;
+  }
 }

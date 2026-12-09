@@ -120,3 +120,5 @@ La app `apps/mobile` usa el mismo lenguaje visual (paleta, radios, pill, banners
 - **Menú lateral**: blanco; la opción activa lleva `menu-active` (fondo azul suave, texto azul, barra de acento).
 - **Barra de estado nativa**: iconos oscuros en todas las pantallas excepto el Login (fondo azul), cambia en `app.ts`.
 - El Login es la referencia visual: no lo rediseñes sin cambiar también la web.
+- **Listados**: misma estructura que la web (avatar, chip de estado `.chip`, contador `.count`, pie `.summary`, botones outline con ícono y color `.btn-edit` / `.btn-danger` / `.btn-success`), dentro de `<div class="grid">`: una columna en teléfono y varias en tablet. Las acciones van en una fila bajo los datos.
+- **Selectores con muchas opciones** (comercios, puntos de venta): usa `<app-searchable-select>` (`apps/mobile/src/app/shared/searchable-select.ts`) en vez de `ion-select`. Funciona con `formControlName`, abre una hoja con buscador y admite `[multiple]="true"`. `ion-select` queda para listas cortas y fijas (p. ej. el rol).

@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
 import {
+  IonButton,
   IonButtons,
+  IonCard,
+  IonCardContent,
   IonContent,
   IonHeader,
-  IonItem,
-  IonLabel,
-  IonList,
   IonMenuButton,
   IonTitle,
   IonToolbar,
@@ -16,12 +16,12 @@ import {
 @Component({
   selector: 'app-tenant-management',
   imports: [
+    IonButton,
     IonButtons,
+    IonCard,
+    IonCardContent,
     IonContent,
     IonHeader,
-    IonItem,
-    IonLabel,
-    IonList,
     IonMenuButton,
     IonTitle,
     IonToolbar,
@@ -35,13 +35,19 @@ export class TenantManagement {
   protected readonly options = [
     {
       title: 'Comercios',
-      detail: 'Crear, modificar y suspender.',
+      detail:
+        'Gestiona tus tiendas, datos principales, configuraciones y sucursales generales.',
       url: '/comercios/listado',
+      icon: 'store',
+      action: 'Gestionar comercios',
     },
     {
       title: 'Puntos de venta',
-      detail: 'Los locales de cada comercio.',
+      detail:
+        'Configura cajas, terminales, ubicaciones de cobro y puntos de atención.',
       url: '/comercios/puntos-de-venta',
+      icon: 'pos',
+      action: 'Gestionar puntos de venta',
     },
   ];
 

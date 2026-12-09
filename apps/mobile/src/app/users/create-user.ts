@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal, computed } from '@angular/core';
 import {
   IonBackButton,
   IonButton,
@@ -36,10 +36,12 @@ import {
   switchMap,
 } from 'rxjs';
 import { NewPasswordFields } from './new-password-fields';
+import { PickerOption, SearchableSelect } from '../shared/searchable-select';
 /** Alta de administradores de comercio y vendedores. */
 @Component({
   selector: 'app-create-user',
   imports: [
+    SearchableSelect,
     ReactiveFormsModule,
     NewPasswordFields,
     IonBackButton,
@@ -93,6 +95,20 @@ export class CreateUser {
   /** Puntos de venta activos del comercio; nulo mientras no se conocen. */
   protected readonly points = signal<PointOfSale[] | null>(null);
   protected readonly pointsFailed = signal(false);
+  protected readonly tenantOptions = computed<PickerOption[]>(() =>
+    (this.tenants() ?? []).map((tenant) => ({
+      value: tenant.id,
+      label:
+        tenant.name + (tenant.status === 'suspended' ? ' (suspendido)' : ''),
+      searchText: [tenant.taxId],
+    })),
+  );
+  protected readonly pointOptions = computed<PickerOption[]>(() =>
+    (this.points() ?? []).map((point) => ({
+      value: point.id,
+      label: point.name,
+    })),
+  );
   protected readonly saving = signal(false);
   protected readonly created = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);

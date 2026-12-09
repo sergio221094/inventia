@@ -36,48 +36,126 @@
     placeholder="Buscar por nombre o comercio"
     (ionInput)="search.set($event.detail.value ?? '')"
   />
+  <p class="count" role="status">
+    {{ results().length }} {{ results().length === 1 ? 'punto de venta
+    encontrado' : 'puntos de venta encontrados' }}
+  </p>
   @if (error()) {
   <p class="empty message--error" role="alert">{{ error() }}</p>
-  } @for (item of results(); track item.id) {
-  <ion-card>
-    <ion-card-content class="item">
-      <div class="info">
-        <h2>{{ item.name }}</h2>
-        <span>Comercio: {{ item.tenantName }}</span>
-        <span
-          >{{ item.address ? 'Dirección: ' + item.address : 'Sin dirección'
-          }}</span
-        >
-        @if (!item.active) {
-        <span>Estado: <strong>Suspendido</strong></span>
-        }
-      </div>
-      <div class="actions">
-        <ion-button
-          size="small"
-          [attr.aria-label]="'Modificar ' + item.name"
-          (click)="edit(item.id)"
-        >
-          Modificar
-        </ion-button>
-        <ion-button
-          size="small"
-          fill="outline"
-          [disabled]="busy() === item.id"
-          [attr.aria-label]="
+  }
+  <div class="grid">
+    @for (item of results(); track item.id) {
+    <ion-card>
+      <ion-card-content class="item">
+        <span class="avatar" aria-hidden="true"
+          ><svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="10" width="18" height="10" rx="2" />
+            <path d="M7 10 9 4h6l2 6M8 15h2M12 15h2M16 15h.01" /></svg
+        ></span>
+        <div class="info">
+          <h2>{{ item.name }}</h2>
+          <span>Comercio: {{ item.tenantName }}</span>
+          <span
+            >{{ item.address ? 'Dirección: ' + item.address : 'Sin dirección'
+            }}</span
+          >
+          <span class="chip" [class.chip--off]="!item.active">
+            {{ item.active ? 'Activo' : 'Suspendido' }}
+          </span>
+        </div>
+        <div class="actions">
+          <ion-button
+            size="small"
+            fill="outline"
+            class="btn-edit"
+            [attr.aria-label]="'Modificar ' + item.name"
+            (click)="edit(item.id)"
+          >
+            <svg
+              slot="start"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            Modificar
+          </ion-button>
+          <ion-button
+            size="small"
+            fill="outline"
+            [class.btn-danger]="item.active"
+            [class.btn-success]="!item.active"
+            [disabled]="busy() === item.id"
+            [attr.aria-label]="
             (!item.active ? 'Reactivar ' : 'Suspender ') + item.name
           "
-          (click)="toggle(item)"
-        >
-          {{ !item.active ? 'Reactivar' : 'Suspender' }}
-        </ion-button>
-      </div>
-    </ion-card-content>
-  </ion-card>
-  } @empty {
-  <p class="empty" role="status">
-    {{ points()?.length ? 'Ningún punto de venta coincide con la búsqueda.' :
-    'Aún no hay puntos de venta.' }}
+            (click)="toggle(item)"
+          >
+            @if (!item.active) {
+            <svg
+              slot="start"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="m10 8.5 5 3.5-5 3.5Z" />
+            </svg>
+            Reactivar } @else {
+            <svg
+              slot="start"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M10 9v6M14 9v6" />
+            </svg>
+            Suspender }
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+    } @empty {
+    <p class="empty" role="status">
+      {{ points()?.length ? 'Ningún punto de venta coincide con la búsqueda.' :
+      'Aún no hay puntos de venta.' }}
+    </p>
+    }
+  </div>
+  @if (results().length) {
+  <p class="summary" role="status">
+    Mostrando {{ results().length }} de {{ (points() ?? []).length }} {{
+    (points() ?? []).length === 1 ? 'punto de venta' : 'puntos de venta' }}
   </p>
   } }
 </ion-content>

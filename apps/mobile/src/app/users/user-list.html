@@ -36,42 +36,101 @@
     placeholder="Buscar por nombre o usuario"
     (ionInput)="search.set($event.detail.value ?? '')"
   />
-  @for (user of results(); track user.id) {
-  <ion-card>
-    <ion-card-content class="item">
-      <div class="info">
-        <h2>{{ user.fullName }}</h2>
-        <span>Usuario: {{ user.username }}</span>
-        <span>Rol: {{ roleLabels[user.role] }}</span>
-        @if (tenantName(user.tenantId); as tenant) {
-        <span>Comercio: {{ tenant }}</span>
-        } @if (!user.active) {
-        <span>Estado: <strong>Inactivo</strong></span>
-        }
-      </div>
-      <div class="actions">
-        <ion-button
-          size="small"
-          [attr.aria-label]="'Modificar a ' + user.fullName"
-          (click)="open(user.id)"
-        >
-          Modificar
-        </ion-button>
-        <ion-button
-          size="small"
-          fill="outline"
-          [attr.aria-label]="'Restablecer contraseña de ' + user.fullName"
-          (click)="open(user.id + '/contrasena')"
-        >
-          Contraseña
-        </ion-button>
-      </div>
-    </ion-card-content>
-  </ion-card>
-  } @empty {
-  <p class="empty" role="status">
-    {{ users()?.length ? 'Ningún usuario coincide con la búsqueda.' : 'Aún no
-    hay usuarios.' }}
+  <p class="count" role="status">
+    {{ results().length }} {{ results().length === 1 ? 'usuario encontrado' :
+    'usuarios encontrados' }}
+  </p>
+  <div class="grid">
+    @for (user of results(); track user.id) {
+    <ion-card>
+      <ion-card-content class="item">
+        <span class="avatar" aria-hidden="true"
+          ><svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21a8 8 0 0 1 16 0" /></svg
+        ></span>
+        <div class="info">
+          <h2>{{ user.fullName }}</h2>
+          <span>Usuario: {{ user.username }}</span>
+          <span>Rol: {{ roleLabels[user.role] }}</span>
+          @if (tenantName(user.tenantId); as tenant) {
+          <span>Comercio: {{ tenant }}</span>
+          }
+          <span class="chip" [class.chip--off]="!user.active">
+            {{ user.active ? 'Activo' : 'Inactivo' }}
+          </span>
+        </div>
+        <div class="actions">
+          <ion-button
+            size="small"
+            fill="outline"
+            class="btn-edit"
+            [attr.aria-label]="'Modificar a ' + user.fullName"
+            (click)="open(user.id)"
+          >
+            <svg
+              slot="start"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            Modificar
+          </ion-button>
+          <ion-button
+            size="small"
+            fill="outline"
+            [attr.aria-label]="'Restablecer contraseña de ' + user.fullName"
+            (click)="open(user.id + '/contrasena')"
+          >
+            <svg
+              slot="start"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="8" cy="15" r="4" />
+              <path d="m11 12 9-9M16 7l3 3" />
+            </svg>
+            Contraseña
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+    } @empty {
+    <p class="empty" role="status">
+      {{ users()?.length ? 'Ningún usuario coincide con la búsqueda.' : 'Aún no
+      hay usuarios.' }}
+    </p>
+    }
+  </div>
+  @if (results().length) {
+  <p class="summary" role="status">
+    Mostrando {{ results().length }} de {{ (users() ?? []).length }} {{ (users()
+    ?? []).length === 1 ? 'usuario' : 'usuarios' }}
   </p>
   } }
 </ion-content>

@@ -26,20 +26,11 @@
           }
         </div>
         @if (isPlatformAdmin && current.role === 'tenant_admin') {
-        <ion-select
+        <app-searchable-select
           formControlName="tenantId"
           label="Comercio"
-          labelPlacement="floating"
-          fill="outline"
-          cancelText="Cancelar"
-          okText="Aceptar"
-        >
-          @for (tenant of tenants(); track tenant.id) {
-          <ion-select-option [value]="tenant.id"
-            >{{ tenant.name }}</ion-select-option
-          >
-          }
-        </ion-select>
+          [options]="tenantOptions()"
+        />
         }
         <ion-input
           formControlName="fullName"
@@ -61,21 +52,12 @@
           errorText="De 3 a 50 caracteres: letras sin tilde, números, punto o guiones."
         />
         @if (current.role === 'seller') {
-        <ion-select
+        <app-searchable-select
           formControlName="pointOfSaleIds"
           label="Puntos de venta"
-          labelPlacement="floating"
-          fill="outline"
-          cancelText="Cancelar"
-          okText="Aceptar"
           [multiple]="true"
-        >
-          @for (point of points(); track point.id) {
-          <ion-select-option [value]="point.id"
-            >{{ point.name }}</ion-select-option
-          >
-          }
-        </ion-select>
+          [options]="pointOptions()"
+        />
         @if (!points().length) {
         <p class="hint">Este comercio no tiene puntos de venta activos.</p>
         } }

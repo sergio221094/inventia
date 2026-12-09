@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal, computed } from '@angular/core';
 import {
   IonBackButton,
   IonButton,
@@ -12,8 +12,6 @@ import {
   IonContent,
   IonHeader,
   IonInput,
-  IonSelect,
-  IonSelectOption,
   IonSpinner,
   IonTitle,
   IonToggle,
@@ -31,10 +29,12 @@ import {
   apiErrorMessage,
 } from '@org/auth';
 import { forkJoin, map, of, switchMap } from 'rxjs';
+import { PickerOption, SearchableSelect } from '../shared/searchable-select';
 /** Datos de un usuario, salvo la contraseña. */
 @Component({
   selector: 'app-edit-user',
   imports: [
+    SearchableSelect,
     ReactiveFormsModule,
     IonBackButton,
     IonButton,
@@ -44,8 +44,6 @@ import { forkJoin, map, of, switchMap } from 'rxjs';
     IonContent,
     IonHeader,
     IonInput,
-    IonSelect,
-    IonSelectOption,
     IonSpinner,
     IonTitle,
     IonToggle,
@@ -79,6 +77,16 @@ export class EditUser {
   protected readonly user = signal<User | null>(null);
   protected readonly tenants = signal<Tenant[]>([]);
   protected readonly points = signal<{ id: string; name: string }[]>([]);
+  protected readonly tenantOptions = computed<PickerOption[]>(() =>
+    this.tenants().map((tenant) => ({
+      value: tenant.id,
+      label: tenant.name,
+      searchText: [tenant.taxId],
+    })),
+  );
+  protected readonly pointOptions = computed<PickerOption[]>(() =>
+    this.points().map((point) => ({ value: point.id, label: point.name })),
+  );
   protected readonly failed = signal(false);
   protected readonly saving = signal(false);
   protected readonly saved = signal(false);

@@ -20,12 +20,55 @@ ion-toggle {
   text-align: center;
 }
 
-// Datos a la izquierda, uno por línea, y el botón a la derecha.
+// Cuadrícula de tarjetas: una columna en teléfono y más en tablet, según el ancho.
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  align-items: stretch;
+  padding-inline: 16px;
+
+  // Las tarjetas ya traen su propio margen horizontal; en la cuadrícula lo da el gap.
+  ion-card {
+    height: calc(100% - 24px);
+    margin-inline: 0;
+  }
+
+  .empty {
+    grid-column: 1 / -1;
+  }
+}
+
+.count,
+.summary {
+  margin: 0;
+  padding: 0 16px;
+  color: var(--inv-text-muted);
+  font-size: 0.9rem;
+}
+
+.summary {
+  padding-block: 4px 24px;
+  text-align: center;
+}
+
+// Avatar y datos arriba; los botones en una fila debajo (como en la web).
 .item {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: flex-start;
   gap: 12px;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--inv-primary-soft);
+  color: var(--ion-color-primary-shade);
 }
 
 .info {
@@ -36,6 +79,11 @@ ion-toggle {
   span {
     display: block;
     line-height: 1.6;
+  }
+
+  .chip {
+    display: inline-flex;
+    margin-top: 6px;
   }
 }
 
@@ -100,14 +148,64 @@ ion-button {
   padding: 12px 10px 0;
 }
 
-// Botones de una tarjeta, apilados a la derecha.
+// Botones de una tarjeta: en una fila bajo los datos.
 .actions {
   display: flex;
-  flex-direction: column;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .hint {
   margin: -8px 0 0;
   font-size: 0.875rem;
+}
+
+// Tarjeta de entrada a una sección: ícono, título, descripción y botón.
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+
+  // Ícono dentro de un círculo de color suave.
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 12px;
+    border-radius: 50%;
+
+    &--store {
+      background: #eef2ff;
+    }
+
+    &--pos {
+      background: #ecfeff;
+    }
+  }
+
+  ion-button {
+    align-self: stretch;
+  }
+
+  h2 {
+    margin: 0;
+  }
+
+  p {
+    margin: 0 0 16px;
+    color: var(--inv-text-muted);
+    line-height: 1.55;
+  }
+}
+
+// Pregunta que encabeza una pantalla de opciones.
+.lead {
+  margin: 24px 16px 16px;
+  color: var(--ion-text-color);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.3;
 }

@@ -29,35 +29,87 @@
     placeholder="Buscar por nombre o usuario"
     (ionInput)="search.set($event.detail.value ?? '')"
   />
-  @for (user of results(); track user.id) {
-  <ion-card>
-    <ion-card-content class="item">
-      <div class="info">
-        <h2>{{ user.fullName }}</h2>
-        <span>Usuario: {{ user.username }}</span>
-        <span>Rol: {{ roleLabels[user.role] }}</span>
-        @if (user.tenantName) {
-        <span>Comercio: {{ user.tenantName }}</span>
-        }
-        <span>
-          {{ user.idleLogout ? 'Cierre a los ' + user.idleMinutes + ' min' :
-          'Sin cierre automático' }} ({{ user.personalized ? 'personalizada' :
-          'general' }})
-        </span>
-      </div>
-      <ion-button
-        size="small"
-        [attr.aria-label]="'Configurar a ' + user.fullName"
-        (click)="open('usuarios/' + user.id)"
-      >
-        Configurar
-      </ion-button>
-    </ion-card-content>
-  </ion-card>
-  } @empty {
-  <p class="empty" role="status">
-    {{ users()?.length ? 'Ningún usuario coincide con la búsqueda.' : 'Aún no
-    hay usuarios para configurar.' }}
+  <p class="count" role="status">
+    {{ results().length }} {{ results().length === 1 ? 'usuario encontrado' :
+    'usuarios encontrados' }}
+  </p>
+  <div class="grid">
+    @for (user of results(); track user.id) {
+    <ion-card>
+      <ion-card-content class="item">
+        <span class="avatar" aria-hidden="true"
+          ><svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21a8 8 0 0 1 16 0" /></svg
+        ></span>
+        <div class="info">
+          <h2>{{ user.fullName }}</h2>
+          <span>Usuario: {{ user.username }}</span>
+          <span>Rol: {{ roleLabels[user.role] }}</span>
+          @if (user.tenantName) {
+          <span>Comercio: {{ user.tenantName }}</span>
+          }
+          <span>
+            {{ user.idleLogout ? 'Cierre a los ' + user.idleMinutes + ' min' :
+            'Sin cierre automático' }}
+          </span>
+          <span
+            class="chip"
+            [class.chip--info]="user.personalized"
+            [class.chip--neutral]="!user.personalized"
+          >
+            {{ user.personalized ? 'Personalizada' : 'General' }}
+          </span>
+        </div>
+        <div class="actions">
+          <ion-button
+            size="small"
+            fill="outline"
+            class="btn-edit"
+            [attr.aria-label]="'Configurar a ' + user.fullName"
+            (click)="open('usuarios/' + user.id)"
+          >
+            <svg
+              slot="start"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+              <circle cx="16" cy="7" r="2" />
+              <circle cx="8" cy="17" r="2" />
+            </svg>
+            Configurar
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+    } @empty {
+    <p class="empty" role="status">
+      {{ users()?.length ? 'Ningún usuario coincide con la búsqueda.' : 'Aún no
+      hay usuarios para configurar.' }}
+    </p>
+    }
+  </div>
+  @if (results().length) {
+  <p class="summary" role="status">
+    Mostrando {{ results().length }} de {{ (users() ?? []).length }} {{ (users()
+    ?? []).length === 1 ? 'usuario' : 'usuarios' }}
   </p>
   } }
 </ion-content>
