@@ -177,6 +177,7 @@
             />
             <mat-autocomplete
               #lotAuto="matAutocomplete"
+              [displayWith]="displayLot"
               (optionSelected)="chooseLot($event.option.value)"
               (closed)="lotQuery.set(null)"
             >
@@ -280,6 +281,9 @@
             />
             @if (!p.tracksLots) {<mat-hint
               >Vacío = se genera uno automático.</mat-hint
+            >} @else if (!existingLot() && lotCode() && lotCode() ===
+            suggestedLot()) {<mat-hint
+              >Sugerido según los lotes anteriores; puedes cambiarlo.</mat-hint
             >}
           </mat-form-field>
           <mat-form-field appearance="outline">

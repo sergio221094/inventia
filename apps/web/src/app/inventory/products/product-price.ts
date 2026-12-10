@@ -44,6 +44,8 @@ import { SkeletonCard } from '../../shared/skeleton';
   ],
   templateUrl: './product-price.html',
   styleUrl: './product-price.scss',
+  // Formulario e historial lado a lado: usa el ancho de los listados.
+  host: { class: 'page-wide' },
 })
 export class ProductPrice implements OnInit {
   readonly productId = input.required<string>();
@@ -107,6 +109,16 @@ export class ProductPrice implements OnInit {
     if (entry.previousPrice === null) return null;
     const before = Number(entry.previousPrice);
     return before ? ((Number(entry.salePrice) - before) / before) * 100 : null;
+  }
+
+  /** Iniciales para el avatar de quien hizo el cambio. */
+  protected initials(name: string): string {
+    return name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('');
   }
 
   protected submit(): void {

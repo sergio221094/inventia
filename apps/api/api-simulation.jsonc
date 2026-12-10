@@ -23,7 +23,7 @@
 //           sesión, imágenes y documentación).
 // ============================================================================
 {
-  "enabled": true,
+  "enabled": false,
   "delayMs": 3000,
   "jitterMs": 0,
   "error": null,

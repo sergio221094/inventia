@@ -304,3 +304,8 @@ table.lots {
     background: #2563eb;
   }
 }
+
+// Fecha de ingreso del lote: en una sola línea.
+.lots .date {
+  white-space: nowrap;
+}

@@ -56,6 +56,7 @@ import {
 import { fromIsoDate, toIsoDate } from '../../shared/dates';
 import { PosPicker } from '../pos-picker';
 import { TenantPicker } from '../tenant-picker';
+import { suggestLotCode } from './lot-code';
 
 /** Día de hoy en la zona del usuario (AAAA-MM-DD). */
 const today = () => new Date().toLocaleDateString('sv-SE');
@@ -130,6 +131,8 @@ export class Intake {
   /** Envío, fletes… de la tanda; vacío cuenta como 0. */
   protected readonly additionalCosts = signal<number | null>(null);
   protected readonly lotCode = signal('');
+  /** Código propuesto para el lote nuevo; si el usuario lo cambia, deja de mostrarse la ayuda. */
+  protected readonly suggestedLot = signal('');
   protected readonly expirationDate = signal('');
 
   // Selectores de fecha: trabajan con Date; las fechas de arriba siguen siendo
@@ -390,6 +393,7 @@ export class Intake {
     }
     this.resetForm();
     this.product.set(product);
+    this.suggestLot();
     this.code.set('');
     this.result.set(null);
     setTimeout(() => this.quantityBox()?.nativeElement.select());
@@ -410,6 +414,19 @@ export class Intake {
     this.product.set(null);
     this.resetForm();
     this.focusProduct();
+  }
+
+  /**
+   * Lote nuevo: si el producto exige lote, propone el siguiente código según
+   * los que ya tiene en la sede (se puede cambiar); si no, queda vacío y la
+   * API genera uno.
+   */
+  private suggestLot(): void {
+    const product = this.product();
+    this.lotCode.set(
+      product?.tracksLots ? suggestLotCode(product.lots, today()) : '',
+    );
+    this.suggestedLot.set(this.lotCode());
   }
 
   private resetForm(): void {
@@ -461,11 +478,20 @@ export class Intake {
     const typed = this.lotQuery();
     if (typed !== null) return typed;
     const code = this.lotCode();
-    const lot = this.activeLots().find((item) => item.lotCode === code);
-    return lot
-      ? `${lot.lotCode} (${lot.currentQuantity} unidades)`
-      : 'Lote nuevo';
+    return this.displayLot(
+      this.activeLots().find((item) => item.lotCode === code) ?? 'new',
+    );
   });
+
+  /**
+   * Texto de una opción en el campo. El autocompletado escribe en el campo lo
+   * que devuelve esta función al elegir; sin ella pondría el valor crudo
+   * («new»).
+   */
+  protected readonly displayLot = (value: Lot | 'new' | null): string =>
+    value && value !== 'new'
+      ? `${value.lotCode} (${value.currentQuantity} unidades)`
+      : 'Lote nuevo';
 
   protected chooseLot(value: Lot | 'new'): void {
     this.lotQuery.set(null);
@@ -474,7 +500,7 @@ export class Intake {
 
   protected useLot(lot: Lot | null): void {
     if (!lot) {
-      this.lotCode.set('');
+      this.suggestLot();
       return;
     }
     // Su costo por unidad queda fijo (existingLot); no se piden costos de nuevo.

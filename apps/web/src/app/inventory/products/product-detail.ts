@@ -31,7 +31,13 @@ import { ImageOffIcon } from './image/image-off-icon';
 import { ImageViewer, ImageViewerData } from './image/image-viewer';
 import { SkeletonCard } from '../../shared/skeleton';
 
-/** Producto con su stock total y el desglose por lotes (primero el que vence antes). */
+/** aaaa-mm-dd → dd/mm/aaaa, como se muestra en la tabla. */
+function shownDate(iso: string): string {
+  const [year, month, day] = iso.slice(0, 10).split('-');
+  return `${day}/${month}/${year}`;
+}
+
+/** Producto con su stock total y el desglose por lotes (primero los más recientes). */
 @Component({
   selector: 'app-product-detail',
   imports: [
@@ -73,12 +79,24 @@ export class ProductDetail implements OnInit {
   protected readonly query = signal('');
   protected readonly shownLots = computed(() => {
     const text = this.query().trim().toLowerCase();
-    const lots = this.product()?.lots ?? [];
+    // La API los entrega por vencimiento (FEFO); aquí se ven los más recientes
+    // arriba: por fecha de ingreso y, el mismo día, por el que se creó después.
+    const lots = [...(this.product()?.lots ?? [])].sort(
+      (a, b) =>
+        (b.entryDate ?? '').localeCompare(a.entryDate ?? '') ||
+        b.createdAt.localeCompare(a.createdAt),
+    );
     if (!text) return lots;
+    // Fechas como se ven (dd/mm/aaaa); también acepta - o . como separador.
+    const asDate = text.replace(/[-.]/g, '/');
     return lots.filter(
       (lot) =>
         lot.lotCode.toLowerCase().includes(text) ||
-        this.posName(lot.pointOfSaleId).toLowerCase().includes(text),
+        this.posName(lot.pointOfSaleId).toLowerCase().includes(text) ||
+        [lot.entryDate, lot.expiresAt].some(
+          (date) =>
+            !!date && (shownDate(date).includes(asDate) || date.includes(text)),
+        ),
     );
   });
   protected readonly busy = signal(false);

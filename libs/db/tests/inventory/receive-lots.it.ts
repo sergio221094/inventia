@@ -29,7 +29,12 @@ afterAll(closeAll);
 async function setup(product: Partial<CreateProductInput> = {}) {
   const tenant = await newTenant();
   const p = await inTenant(tenant, (tx) =>
-    createProduct(tx, tenant, { sku: 'SKU-1', name: 'Producto', salePrice: 1_000_000, ...product }),
+    createProduct(tx, tenant, {
+      sku: 'SKU-1',
+      name: 'Producto',
+      salePrice: 1_000_000,
+      ...product,
+    }),
   );
   const receive = (input: Omit<ReceiveStockInput, 'productId'>) =>
     inTenant(tenant, (tx) =>
@@ -50,6 +55,28 @@ async function setup(product: Partial<CreateProductInput> = {}) {
 }
 
 describe('entradas y resolución de lotes', () => {
+  it('cada lote trae la fecha de ingreso de su primera entrada', async () => {
+    const { receive, lots } = await setup();
+    await receive({
+      quantity: 5,
+      unitCost: 100,
+      lotCode: 'L-1',
+      entryDate: '2026-12-01',
+    });
+    // Sumar al mismo lote después no cambia su fecha de ingreso.
+    await receive({
+      quantity: 3,
+      unitCost: 100,
+      lotCode: 'L-1',
+      entryDate: '2026-12-05',
+    });
+    await receive({ quantity: 2, unitCost: 100, lotCode: 'L-2' });
+    const byCode = Object.fromEntries(
+      (await lots()).map((l) => [l.lotCode, l.entryDate]),
+    );
+    expect(byCode).toEqual({ 'L-1': '2026-12-01', 'L-2': TODAY });
+  });
+
   it('la primera entrada crea el lote, genera su código y registra el movimiento', async () => {
     const { receive, lots } = await setup();
     const result = await receive({

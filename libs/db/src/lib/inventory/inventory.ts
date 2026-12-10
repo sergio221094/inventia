@@ -1,4 +1,13 @@
-import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  getTableColumns,
+  inArray,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import {
   inventoryLots,
   inventoryLotUnits,
@@ -1363,15 +1372,30 @@ export async function getProductStock(
   return { ...row, available: row.onHand - row.expired };
 }
 
+/** Lote con la fecha de ingreso de su primera entrada. */
+export type LotWithEntry = Lot & {
+  /** Fecha de ingreso (la que se indicó al registrar) de la primera entrada. */
+  entryDate: string | null;
+};
+
 /** Lotes de un producto en orden FEFO; por defecto sin los agotados. */
 export async function listLots(
   tx: Tx,
   tenantId: string,
   productId: string,
   options: { includeDepleted?: boolean; pointOfSaleId?: string } = {},
-): Promise<Lot[]> {
+): Promise<LotWithEntry[]> {
   return tx
-    .select()
+    .select({
+      ...getTableColumns(inventoryLots),
+      // Nombres explícitos: dentro de la subconsulta, drizzle escribe las
+      // columnas sin su tabla y «id» se resolvería contra stock_movements.
+      entryDate: sql<string | null>`(
+        SELECT min(m.entry_date)::text
+        FROM stock_movements m
+        WHERE m.lot_id = inventory_lots.id AND m.type = 'entry'
+      )`,
+    })
     .from(inventoryLots)
     .where(
       and(

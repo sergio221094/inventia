@@ -73,6 +73,10 @@ export interface Lot {
   expiresAt: string | null;
   status: LotStatus;
   attributes: Record<string, unknown>;
+  /** Cuándo se creó el lote (su primer ingreso). */
+  createdAt: string;
+  /** Fecha de ingreso (aaaa-mm-dd) que se indicó en su primera entrada. */
+  entryDate: string | null;
 }
 
 export interface StockSummary {

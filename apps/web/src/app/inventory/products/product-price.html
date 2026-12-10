@@ -15,125 +15,157 @@
 } @else if (product(); as p) {
 <p class="lead muted">{{ p.name }} · SKU {{ p.sku }}</p>
 
-<mat-card appearance="outlined">
-  <mat-card-content>
-    <div class="current">
-      <span class="current-label">Valor actual</span>
-      @if (p.salePrice !== null) {
-      <strong class="current-value"
-        >$ {{ p.salePrice | number: '1.0-2' }}</strong
-      >
-      } @else {
-      <span class="chip chip--warn">Sin valor de venta</span>
-      }
-    </div>
-
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <mat-form-field appearance="outline">
-        <mat-label>Nuevo valor de venta</mat-label>
-        <span matTextPrefix>$&nbsp;</span>
-        <input
-          matInput
-          type="number"
-          inputmode="decimal"
-          min="0.01"
-          step="0.01"
-          formControlName="salePrice"
-          required
-        />
-        @if (form.controls.salePrice.hasError('required')) {
-        <mat-error>Escribe el nuevo valor.</mat-error>
-        } @else if (form.controls.salePrice.hasError('min')) {
-        <mat-error>El valor debe ser mayor que 0.</mat-error>
-        } @else {
-        <mat-error>Usa máximo 2 decimales.</mat-error>
+<div class="layout">
+  <mat-card appearance="outlined" class="edit">
+    <mat-card-content>
+      <div class="current">
+        <span class="current-label">Valor actual</span>
+        @if (p.salePrice !== null) {
+        <strong class="current-value"
+          >$ {{ p.salePrice | number: '1.0-2' }}</strong
+        >
+        @if (history()[0]; as latest) {
+        <span class="current-since">
+          Vigente desde {{ latest.createdAt | date: 'dd/MM/yyyy' }}
+        </span>
+        } } @else {
+        <span class="chip chip--warn">Sin valor de venta</span>
         }
-      </mat-form-field>
+      </div>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Motivo (opcional)</mat-label>
-        <input
-          matInput
-          formControlName="reason"
-          maxlength="200"
-          placeholder="Ej. Ajuste de precio del proveedor"
-        />
-        <mat-hint>Queda en el historial junto con la fecha.</mat-hint>
-      </mat-form-field>
+      <h2>Cambiar valor</h2>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>Nuevo valor de venta</mat-label>
+          <span matTextPrefix>$&nbsp;</span>
+          <input
+            matInput
+            type="number"
+            inputmode="decimal"
+            min="0.01"
+            step="0.01"
+            formControlName="salePrice"
+            required
+          />
+          @if (form.controls.salePrice.hasError('required')) {
+          <mat-error>Escribe el nuevo valor.</mat-error>
+          } @else if (form.controls.salePrice.hasError('min')) {
+          <mat-error>El valor debe ser mayor que 0.</mat-error>
+          } @else {
+          <mat-error>Usa máximo 2 decimales.</mat-error>
+          }
+        </mat-form-field>
 
-      @if (error()) {
-      <p class="banner banner--error" role="alert">{{ error() }}</p>
-      } @if (saved()) {
-      <p class="banner banner--success" role="status">
-        Valor de venta actualizado.
+        <mat-form-field appearance="outline">
+          <mat-label>Motivo (opcional)</mat-label>
+          <input
+            matInput
+            formControlName="reason"
+            maxlength="200"
+            placeholder="Ej. Ajuste de precio del proveedor"
+          />
+          <mat-hint>Queda en el historial junto con la fecha.</mat-hint>
+        </mat-form-field>
+
+        @if (error()) {
+        <p class="banner banner--error" role="alert">{{ error() }}</p>
+        } @if (saved()) {
+        <p class="banner banner--success" role="status">
+          Valor de venta actualizado.
+        </p>
+        }
+
+        <button matButton="filled" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Guardando…' : 'Guardar nuevo valor' }}
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined" class="history-card">
+    <mat-card-content>
+      <h2>
+        Historial de valores <span class="badge">{{ history().length }}</span>
+      </h2>
+      @if (history().length) {
+      <div class="table-wrap">
+        <table class="history">
+          <thead>
+            <tr>
+              <th scope="col">Fecha del cambio</th>
+              <th scope="col" class="num">Valor</th>
+              <th scope="col" class="num">Anterior</th>
+              <th scope="col">Variación</th>
+              <th scope="col">Motivo</th>
+              <th scope="col">Cambiado por</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of history(); track entry.id; let first = $first) {
+            <tr [class.current-row]="first">
+              <td>
+                <span class="date"
+                  >{{ entry.createdAt | date: 'dd/MM/yyyy' }}</span
+                >
+                <span class="time">{{ entry.createdAt | date: 'HH:mm' }}</span>
+              </td>
+              <td class="num">
+                <strong class="value"
+                  >$ {{ entry.salePrice | number: '1.0-2' }}</strong
+                >
+                @if (first) {
+                <span class="chip chip--info">Vigente</span>
+                }
+              </td>
+              <td class="num muted">
+                @if (entry.previousPrice !== null) { $ {{ entry.previousPrice |
+                number: '1.0-2' }} } @else { — }
+              </td>
+              <td>
+                @if (change(entry); as pct) {
+                <span
+                  class="trend"
+                  [class.trend--up]="pct > 0"
+                  [class.trend--down]="pct < 0"
+                >
+                  {{ pct > 0 ? '▲ +' : '▼ ' }}{{ pct | number: '1.0-1' }} %
+                </span>
+                } @else if (entry.previousPrice === null) {
+                <span class="trend">Valor inicial</span>
+                } @else {
+                <span class="muted">—</span>
+                }
+              </td>
+              <td class="reason">
+                @if (entry.reason) { {{ entry.reason }} } @else {
+                <span class="muted">Sin motivo</span>
+                }
+              </td>
+              <td>
+                @if (entry.changedByName; as name) {
+                <span class="who">
+                  <span class="initials" aria-hidden="true"
+                    >{{ initials(name) }}</span
+                  >
+                  {{ name }}
+                </span>
+                } @else {
+                <span class="muted">—</span>
+                }
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      } @else {
+      <p class="banner banner--info" role="status">
+        Aún no hay valores registrados para este producto.
       </p>
       }
-
-      <button matButton="filled" type="submit" [disabled]="saving()">
-        {{ saving() ? 'Guardando…' : 'Guardar nuevo valor' }}
-      </button>
-    </form>
-  </mat-card-content>
-</mat-card>
-
-<mat-card appearance="outlined">
-  <mat-card-content>
-    <h2>
-      Historial de valores <span class="badge">{{ history().length }}</span>
-    </h2>
-    @if (history().length) {
-    <div class="table-wrap">
-      <table class="history">
-        <thead>
-          <tr>
-            <th scope="col">Fecha del cambio</th>
-            <th scope="col" class="num">Valor</th>
-            <th scope="col" class="num">Anterior</th>
-            <th scope="col" class="num">Variación</th>
-            <th scope="col">Motivo</th>
-            <th scope="col">Cambiado por</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (entry of history(); track entry.id; let first = $first) {
-          <tr>
-            <td>
-              {{ entry.createdAt | date: 'dd/MM/yyyy HH:mm' }} @if (first) {
-              <span class="chip chip--info">Vigente</span>
-              }
-            </td>
-            <td class="num">
-              <strong>$ {{ entry.salePrice | number: '1.0-2' }}</strong>
-            </td>
-            <td class="num">
-              @if (entry.previousPrice !== null) { $ {{ entry.previousPrice |
-              number: '1.0-2' }} } @else {
-              <span class="muted">Valor inicial</span>
-              }
-            </td>
-            <td class="num">
-              @if (change(entry); as pct) {
-              <span [class.up]="pct > 0" [class.down]="pct < 0"
-                >{{ pct > 0 ? '▲' : '▼' }} {{ pct | number: '1.0-1' }}%</span
-              >
-              } @else {
-              <span class="muted">—</span>
-              }
-            </td>
-            <td>{{ entry.reason ?? '—' }}</td>
-            <td>{{ entry.changedByName ?? '—' }}</td>
-          </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    } @else {
-    <p class="banner banner--info" role="status">
-      Aún no hay valores registrados para este producto.
-    </p>
-    }
-  </mat-card-content>
-</mat-card>
+    </mat-card-content>
+  </mat-card>
+</div>
 } @else {
 <app-skeleton-card [fields]="2" />
 }

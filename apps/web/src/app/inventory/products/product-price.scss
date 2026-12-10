@@ -9,8 +9,18 @@ h1 {
   margin: 6px 0 0;
 }
 
-mat-card {
+// Formulario a la izquierda (angosto) e historial a la derecha; en pantallas
+// medianas y pequeñas, uno debajo del otro.
+.layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
   margin-top: 20px;
+
+  @media (max-width: 960px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 h2 {
@@ -20,25 +30,36 @@ h2 {
   margin: 0 0 16px;
 }
 
+// Valor vigente destacado.
 .current {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  margin-bottom: 20px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #e2e8f0;
+  display: grid;
+  gap: 2px;
+  margin-bottom: 24px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #eff6ff;
 }
 
 .current-label {
-  color: #64748b;
-  font-size: 0.9rem;
+  color: #1d4ed8;
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .current-value {
   color: #0f172a;
-  font-size: 1.75rem;
+  font-size: 2rem;
   font-weight: 700;
+  line-height: 1.2;
+}
+
+.current-since {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.edit button[type='submit'] {
+  align-self: stretch;
 }
 
 .badge {
@@ -53,18 +74,18 @@ h2 {
 .table-wrap {
   overflow-x: auto;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 table.history {
   width: 100%;
-  min-width: 640px;
+  min-width: 720px;
   border-collapse: collapse;
   font-size: 0.9rem;
 
   th,
   td {
-    padding: 12px 14px;
+    padding: 14px 16px;
     border-bottom: 1px solid #e2e8f0;
     text-align: left;
     vertical-align: middle;
@@ -72,13 +93,33 @@ table.history {
 
   thead th {
     background: #f8fafc;
-    color: #475569;
+    color: #64748b;
+    font-size: 0.75rem;
     font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     white-space: nowrap;
   }
 
-  tbody tr:last-child > * {
-    border-bottom: 0;
+  tbody tr {
+    transition: background 0.15s;
+
+    &:hover {
+      background: #f8fafc;
+    }
+
+    &:last-child > * {
+      border-bottom: 0;
+    }
+  }
+
+  // El valor vigente: fondo azul suave y barra de acento.
+  .current-row {
+    background: #f5f9ff;
+
+    > td:first-child {
+      box-shadow: inset 3px 0 0 #2563eb;
+    }
   }
 
   .num {
@@ -86,16 +127,77 @@ table.history {
     white-space: nowrap;
   }
 
+  .date {
+    display: block;
+    color: #0f172a;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .time {
+    color: #64748b;
+    font-size: 0.8rem;
+  }
+
+  .value {
+    color: #0f172a;
+    font-size: 0.95rem;
+  }
+
   .chip {
-    margin-left: 6px;
+    margin-left: 8px;
+  }
+
+  .reason {
+    max-width: 260px;
+    color: #334155;
   }
 }
 
-// Subió (verde) o bajó (rojo) frente al valor anterior.
-.up {
-  color: var(--inv-success-strong);
+.muted {
+  color: #94a3b8;
 }
 
-.down {
-  color: var(--mat-sys-error);
+// Variación frente al valor anterior: pastilla verde (sube), roja (baja) o
+// gris (valor inicial).
+.trend {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &--up {
+    background: var(--inv-success-soft);
+    color: var(--inv-success-strong);
+  }
+
+  &--down {
+    background: var(--inv-error-soft);
+    color: var(--mat-sys-error);
+  }
+}
+
+// Quién hizo el cambio, con sus iniciales.
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.initials {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.7rem;
+  font-weight: 700;
 }
