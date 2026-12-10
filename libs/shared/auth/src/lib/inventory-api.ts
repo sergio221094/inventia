@@ -1,6 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { type Observable, tap } from 'rxjs';
 import { API_URL, ApiService } from './api.service';
+import type { RequestOptions } from './loading';
 
 export type LotStatus = 'active' | 'depleted' | 'blocked';
 
@@ -16,8 +18,35 @@ export interface Product {
   tracksExpiration: boolean;
   attributes: Record<string, unknown>;
   active: boolean;
+  /** Valor de venta vigente, decimal como texto; nulo en productos previos al campo. */
+  salePrice: string | null;
+  /** Referencia a la imagen en el almacenamiento de archivos; nula si no tiene. */
+  imagePath: string | null;
+  /** Direcciones de la imagen; nulo si no tiene. */
+  image: ProductImage | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/**
+ * Imagen cuadrada del producto: `url` 512 px, `thumbUrl` 128 px. Relativas a
+ * la API mientras ella sirve los archivos (`/media/…`); absolutas cuando vienen
+ * de un bucket o CDN.
+ */
+export interface ProductImage {
+  url: string;
+  thumbUrl: string;
+}
+
+/** Una fila del historial de valores de venta. */
+export interface PriceChange {
+  id: string;
+  salePrice: string;
+  /** Valor que reemplazó; nulo en el primero. */
+  previousPrice: string | null;
+  reason: string | null;
+  changedByName: string | null;
+  createdAt: string;
 }
 
 export interface ProductListItem extends Product {
@@ -68,6 +97,8 @@ export interface NewProduct {
   tracksLots?: boolean;
   tracksExpiration?: boolean;
   attributes?: Record<string, unknown>;
+  /** Valor de venta inicial (obligatorio). */
+  salePrice: number;
   /** Solo el administrador global. */
   tenantId?: string;
 }
@@ -99,7 +130,12 @@ export interface ReceiptItem {
   sku?: string;
   barcode?: string;
   quantity: number;
+  /** Costo unitario directo (o `lotCost`, no ambos). */
   unitCost?: number;
+  /** Lo pagado por toda la tanda; el costo unitario lo calcula la API. */
+  lotCost?: number;
+  /** Envío, fletes… (solo con `lotCost`). */
+  additionalCosts?: number;
   lotCode?: string;
   expirationDate?: string;
   manufacturedDate?: string;
@@ -128,7 +164,13 @@ export interface Receipt extends ReceiptItem {
 export interface ReceiptResult {
   product: { id: string; sku: string; name: string; barcode: string | null };
   lot: Lot;
-  movement: { id: string; quantityDelta: number; entryDate: string };
+  movement: {
+    id: string;
+    quantityDelta: number;
+    entryDate: string;
+    lotCost: string | null;
+    additionalCosts: string | null;
+  };
   lotCreated: boolean;
   /** Vacío si el ingreso fue solo por cantidad. */
   units: LotUnit[];
@@ -223,9 +265,22 @@ export class InventoryApi {
   private readonly api = inject(ApiService);
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(API_URL);
+  private readonly version = signal(0);
 
-  products(filters: ProductQuery = {}) {
-    return this.api.get<ProductPage>(`/products${query(filters)}`);
+  /**
+   * Sube con cada cambio confirmado del catálogo o de las existencias. Las
+   * pantallas que se conservan en memoria (el listado) lo comparan para saber
+   * si deben volver a consultar.
+   */
+  readonly changes = this.version.asReadonly();
+
+  private changed<T>(request: Observable<T>): Observable<T> {
+    return request.pipe(tap(() => this.version.update((v) => v + 1)));
+  }
+
+  /** `silent`: sin pantalla de carga (búsqueda mientras se escribe). */
+  products(filters: ProductQuery = {}, options?: RequestOptions) {
+    return this.api.get<ProductPage>(`/products${query(filters)}`, options);
   }
 
   /** La API deduce el comercio del propio producto: aquí no se envía `tenantId`. */
@@ -233,6 +288,11 @@ export class InventoryApi {
     return this.api.get<ProductDetail>(
       `/products/${id}${query({ pointOfSaleId, includeDepleted: true })}`,
     );
+  }
+
+  /** Unidades de medida que ya usan los productos del comercio. */
+  units(tenantId?: string) {
+    return this.api.get<string[]>(`/products/units${query({ tenantId })}`);
   }
 
   /** Producto por lo que leyó el lector: código de barras o SKU. */
@@ -243,23 +303,58 @@ export class InventoryApi {
   }
 
   createProduct(product: NewProduct) {
-    return this.api.post<Product>('/products', product);
+    return this.changed(this.api.post<Product>('/products', product));
   }
 
   updateProduct(id: string, changes: ProductChanges) {
-    return this.api.patch<Product>(`/products/${id}`, changes);
+    return this.changed(this.api.patch<Product>(`/products/${id}`, changes));
+  }
+
+  /** Único camino para cambiar el valor de venta; deja historial. */
+  changePrice(id: string, salePrice: number, reason?: string) {
+    return this.changed(
+      this.api.put<Product>(`/products/${id}/price`, {
+        salePrice,
+        ...(reason ? { reason } : {}),
+      }),
+    );
+  }
+
+  /** Valores que ha tenido el producto, del más reciente al más antiguo. */
+  priceHistory(id: string) {
+    return this.api.get<PriceChange[]>(`/products/${id}/prices`);
+  }
+
+  /**
+   * Reemplaza la imagen. Ambos archivos ya vienen cuadrados y comprimidos
+   * (WebP o JPEG): `full` de 512 px y `thumb` de 128 px.
+   */
+  uploadImage(id: string, full: Blob, thumb: Blob) {
+    const data = new FormData();
+    data.append('image', full, `image.${extension(full)}`);
+    data.append('thumb', thumb, `thumb.${extension(thumb)}`);
+    return this.changed(this.api.put<Product>(`/products/${id}/image`, data));
+  }
+
+  removeImage(id: string) {
+    return this.changed(this.api.delete<Product>(`/products/${id}/image`));
+  }
+
+  /** Dirección para un `<img>`: las relativas se resuelven contra la API. */
+  imageSrc(url: string): string {
+    return /^https?:\/\//i.test(url) ? url : `${this.baseUrl}${url}`;
   }
 
   setProductActive(id: string, active: boolean) {
-    return this.api.patch<Product>(`/products/${id}/status`, { active });
+    return this.changed(this.api.patch<Product>(`/products/${id}/status`, { active }));
   }
 
   receive(receipt: Receipt) {
-    return this.api.post<ReceiptResult>('/stock/receipts', receipt);
+    return this.changed(this.api.post<ReceiptResult>('/stock/receipts', receipt));
   }
 
   receiveBatch(receipt: BatchReceipt) {
-    return this.api.post<BatchReceiptResult>('/stock/receipts/batch', receipt);
+    return this.changed(this.api.post<BatchReceiptResult>('/stock/receipts/batch', receipt));
   }
 
   /** Plantilla de importación como archivo. */
@@ -278,9 +373,11 @@ export class InventoryApi {
   }
 
   import(file: File, options: ImportOptions) {
-    return this.api.post<ImportReport>('/stock/imports', form(file, options));
+    return this.changed(this.api.post<ImportReport>('/stock/imports', form(file, options)));
   }
 }
+
+const extension = (blob: Blob) => (blob.type === 'image/jpeg' ? 'jpg' : 'webp');
 
 function form(file: File, options: ImportOptions): FormData {
   const data = new FormData();

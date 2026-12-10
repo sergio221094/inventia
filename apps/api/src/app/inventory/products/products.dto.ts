@@ -4,17 +4,35 @@ import {
   IsBoolean,
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsObject,
   IsOptional,
   IsString,
   IsUUID,
   Matches,
+  IsPositive,
   Max,
   MaxLength,
   Min,
   ValidateIf,
 } from 'class-validator';
 import { MaxJsonSize, Trim } from '../../common/fields';
+
+/** Valor de venta: positivo, máximo 2 decimales (numeric(14,2)). */
+const SalePrice = (): PropertyDecorator => (target, key) => {
+  IsNumber(
+    { maxDecimalPlaces: 2, allowNaN: false, allowInfinity: false },
+    { message: 'El valor de venta debe ser un número con máximo 2 decimales.' },
+  )(target, key);
+  IsPositive({ message: 'El valor de venta debe ser mayor que 0.' })(
+    target,
+    key,
+  );
+  Max(999_999_999_999, { message: 'El valor de venta es demasiado alto.' })(
+    target,
+    key,
+  );
+};
 
 const BARCODE = /^[A-Za-z0-9._-]{1,64}$/;
 const BARCODE_MESSAGE =
@@ -84,8 +102,20 @@ export class CreateProductDto {
   @IsObject({ message: 'attributes debe ser un objeto.' })
   @MaxJsonSize(4000)
   attributes?: Record<string, unknown>;
+
+  @ApiProperty({
+    example: 4500,
+    description:
+      'Valor de venta inicial. Después solo se cambia con PUT /products/{id}/price.',
+  })
+  @SalePrice()
+  salePrice!: number;
 }
 
+/**
+ * Datos generales del producto. El valor de venta NO está aquí a propósito: se
+ * cambia con su propio endpoint para dejar historial.
+ */
 export class UpdateProductDto {
   @ApiPropertyOptional()
   @Trim()
@@ -252,4 +282,30 @@ export class ProductStatusDto {
   @ApiProperty({ example: false })
   @IsBoolean({ message: 'active debe ser true o false.' })
   active!: boolean;
+}
+
+export class ChangePriceDto {
+  @ApiProperty({ example: 4900, description: 'Nuevo valor de venta.' })
+  @SalePrice()
+  salePrice!: number;
+
+  @ApiPropertyOptional({
+    example: 'Ajuste de precio del proveedor',
+    description: 'Motivo del cambio; queda en el historial.',
+  })
+  @Trim()
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  reason?: string;
+}
+
+export class ProductUnitsQuery {
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Solo administrador global.',
+  })
+  @IsOptional()
+  @IsUUID(undefined, { message: 'tenantId debe ser un UUID.' })
+  tenantId?: string;
 }

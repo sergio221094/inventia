@@ -41,6 +41,18 @@
           errorText="Escribe el nombre completo."
         />
         <ion-input
+          formControlName="phone"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          label="Teléfono"
+          labelPlacement="floating"
+          fill="outline"
+          [maxlength]="20"
+          helperText="Celular o fijo, por ejemplo 300 123 4567."
+          errorText="Escribe un teléfono de 7 a 15 dígitos."
+        />
+        <ion-input
           formControlName="username"
           label="Usuario"
           labelPlacement="floating"

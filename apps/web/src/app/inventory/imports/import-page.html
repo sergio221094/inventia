@@ -1,93 +1,175 @@
 <a class="back-link" routerLink="/gestion-productos">← Gestión de productos</a>
 <h1>Importar existencias</h1>
+<p class="lead">
+  Carga masivamente existencias mediante plantillas de Excel o CSV.
+</p>
 
-@if (isPlatformAdmin) {
-<app-tenant-picker [(tenantId)]="tenantId" />
-}
-<app-pos-picker
-  label="Sede que recibe la mercancía"
-  onlyActive
-  [tenantId]="tenantId()"
-  [(pointOfSaleId)]="pointOfSaleId"
-  (loadedPoints)="points.set($event)"
-  (pointOfSaleIdChange)="scopeChanged()"
-  hint="Todas las filas del archivo ingresan a esta sede."
-/>
-
-<mat-card appearance="outlined">
+<mat-card appearance="outlined" class="scope">
   <mat-card-content>
-    <h2>1. Descarga la plantilla</h2>
-    <p class="muted">
-      Cada fila del archivo es una entrada de mercancía. Máximo 2.000 filas y 5
-      MB.
-    </p>
-    <mat-slide-toggle
-      [ngModel]="examples()"
-      (ngModelChange)="examples.set($event)"
-    >
-      Incluir filas de ejemplo
-    </mat-slide-toggle>
-    <div class="actions">
-      <button
-        matButton="outlined"
-        type="button"
-        [disabled]="busy() === 'template'"
-        (click)="download('xlsx')"
-      >
-        Excel (.xlsx)
-      </button>
-      <button
-        matButton="outlined"
-        type="button"
-        [disabled]="busy() === 'template'"
-        (click)="download('csv')"
-      >
-        CSV
-      </button>
+    <div class="scope-fields">
+      @if (isPlatformAdmin) {
+      <app-tenant-picker icon="store" [(tenantId)]="tenantId" />
+      }
+      <app-pos-picker
+        label="Sede que recibe la mercancía"
+        icon="place"
+        onlyActive
+        [tenantId]="tenantId()"
+        [(pointOfSaleId)]="pointOfSaleId"
+        (loadedPoints)="points.set($event)"
+        (pointOfSaleIdChange)="scopeChanged()"
+      />
     </div>
+    <p class="note">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5M12 8h.01" />
+      </svg>
+      Todas las filas del archivo ingresarán a esta sede.
+    </p>
   </mat-card-content>
 </mat-card>
 
-<mat-card appearance="outlined">
-  <mat-card-content>
-    <h2>2. Sube el archivo</h2>
-    <label
-      class="drop"
-      (dragover)="$event.preventDefault()"
-      (drop)="drop($event)"
-    >
-      <input
-        type="file"
-        accept=".xlsx,.csv"
-        (change)="choose($event)"
-        [disabled]="needsTenant() || busy() !== null"
-      />
-      <span>
-        @if (file(); as f) {<strong>{{ f.name }}</strong> ({{ f.size / 1024 |
-        number: '1.0-0' }} KB)} @else {Arrastra un archivo aquí o haz clic para
-        elegirlo}
-      </span>
-    </label>
-    @if (needsTenant()) {
-    <p class="banner banner--info" role="status">
-      Selecciona {{ isPlatformAdmin && !tenantId() ? 'el comercio y la sede' :
-      'la sede' }} para validar el archivo.
-    </p>
-    } @if (busy() === 'preview') {
-    <p role="status">Validando archivo…</p>
-    }
-    <mat-form-field appearance="outline">
-      <mat-label>Referencia (opcional)</mat-label>
-      <input
-        matInput
-        maxlength="120"
-        placeholder="Factura, remisión…"
-        [ngModel]="reference()"
-        (ngModelChange)="reference.set($event)"
-      />
-    </mat-form-field>
-  </mat-card-content>
-</mat-card>
+<div class="steps">
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h2>
+        <span class="step" aria-hidden="true">1</span>
+        1. Descarga la plantilla
+      </h2>
+      <p class="muted">
+        Cada fila del archivo representa una entrada de mercancía. Máximo 2.000
+        filas y 5 MB.
+      </p>
+      <mat-slide-toggle
+        [ngModel]="examples()"
+        (ngModelChange)="examples.set($event)"
+      >
+        Incluir filas de ejemplo
+      </mat-slide-toggle>
+      <div class="actions">
+        <button
+          matButton="outlined"
+          class="btn-edit"
+          type="button"
+          [disabled]="busy() === 'template'"
+          (click)="download('xlsx')"
+        >
+          <svg
+            matButtonIcon
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            aria-hidden="true"
+          >
+            <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+          </svg>
+          Descargar Excel (.xlsx)
+        </button>
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="busy() === 'template'"
+          (click)="download('csv')"
+        >
+          <svg
+            matButtonIcon
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            aria-hidden="true"
+          >
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" />
+            <path d="M14 3v5h5M9 13h6M9 17h6" />
+          </svg>
+          Descargar CSV
+        </button>
+      </div>
+      <p class="muted small">
+        Usa este formato para evitar errores durante la importación.
+      </p>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h2>
+        <span class="step" aria-hidden="true">2</span>
+        2. Sube el archivo
+      </h2>
+      <p class="muted">Sube tu archivo diligenciado en formato .xlsx o .csv.</p>
+      <label
+        class="drop"
+        [class.drop--ready]="file()"
+        (dragover)="$event.preventDefault()"
+        (drop)="drop($event)"
+      >
+        <input
+          type="file"
+          accept=".xlsx,.csv"
+          (change)="choose($event)"
+          [disabled]="needsTenant() || busy() !== null"
+        />
+        <svg class="drop-icon" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
+          @if (file()) {
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" />
+          <path d="M14 3v5h5M9 14l2 2 4-4" />
+          } @else {
+          <path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5" />
+          <path d="M12 12v8M8.5 15.5 12 12l3.5 3.5" />
+          }
+        </svg>
+        @if (file(); as f) {
+        <strong>{{ f.name }}</strong>
+        <span class="muted small"
+          >{{ f.size / 1024 | number: '1.0-0' }} KB · Haz clic para cambiarlo</span
+        >
+        } @else {
+        <strong>Arrastra tu archivo aquí o haz clic para elegirlo</strong>
+        <span class="muted small"
+          >Formatos permitidos: .xlsx, .csv • Máximo 5 MB</span
+        >
+        }
+      </label>
+      @if (needsTenant()) {
+      <p class="banner banner--info" role="status">
+        Selecciona {{ isPlatformAdmin && !tenantId() ? 'el comercio y la sede' :
+        'la sede' }} para cargar el archivo.
+      </p>
+      }
+      <mat-form-field appearance="outline">
+        <mat-label>Referencia (opcional)</mat-label>
+        <input
+          matInput
+          maxlength="120"
+          placeholder="Ej. Importación lote diciembre 2026"
+          [ngModel]="reference()"
+          (ngModelChange)="reference.set($event)"
+        />
+      </mat-form-field>
+      @if (!report() && !done()) {
+      <div class="form-actions">
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="!file() || busy() !== null"
+          (click)="reset()"
+        >
+          Cancelar
+        </button>
+        <button
+          matButton="filled"
+          type="button"
+          [disabled]="!file() || needsTenant() || busy() !== null"
+          (click)="preview()"
+        >
+          {{ busy() === 'preview' ? 'Validando…' : 'Procesar importación' }}
+        </button>
+      </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>
 
 @if (error()) {
 <p class="banner banner--error" role="alert">{{ error() }}</p>

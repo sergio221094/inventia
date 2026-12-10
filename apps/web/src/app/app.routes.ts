@@ -5,6 +5,7 @@ import {
   guestGuard,
   platformAdminGuard,
 } from '@org/auth';
+import type { KeepAlive } from './shared/keep-alive';
 
 export const appRoutes: Route[] = [
   {
@@ -34,15 +35,21 @@ export const appRoutes: Route[] = [
         path: 'productos',
         pathMatch: 'full',
         title: 'Productos · Inventia',
+        // Se conserva al ir a lotes, edición o valor y volver (sin recargar).
+        data: { keepAlive: { section: '/productos' } } satisfies KeepAlive,
         loadComponent: () =>
-          import('./inventory/products/product-list').then((m) => m.ProductList),
+          import('./inventory/products/product-list').then(
+            (m) => m.ProductList,
+          ),
       },
       {
         path: 'productos/nuevo',
         title: 'Crear producto · Inventia',
         canActivate: [adminGuard],
         loadComponent: () =>
-          import('./inventory/products/product-form').then((m) => m.ProductForm),
+          import('./inventory/products/product-form').then(
+            (m) => m.ProductForm,
+          ),
       },
       {
         path: 'productos/:productId',
@@ -58,11 +65,22 @@ export const appRoutes: Route[] = [
         title: 'Modificar producto · Inventia',
         canActivate: [adminGuard],
         loadComponent: () =>
-          import('./inventory/products/product-form').then((m) => m.ProductForm),
+          import('./inventory/products/product-form').then(
+            (m) => m.ProductForm,
+          ),
+      },
+      {
+        path: 'productos/:productId/valor',
+        title: 'Valor de venta · Inventia',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./inventory/products/product-price').then(
+            (m) => m.ProductPrice,
+          ),
       },
       {
         path: 'inventario/ingreso',
-        title: 'Ingreso rápido · Inventia',
+        title: 'Ingreso de existencias · Inventia',
         canActivate: [adminGuard],
         loadComponent: () =>
           import('./inventory/intake/intake').then((m) => m.Intake),

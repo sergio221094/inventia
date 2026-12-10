@@ -27,6 +27,7 @@ import {
   UserChanges,
   UsersApi,
   apiErrorMessage,
+  phoneValidator,
 } from '@org/auth';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 import { PickerOption, SearchableSelect } from '../shared/searchable-select';
@@ -65,6 +66,7 @@ export class EditUser {
   protected readonly roleLabels = ROLE_LABELS;
   protected readonly form = inject(FormBuilder).nonNullable.group({
     fullName: ['', [Validators.required, Validators.pattern(/.*\S.*/)]],
+    phone: ['', [Validators.required, phoneValidator]],
     username: [
       '',
       [Validators.required, Validators.pattern(/^[A-Za-z0-9._-]{3,50}$/)],
@@ -181,6 +183,8 @@ export class EditUser {
     this.user.set(user);
     this.form.reset({
       fullName: user.fullName,
+      // Usuarios anteriores al campo: vacío, y el formulario pide completarlo.
+      phone: user.phone ?? '',
       username: user.username,
       active: user.active,
       tenantId: user.tenantId ?? '',

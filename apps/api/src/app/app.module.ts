@@ -7,6 +7,7 @@ import { DatabaseExceptionFilter } from './common/database-exception.filter';
 import { DatabaseModule } from './database/database.module';
 import { ImportsController } from './inventory/imports/imports.controller';
 import { ImportsService } from './inventory/imports/imports.service';
+import { LocalMediaStorage, MediaStorage } from './media/media-storage';
 import { ProductsController } from './inventory/products/products.controller';
 import { ProductsService } from './inventory/products/products.service';
 import { StockController } from './inventory/stock/stock.controller';
@@ -39,6 +40,8 @@ import { UsersService } from './users/users.service';
     ProductsService,
     StockService,
     ImportsService,
+    // Hoy una carpeta local; en producción, otra implementación (S3, R2…).
+    { provide: MediaStorage, useClass: LocalMediaStorage },
     { provide: APP_FILTER, useClass: DatabaseExceptionFilter },
   ],
 })

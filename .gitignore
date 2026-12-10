@@ -56,3 +56,5 @@ vitest.config.*.timestamp*
 
 .env 
 ./apps/web-e2e/test-results
+# Archivos subidos en desarrollo (imágenes de productos): no van al repo.
+/uploads

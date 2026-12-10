@@ -18,7 +18,12 @@
       Reintentar
     </button>
     } @else {
-    <p role="status">Cargando…</p>
+    <span class="visually-hidden" role="status">Cargando…</span>
+    <div class="loading" aria-hidden="true">
+      <span class="skeleton" style="width: 55%; height: 24px"></span>
+      <span class="skeleton" style="width: 35%; height: 14px"></span>
+      <span class="skeleton" style="width: 45%; height: 14px"></span>
+    </div>
     }
   </mat-card-content>
 </mat-card>

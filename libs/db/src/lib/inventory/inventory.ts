@@ -1,10 +1,12 @@
-import { and, asc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import {
   inventoryLots,
   inventoryLotUnits,
   pointsOfSale,
+  productPriceHistory,
   products,
   stockMovements,
+  users,
 } from '../../schema';
 import type { Tx } from '../database';
 import { InventoryError } from './errors';
@@ -13,6 +15,7 @@ export type Product = typeof products.$inferSelect;
 export type Lot = typeof inventoryLots.$inferSelect;
 export type StockMovement = typeof stockMovements.$inferSelect;
 export type LotUnit = typeof inventoryLotUnits.$inferSelect;
+export type ProductPriceChange = typeof productPriceHistory.$inferSelect;
 
 /**
  * Reglas del inventario por lotes. Todas las funciones deben llamarse dentro de
@@ -72,6 +75,28 @@ function normalizeCost(value: number): string {
   return value.toFixed(4);
 }
 
+/** Monto en dinero con 2 decimales (costo de la tanda, costos adicionales). */
+function normalizeAmount(value: number, field: string): string {
+  if (!Number.isFinite(value) || value < 0 || value >= 1e12) {
+    throw new InventoryError(
+      'INVALID_INPUT',
+      `${field} debe ser un número mayor o igual a 0`,
+    );
+  }
+  return value.toFixed(2);
+}
+
+/** Valor de venta con 2 decimales, como lo guarda numeric(14,2); debe ser > 0. */
+function normalizePrice(value: number): string {
+  if (!Number.isFinite(value) || value <= 0 || value >= 1e12) {
+    throw new InventoryError(
+      'INVALID_INPUT',
+      'salePrice debe ser un número mayor que 0',
+    );
+  }
+  return value.toFixed(2);
+}
+
 function cleanText(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
   return trimmed ? trimmed : null;
@@ -127,14 +152,16 @@ async function lockProduct(
   tx: Tx,
   tenantId: string,
   productId: string,
+  /** false: solo verifica que exista, sin bloquear la fila (lecturas). */
+  forUpdate = true,
 ): Promise<Product> {
   // FOR UPDATE serializa las entradas de un mismo producto: dos recepciones
   // simultáneas no pueden crear lotes duplicados.
-  const [product] = await tx
+  const query = tx
     .select()
     .from(products)
-    .where(and(eq(products.tenantId, tenantId), eq(products.id, productId)))
-    .for('update');
+    .where(and(eq(products.tenantId, tenantId), eq(products.id, productId)));
+  const [product] = forUpdate ? await query.for('update') : await query;
   if (!product) {
     throw new InventoryError('PRODUCT_NOT_FOUND', 'El producto no existe');
   }
@@ -270,6 +297,8 @@ async function recordMovement(
     origin?: MovementOrigin;
     /** AAAA-MM-DD; sin él, hoy (valor por defecto de la base). */
     entryDate?: string;
+    /** Solo entradas: desglose del costo digitado (ver stock_movements.lot_cost). */
+    costs?: { lotCost: string; additionalCosts: string };
   },
 ): Promise<StockMovement> {
   const [movement] = await tx
@@ -290,6 +319,7 @@ async function recordMovement(
       importId: values.origin?.importId ?? null,
       importRow: values.origin?.importRow ?? null,
       ...(values.entryDate ? { entryDate: values.entryDate } : {}),
+      ...(values.costs ?? {}),
     })
     .returning();
   return movement;
@@ -306,6 +336,13 @@ export interface CreateProductInput {
   tracksExpiration?: boolean;
   tracksLots?: boolean;
   attributes?: Record<string, unknown>;
+  /**
+   * Valor de venta inicial; queda como primera fila del historial. La API lo
+   * exige; aquí es opcional para cargas internas y datos previos al campo.
+   */
+  salePrice?: number;
+  /** Usuario que crea el producto (para el historial de valores). */
+  createdBy?: string | null;
 }
 
 export async function createProduct(
@@ -318,8 +355,11 @@ export async function createProduct(
   if (!sku || !name) {
     throw new InventoryError('INVALID_INPUT', 'sku y name son obligatorios');
   }
+  const salePrice =
+    input.salePrice === undefined ? null : normalizePrice(input.salePrice);
+  let product: Product;
   try {
-    const [product] = await tx
+    [product] = await tx
       .insert(products)
       .values({
         tenantId,
@@ -331,12 +371,111 @@ export async function createProduct(
         tracksExpiration: input.tracksExpiration ?? false,
         tracksLots: input.tracksLots ?? false,
         attributes: input.attributes ?? {},
+        salePrice,
       })
       .returning();
-    return product;
   } catch (error) {
     throw translateProductError(error, sku, input.barcode) ?? error;
   }
+  if (salePrice) {
+    await tx.insert(productPriceHistory).values({
+      tenantId,
+      productId: product.id,
+      salePrice,
+      changedBy: input.createdBy ?? null,
+    });
+  }
+  return product;
+}
+
+export interface ChangePriceInput {
+  salePrice: number;
+  /** Motivo opcional (promoción, ajuste de proveedor…). */
+  reason?: string | null;
+  changedBy?: string | null;
+}
+
+/**
+ * Único camino para cambiar el valor de venta: actualiza el vigente y agrega
+ * una fila al historial en la misma transacción, con el producto bloqueado para
+ * que dos cambios simultáneos no pierdan el valor anterior.
+ */
+export async function changeProductPrice(
+  tx: Tx,
+  tenantId: string,
+  productId: string,
+  input: ChangePriceInput,
+): Promise<Product> {
+  const current = await lockProduct(tx, tenantId, productId);
+  const salePrice = normalizePrice(input.salePrice);
+  if (
+    current.salePrice !== null &&
+    Number(current.salePrice) === Number(salePrice)
+  ) {
+    throw new InventoryError(
+      'PRICE_UNCHANGED',
+      'El nuevo valor de venta es igual al actual',
+    );
+  }
+  const [product] = await tx
+    .update(products)
+    .set({ salePrice, updatedAt: sql`now()` })
+    .where(and(eq(products.tenantId, tenantId), eq(products.id, productId)))
+    .returning();
+  await tx.insert(productPriceHistory).values({
+    tenantId,
+    productId,
+    salePrice,
+    previousPrice: current.salePrice,
+    reason: cleanText(input.reason),
+    changedBy: input.changedBy ?? null,
+  });
+  return product;
+}
+
+export type PriceHistoryEntry = ProductPriceChange & {
+  /** Nombre de quien hizo el cambio; nulo si no se registró o no es visible. */
+  changedByName: string | null;
+};
+
+/** Valores que ha tenido el producto, del más reciente al más antiguo. */
+/**
+ * Unidades de medida que ya usan los productos del comercio, sin repetir y en
+ * orden alfabético. Sirven para sugerirlas al crear o modificar un producto.
+ */
+export async function listProductUnits(
+  tx: Tx,
+  tenantId: string,
+): Promise<string[]> {
+  const rows = await tx
+    .selectDistinct({ unit: products.unit })
+    .from(products)
+    .where(eq(products.tenantId, tenantId))
+    .orderBy(asc(products.unit));
+  return rows.map((r) => r.unit);
+}
+
+export async function listPriceHistory(
+  tx: Tx,
+  tenantId: string,
+  productId: string,
+): Promise<PriceHistoryEntry[]> {
+  await lockProduct(tx, tenantId, productId, false);
+  const rows = await tx
+    .select({ change: productPriceHistory, changedByName: users.fullName })
+    .from(productPriceHistory)
+    .leftJoin(users, eq(users.id, productPriceHistory.changedBy))
+    .where(
+      and(
+        eq(productPriceHistory.tenantId, tenantId),
+        eq(productPriceHistory.productId, productId),
+      ),
+    )
+    .orderBy(desc(productPriceHistory.createdAt), desc(productPriceHistory.id));
+  return rows.map((row) => ({
+    ...row.change,
+    changedByName: row.changedByName ?? null,
+  }));
 }
 
 function translateProductError(
@@ -521,8 +660,18 @@ export interface ReceiveStockInput {
   /** Sede que recibe la mercancía (obligatoria): cada sede tiene su inventario. */
   pointOfSaleId: string;
   quantity: number;
-  /** Obligatorio, salvo que se indique `lotId` (entonces se usa el costo del lote). */
+  /**
+   * Costo unitario directo. Obligatorio (él o `lotCost`), salvo que se indique
+   * `lotId`: entonces se usa el costo del lote.
+   */
   unitCost?: number;
+  /**
+   * Lo pagado por toda la tanda. Alternativa a `unitCost`: el costo unitario se
+   * calcula como (lotCost + additionalCosts) / quantity.
+   */
+  lotCost?: number;
+  /** Envío, fletes y demás costos de la tanda (solo con `lotCost`; por defecto 0). */
+  additionalCosts?: number;
   /** Suma a este lote existente (del mismo producto). No se combina con `lotCode`. */
   lotId?: string;
   /** Obligatorio si el producto maneja lotes; si falta, se reutiliza o se genera uno. */
@@ -562,8 +711,10 @@ export async function receiveStock(
   input: ReceiveStockInput,
 ): Promise<ReceiveStockResult> {
   const quantity = assertPositiveInt(input.quantity, 'quantity');
+  const costs = lotCosts(input, quantity);
   const givenCost =
-    input.unitCost === undefined ? undefined : normalizeCost(input.unitCost);
+    costs?.unitCost ??
+    (input.unitCost === undefined ? undefined : normalizeCost(input.unitCost));
   const today = input.today ?? todayIso();
   const expiresAt = input.expiresAt
     ? assertDate(input.expiresAt, 'expiresAt')
@@ -592,6 +743,13 @@ export async function receiveStock(
   const product = await lockProduct(tx, tenantId, input.productId);
   if (!product.active) {
     throw new InventoryError('PRODUCT_INACTIVE', 'El producto está inactivo');
+  }
+  // Sin valor de venta no se puede comprobar el margen: primero se asigna.
+  if (product.salePrice === null) {
+    throw new InventoryError(
+      'NO_SALE_PRICE',
+      `El producto ${product.name} no tiene valor de venta: asígnalo antes de ingresar existencias`,
+    );
   }
 
   // Lote elegido por id: se comporta como si se hubiera indicado su código.
@@ -627,6 +785,7 @@ export async function receiveStock(
     throw new InventoryError('INVALID_INPUT', 'unitCost es obligatorio');
   }
   const unitCost = givenCost ?? (chosen as Lot).unitCost;
+  assertProfitMargin(product, unitCost);
   // Vencimiento efectivo: el indicado o, si se suma a un lote, el del lote.
   const effectiveExpiry = expiresAt ?? chosen?.expiresAt ?? null;
   if (product.tracksLots && !lotCode) {
@@ -749,9 +908,66 @@ export async function receiveStock(
     createdBy: input.createdBy,
     origin: input.origin,
     entryDate,
+    ...(costs
+      ? {
+          costs: {
+            lotCost: costs.lotCost,
+            additionalCosts: costs.additionalCosts,
+          },
+        }
+      : {}),
   });
   const units = await insertUnits(tx, lot, movement.id, unitCodes);
   return { lot, movement, lotCreated, units };
+}
+
+/**
+ * Costo por tanda → costo unitario: (lotCost + additionalCosts) / quantity, con
+ * 4 decimales como lo guarda el lote. Nulo si la entrada no usa `lotCost`.
+ */
+function lotCosts(
+  input: Pick<ReceiveStockInput, 'unitCost' | 'lotCost' | 'additionalCosts'>,
+  quantity: number,
+): { lotCost: string; additionalCosts: string; unitCost: string } | null {
+  if (input.lotCost === undefined) {
+    if (input.additionalCosts !== undefined) {
+      throw new InventoryError(
+        'INVALID_INPUT',
+        'additionalCosts solo se usa junto con lotCost',
+      );
+    }
+    return null;
+  }
+  if (input.unitCost !== undefined) {
+    throw new InventoryError(
+      'INVALID_INPUT',
+      'Usa unitCost o lotCost, no ambos',
+    );
+  }
+  const lotCost = normalizeAmount(input.lotCost, 'lotCost');
+  const additionalCosts = normalizeAmount(
+    input.additionalCosts ?? 0,
+    'additionalCosts',
+  );
+  // En centavos para no arrastrar errores de punto flotante en la suma.
+  const totalCents =
+    Math.round(Number(lotCost) * 100) +
+    Math.round(Number(additionalCosts) * 100);
+  const unitCost = normalizeCost(totalCents / 100 / quantity);
+  return { lotCost, additionalCosts, unitCost };
+}
+
+/**
+ * Debe quedar margen: el costo unitario tiene que ser menor que el valor de
+ * venta (que ya se verificó que existe).
+ */
+function assertProfitMargin(product: Product, unitCost: string): void {
+  if (Number(unitCost) >= Number(product.salePrice)) {
+    throw new InventoryError(
+      'NO_PROFIT_MARGIN',
+      `El costo por unidad (${Number(unitCost)}) debe ser menor que el valor de venta (${Number(product.salePrice)}): no queda margen de ganancia`,
+    );
+  }
 }
 
 /** Limpia los códigos por unidad y valida lo que no necesita la base de datos. */
@@ -1218,4 +1434,26 @@ export async function listLotUnits(
       asc(inventoryLotUnits.createdAt),
       asc(inventoryLotUnits.unitBarcode),
     );
+}
+
+// ---------- Imagen del producto ----------
+
+/**
+ * Cambia la referencia a la imagen (`null` = quitarla) y devuelve la anterior,
+ * para que quien llama borre sus archivos una vez confirmada la transacción.
+ * Los archivos viven fuera de la base; aquí solo se guarda su ruta.
+ */
+export async function setProductImagePath(
+  tx: Tx,
+  tenantId: string,
+  productId: string,
+  imagePath: string | null,
+): Promise<{ product: Product; previous: string | null }> {
+  const current = await lockProduct(tx, tenantId, productId);
+  const [product] = await tx
+    .update(products)
+    .set({ imagePath, updatedAt: sql`now()` })
+    .where(and(eq(products.tenantId, tenantId), eq(products.id, productId)))
+    .returning();
+  return { product, previous: current.imagePath };
 }

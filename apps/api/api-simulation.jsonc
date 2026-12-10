@@ -1,0 +1,38 @@
+// ============================================================================
+// SIMULADOR DE RESPUESTAS DE LA API (solo desarrollo: `nx serve api`)
+//
+// Cambia los valores y guarda: aplica en la siguiente petición, sin reiniciar.
+// Las peticiones con error simulado llevan la cabecera X-Simulated: true.
+//
+// enabled   true para activar; false deja la API normal.
+// delayMs   demora en milisegundos para TODAS las peticiones (p. ej. 1500).
+// jitterMs  variación aleatoria que se suma a la demora (0 = siempre igual).
+// error     error para TODAS las peticiones, o null para que respondan bien:
+//             { "status": 500 }                         siempre 500
+//             { "status": 503, "probability": 0.3 }     30 % de las veces
+//             { "status": 409, "message": "Texto" }     con mensaje propio
+//             { "type": "network" }                     corta la conexión
+//           Códigos útiles: 400, 401 (cierra la sesión), 403, 404, 409, 413,
+//           422, 429, 500, 502, 503, 504.
+// routes    reglas por ruta (sin /api). La primera que coincide reemplaza
+//           delayMs y error generales. "method" es opcional (GET, POST, PUT,
+//           PATCH, DELETE o *). En "path", :id es un segmento cualquiera y *
+//           al final, cualquier cosa debajo. "error": null en una regla hace
+//           que esa ruta responda bien aunque haya un error general.
+// exclude   rutas que nunca se tocan (por defecto, iniciar sesión, renovar
+//           sesión, imágenes y documentación).
+// ============================================================================
+{
+  "enabled": true,
+  "delayMs": 3000,
+  "jitterMs": 0,
+  "error": null,
+  "routes": [
+    // Ejemplos (descomenta y ajusta):
+    // { "method": "GET", "path": "/products", "delayMs": 3000 },
+    // { "method": "POST", "path": "/stock/receipts", "error": { "status": 500 } },
+    // { "path": "/products/:id/price", "error": { "status": 409, "message": "El valor cambió mientras editabas." } },
+    // { "path": "/users/*", "error": { "type": "network", "probability": 0.5 } }
+  ],
+  "exclude": ["/auth/login", "/auth/refresh", "/media/*", "/docs", "/docs/*"]
+}

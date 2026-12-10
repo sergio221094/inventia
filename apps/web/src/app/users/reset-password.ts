@@ -14,10 +14,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
 import { NewPasswordFields } from './new-password-fields';
+import { SkeletonCard } from '../shared/skeleton';
 
 @Component({
   selector: 'app-reset-password',
   imports: [
+    SkeletonCard,
     ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,

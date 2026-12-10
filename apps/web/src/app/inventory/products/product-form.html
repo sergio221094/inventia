@@ -11,7 +11,7 @@
 <p class="banner banner--error" role="alert">No pudimos cargar el producto.</p>
 <button matButton="outlined" type="button" (click)="load()">Reintentar</button>
 } @else if (loading()) {
-<p role="status">Cargando…</p>
+<app-skeleton-card [fields]="6" />
 } @else {
 <mat-card appearance="outlined">
   <mat-card-content>
@@ -19,6 +19,8 @@
       @if (isPlatformAdmin && !productId()) {
       <app-tenant-picker [(tenantId)]="tenant" />
       }
+
+      <app-image-field [src]="imageSrc()" [(change)]="imageChange" />
 
       <mat-form-field appearance="outline">
         <mat-label>Nombre</mat-label>
@@ -49,11 +51,61 @@
         />
       </mat-form-field>
 
+      @if (!productId()) {
       <mat-form-field appearance="outline">
-        <mat-label>Unidad</mat-label>
-        <input matInput formControlName="unit" maxlength="20" />
-        <mat-hint>Por ejemplo: unidad, kg, caja.</mat-hint>
+        <mat-label>Valor de venta</mat-label>
+        <span matTextPrefix>$&nbsp;</span>
+        <input
+          matInput
+          type="number"
+          inputmode="decimal"
+          min="0.01"
+          step="0.01"
+          formControlName="salePrice"
+          required
+        />
+        <mat-hint>Precio al público, igual en todas las sedes.</mat-hint>
+        @if (form.controls.salePrice.hasError('required')) {
+        <mat-error>Escribe el valor de venta.</mat-error>
+        } @else if (form.controls.salePrice.hasError('min')) {
+        <mat-error>El valor debe ser mayor que 0.</mat-error>
+        } @else {
+        <mat-error>Usa máximo 2 decimales.</mat-error>
+        }
       </mat-form-field>
+      } @else {
+      <p class="banner banner--info" role="status">
+        El valor de venta se cambia desde «Cambiar valor» en el detalle del
+        producto, donde queda su historial.
+      </p>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Unidad de medida</mat-label>
+        <mat-select formControlName="unit">
+          @for (option of units(); track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+          <mat-option class="add-unit" [value]="newUnitValue">
+            + Agregar nueva unidad
+          </mat-option>
+        </mat-select>
+        <mat-hint>En qué se cuenta el producto al ingresar y vender.</mat-hint>
+      </mat-form-field>
+
+      @if (addingUnit()) {
+      <mat-form-field appearance="outline">
+        <mat-label>Nueva unidad</mat-label>
+        <input
+          matInput
+          formControlName="newUnit"
+          maxlength="20"
+          autocomplete="off"
+        />
+        <mat-hint>Por ejemplo: bandeja, saco, metro cuadrado.</mat-hint>
+        <mat-error>Escribe la unidad (máximo 20 caracteres).</mat-error>
+      </mat-form-field>
+      }
 
       <mat-form-field appearance="outline">
         <mat-label>Descripción (opcional)</mat-label>
@@ -69,7 +121,7 @@
 
       <p class="muted">
         El producto es general del comercio. Las existencias se ingresan por
-        sede desde «Ingreso rápido» o «Importar existencias».
+        sede desde «Ingreso de existencias» o «Importar existencias».
       </p>
 
       <h2>Características base</h2>

@@ -67,7 +67,7 @@ export class ReceiptItemDto {
   @ApiPropertyOptional({
     example: 2500.5,
     description:
-      'Costo unitario (hasta 4 decimales). Obligatorio, salvo que se indique lotId: entonces se usa el costo del lote.',
+      'Costo unitario directo (hasta 4 decimales). Indica este o lotCost, no ambos. Obligatorio uno de los dos, salvo que se indique lotId: entonces se usa el costo del lote. El costo unitario debe ser menor que el valor de venta del producto (409 si no deja margen).',
   })
   @IsOptional()
   @IsNumber(
@@ -77,6 +77,34 @@ export class ReceiptItemDto {
   @Min(0, { message: 'unitCost no puede ser negativo.' })
   @Max(9_999_999_999)
   unitCost?: number;
+
+  @ApiPropertyOptional({
+    example: 360000,
+    description:
+      'Lo pagado por toda la tanda (hasta 2 decimales). El costo unitario se calcula como (lotCost + additionalCosts) / quantity.',
+  })
+  @IsOptional()
+  @IsNumber(
+    { maxDecimalPlaces: 2, allowNaN: false, allowInfinity: false },
+    { message: 'lotCost debe ser un número con máximo 2 decimales.' },
+  )
+  @Min(0, { message: 'lotCost no puede ser negativo.' })
+  @Max(999_999_999_999)
+  lotCost?: number;
+
+  @ApiPropertyOptional({
+    example: 10000,
+    description:
+      'Envío, fletes y demás costos de la tanda (hasta 2 decimales). Solo junto con lotCost; por defecto 0.',
+  })
+  @IsOptional()
+  @IsNumber(
+    { maxDecimalPlaces: 2, allowNaN: false, allowInfinity: false },
+    { message: 'additionalCosts debe ser un número con máximo 2 decimales.' },
+  )
+  @Min(0, { message: 'additionalCosts no puede ser negativo.' })
+  @Max(999_999_999_999)
+  additionalCosts?: number;
 
   @ApiPropertyOptional({
     format: 'uuid',

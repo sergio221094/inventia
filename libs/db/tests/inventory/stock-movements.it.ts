@@ -33,7 +33,7 @@ async function setup(
 ) {
   const tenant = await newTenant();
   const product = await inTenant(tenant, (tx) =>
-    createProduct(tx, tenant, { sku: 'SKU-1', name: 'Producto', ...flags }),
+    createProduct(tx, tenant, { sku: 'SKU-1', name: 'Producto', salePrice: 1_000_000, ...flags }),
   );
   const run = <T>(work: Parameters<typeof inTenant<T>>[1]) =>
     inTenant(tenant, work);

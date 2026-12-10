@@ -14,13 +14,16 @@ import {
   manageableRoles,
   Tenant,
   TenantsApi,
+  formatPhone,
 } from '@org/auth';
 import { forkJoin, of } from 'rxjs';
 import { ListHeader } from '../shared/list-header';
+import { SkeletonList } from '../shared/skeleton';
 
 @Component({
   selector: 'app-user-list',
   imports: [
+    SkeletonList,
     ListHeader,
     MatButtonModule,
     MatCardModule,
@@ -39,6 +42,7 @@ export class UserList {
   private readonly role = inject(AuthService).session()?.user.role;
 
   protected readonly roleLabels = ROLE_LABELS;
+  protected readonly formatPhone = formatPhone;
   protected readonly search = signal('');
   protected readonly users = signal<User[] | null>(null);
   protected readonly failed = signal(false);

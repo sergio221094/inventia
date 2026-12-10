@@ -120,6 +120,34 @@
       "when": 1796851683410,
       "tag": "0016_lot_units_and_entry_date",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796915626619,
+      "tag": "0017_product_sale_price",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796916948370,
+      "tag": "0018_movement_cost_breakdown",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796917947821,
+      "tag": "0019_user_phone",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796932086575,
+      "tag": "0020_product_image_path",
+      "breakpoints": true
     }
   ]
 }

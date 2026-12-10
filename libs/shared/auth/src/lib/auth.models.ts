@@ -33,6 +33,7 @@ export interface GeneralSessionSettings extends SessionSettings {
 }
 
 export interface UserSessionSettings extends SessionSettings {
+  phone: string | null;
   id: string;
   username: string;
   fullName: string;

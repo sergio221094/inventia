@@ -68,23 +68,32 @@
             [value]="code()"
             [matAutocomplete]="auto"
             (input)="code.set($any($event.target).value)"
+            (click)="browse()"
             (keydown.enter)="onEnter($event)"
           />
           <mat-autocomplete
             #auto="matAutocomplete"
             [displayWith]="clearDisplay"
             (optionSelected)="pickItem($event.option.value)"
+            (closed)="browsing.set(false)"
           >
             @for (item of suggestions(); track item.id) {
             <mat-option [value]="item">
               <strong>{{ item.name }}</strong>
               <span class="muted">
-                SKU {{ item.sku }}@if (item.barcode) { · {{ item.barcode }}}
+                SKU {{ item.sku }}@if (item.barcode) { · {{ item.barcode }}} ·
+                Stock: {{ item.onHand | number }}
               </span>
             </mat-option>
             } @if (searched() && !suggestions().length && !searching()) {
             <p class="no-results" role="status">
-              No encontramos «{{ code() }}».
+              @if (code().trim()) { No encontramos «{{ code() }}». } @else {
+              Este comercio aún no tiene productos activos. }
+            </p>
+            } @if (!code().trim() && totalProducts() > suggestions().length) {
+            <p class="no-results" role="status">
+              Mostrando {{ suggestions().length }} de {{ totalProducts() }}:
+              escribe para filtrar.
             </p>
             }
           </mat-autocomplete>
@@ -100,7 +109,27 @@
   <mat-card appearance="outlined" class="block">
     <mat-card-content>
       <h2 class="card-title">2. Datos del lote e ingreso</h2>
-      @if (product(); as p) {
+      @if (product(); as p) { @if (p.salePrice === null) {
+      <div class="entry missing-price">
+        <p class="product-info">
+          <strong>{{ p.name }}</strong>
+          <span>SKU {{ p.sku }}</span>
+        </p>
+        <p class="banner banner--warning" role="alert">
+          Este producto no tiene valor de venta. Asígnalo antes de ingresar
+          existencias: sin él no se puede calcular la ganancia del lote.
+        </p>
+        <div class="actions">
+          <a
+            matButton="filled"
+            [routerLink]="['/productos', p.id, 'valor']"
+            [queryParams]="isPlatformAdmin ? { tenantId: p.tenantId } : null"
+          >
+            Asignar valor de venta
+          </a>
+        </div>
+      </div>
+      } @else {
       <form class="entry" (submit)="$event.preventDefault(); save()" novalidate>
         <p class="product-info">
           <strong>{{ p.name }}</strong>
@@ -169,13 +198,18 @@
             <mat-label>Fecha de ingreso</mat-label>
             <input
               matInput
-              type="date"
               name="entryDate"
               required
-              [max]="maxDate"
-              [ngModel]="entryDate()"
-              (ngModelChange)="entryDate.set($event)"
+              placeholder="dd/mm/aaaa"
+              autocomplete="off"
+              [matDatepicker]="entryPicker"
+              [max]="todayDate"
+              [ngModel]="entryDateValue()"
+              (ngModelChange)="setDate('entry', $event)"
+              (click)="entryPicker.open()"
             />
+            <mat-datepicker-toggle matIconSuffix [for]="entryPicker" />
+            <mat-datepicker #entryPicker />
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Cantidad de productos</mat-label>
@@ -192,19 +226,45 @@
               (ngModelChange)="quantity.set($event)"
             />
           </mat-form-field>
+          @if (existingLot(); as lot) {
+          <p class="fixed-cost">
+            <span class="muted">Costo por unidad de este lote</span>
+            <strong>$ {{ lot.unitCost | number: '1.0-2' }}</strong>
+            <span class="muted small"
+              >Se suma con el mismo costo con el que se creó.</span
+            >
+          </p>
+          } @else {
           <mat-form-field appearance="outline">
-            <mat-label>Costo unitario del lote</mat-label>
+            <mat-label>Costo del lote</mat-label>
+            <span matTextPrefix>$&nbsp;</span>
             <input
               matInput
-              type="number"
-              name="cost"
-              min="0"
-              step="0.01"
-              inputmode="decimal"
-              [ngModel]="unitCost()"
-              (ngModelChange)="unitCost.set($event)"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="12"
+              required
+              [value]="lotCost() ?? ''"
+              (input)="setAmount($event, lotCost)"
             />
+            <mat-hint>Lo que pagaste por toda la tanda.</mat-hint>
           </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Costos adicionales</mat-label>
+            <span matTextPrefix>$&nbsp;</span>
+            <input
+              matInput
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="12"
+              [value]="additionalCosts() ?? ''"
+              (input)="setAmount($event, additionalCosts)"
+            />
+            <mat-hint>Opcional: envío, fletes, descargue…</mat-hint>
+          </mat-form-field>
+          }
           <mat-form-field appearance="outline">
             <mat-label
               >Código de lote{{ p.tracksLots ? '' : ' (opcional)' }}</mat-label
@@ -229,12 +289,18 @@
             >
             <input
               matInput
-              type="date"
               name="expiration"
+              placeholder="dd/mm/aaaa"
+              autocomplete="off"
               [required]="p.tracksExpiration"
-              [ngModel]="expirationDate()"
-              (ngModelChange)="expirationDate.set($event)"
+              [matDatepicker]="expiryPicker"
+              [min]="todayDate"
+              [ngModel]="expirationValue()"
+              (ngModelChange)="setDate('expiry', $event)"
+              (click)="expiryPicker.open()"
             />
+            <mat-datepicker-toggle matIconSuffix [for]="expiryPicker" />
+            <mat-datepicker #expiryPicker />
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Referencia (opcional)</mat-label>
@@ -327,10 +393,27 @@
           </mat-form-field>
           }
         </div>
-        } @if (total() > 0) {
-        <p class="total">
-          Valor del ingreso: <strong>{{ total() | number: '1.2-2' }}</strong>
-        </p>
+        } @if (unitCost() !== null) {
+        <dl class="costs" [class.costs--bad]="noMargin()" aria-live="polite">
+          <div>
+            <dt>Costo por unidad</dt>
+            <dd>$ {{ unitCost() | number: '1.0-2' }}</dd>
+          </div>
+          @if (salePrice() !== null) {
+          <div>
+            <dt>Valor de venta</dt>
+            <dd>$ {{ salePrice() | number: '1.0-2' }}</dd>
+          </div>
+          <div>
+            <dt>Ganancia por unidad</dt>
+            <dd class="profit">$ {{ profitPerUnit() | number: '1.0-2' }}</dd>
+          </div>
+          <div>
+            <dt>Ganancia por lote</dt>
+            <dd class="profit">$ {{ profitPerLot() | number: '1.0-2' }}</dd>
+          </div>
+          }
+        </dl>
         } @if (problems().length) {
         <div class="banner banner--error" role="alert">
           <ul>
@@ -361,7 +444,7 @@
           </button>
         </div>
       </form>
-      } @else {
+      } } @else {
       <p class="banner banner--info" role="status">
         Selecciona comercio, punto de venta y producto para registrar el lote.
       </p>

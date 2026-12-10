@@ -31,7 +31,7 @@ function importMessage(response: HttpErrorResponse): string {
   return text || 'No pudimos procesar el archivo.';
 }
 
-/** Plantilla → archivo → vista previa por fila → confirmación. */
+/** Plantilla → archivo → procesar (vista previa por fila) → confirmación. */
 @Component({
   selector: 'app-import-page',
   imports: [
@@ -48,6 +48,7 @@ function importMessage(response: HttpErrorResponse): string {
   ],
   templateUrl: './import-page.html',
   styleUrl: './import-page.scss',
+  host: { class: 'page-wide' },
 })
 export class ImportPage {
   private readonly api = inject(InventoryApi);
@@ -145,7 +146,6 @@ export class ImportPage {
       return;
     }
     this.file.set(file);
-    this.preview();
   }
 
   protected preview(): void {
@@ -205,11 +205,10 @@ export class ImportPage {
     this.error.set(null);
   }
 
-  /** Cambiar de sede invalida la vista previa: se valida otra vez con la nueva. */
+  /** Cambiar de sede invalida la vista previa: si ya había una, se valida otra vez. */
   protected scopeChanged(): void {
     this.done.set(null);
-    if (this.file()) this.preview();
-    else this.report.set(null);
+    if (this.report()) this.preview();
   }
 
   private options() {

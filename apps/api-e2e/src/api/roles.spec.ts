@@ -35,6 +35,7 @@ describe('reglas por rol', () => {
     call('post', '/users', token, {
       username: `${name}.${run}`,
       fullName: name,
+      phone: '3001234567',
       password,
       ...body,
     });
@@ -358,6 +359,48 @@ describe('reglas por rol', () => {
         message,
       );
     }
+  });
+
+  it('el teléfono es obligatorio al crear, se normaliza y se puede cambiar', async () => {
+    expectStatus(
+      await createUser(admin, 'sintel', { role: 'seller', phone: undefined }),
+      400,
+      /teléfono es obligatorio/,
+    );
+    for (const phone of ['123', 'abc1234567', '+57 300 123 4567 0000 1']) {
+      expectStatus(
+        await createUser(admin, `mal${phone.length}`, {
+          role: 'seller',
+          phone,
+        }),
+        400,
+        /7 a 15 dígitos/,
+      );
+    }
+    const created = expectStatus(
+      await createUser(admin, 'contel', {
+        role: 'seller',
+        phone: '+57 (300) 123-45.67',
+      }),
+      201,
+    );
+    expect(created.phone).toBe('+573001234567');
+
+    const url = `/users/${created.id}`;
+    expect(
+      expectStatus(
+        await call('patch', url, admin, { phone: '604 444 5555' }),
+        200,
+      ).phone,
+    ).toBe('6044445555');
+    // No se puede borrar.
+    expectStatus(await call('patch', url, admin, { phone: null }), 400);
+    expectStatus(await call('patch', url, admin, { phone: '' }), 400);
+    // Lo ven el listado y la configuración de sesión.
+    const listed = expectStatus(await call('get', '/users', admin), 200);
+    expect(listed.find((u: { id: string }) => u.id === created.id).phone).toBe(
+      '6044445555',
+    );
   });
 
   it('modifica usuarios según el rol', async () => {

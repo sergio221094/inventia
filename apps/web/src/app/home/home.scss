@@ -6,3 +6,9 @@ h1 {
 h2 {
   font-size: 1.1rem;
 }
+
+// Esqueleto mientras carga la bienvenida.
+.loading {
+  display: grid;
+  gap: 12px;
+}

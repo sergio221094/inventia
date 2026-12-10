@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, InjectionToken, inject, isDevMode } from '@angular/core';
 import { Observable, defer, map, tap } from 'rxjs';
+import { RequestOptions, requestContext } from './loading';
 
 /** Dirección base de la API. La app móvil debe proveer la URL completa. */
 export const API_URL = new InjectionToken<string>('API_URL', {
@@ -33,8 +34,8 @@ export class ApiService {
   private readonly http = inject(HttpClient);
   readonly baseUrl = inject(API_URL);
 
-  get<T>(path: string) {
-    return this.request<T>('GET', path);
+  get<T>(path: string, options?: RequestOptions) {
+    return this.request<T>('GET', path, undefined, options);
   }
 
   post<T>(path: string, body: unknown) {
@@ -57,13 +58,18 @@ export class ApiService {
     method: Method,
     path: string,
     body?: unknown,
+    options?: RequestOptions,
   ): Observable<T> {
     const url = `${this.baseUrl}${path}`;
     const label = `${method} ${url}`;
     // defer: se registra cuando la petición sale, no cuando se declara.
     return defer(() => {
       this.log(`[API] → ${label}`, body);
-      return this.http.request<T>(method, url, { body, observe: 'response' });
+      return this.http.request<T>(method, url, {
+        body,
+        observe: 'response',
+        context: requestContext(options),
+      });
     }).pipe(
       tap({
         next: (response) =>

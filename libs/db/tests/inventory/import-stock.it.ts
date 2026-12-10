@@ -46,7 +46,12 @@ async function setup() {
   const tenant = await newTenant();
   const make = (sku: string, extra: Partial<CreateProductInput> = {}) =>
     inTenant(tenant, (tx) =>
-      createProduct(tx, tenant, { sku, name: `Prod ${sku}`, ...extra }),
+      createProduct(tx, tenant, {
+        sku,
+        name: `Prod ${sku}`,
+        salePrice: 1_000_000,
+        ...extra,
+      }),
     );
 
   const options = (mode: ImportMode) => ({

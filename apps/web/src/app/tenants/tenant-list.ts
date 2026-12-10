@@ -9,10 +9,12 @@ import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 import { ListHeader } from '../shared/list-header';
 import { SuspendButton } from '../shared/suspend-button';
+import { SkeletonList } from '../shared/skeleton';
 
 @Component({
   selector: 'app-tenant-list',
   imports: [
+    SkeletonList,
     ListHeader,
     SuspendButton,
     MatButtonModule,

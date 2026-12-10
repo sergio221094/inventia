@@ -11,7 +11,7 @@
 </p>
 <button matButton="filled" type="button" (click)="load()">Reintentar</button>
 } @else if (points() === null) {
-<p role="status">Cargando…</p>
+<app-skeleton-list />
 } @else {
 <div class="toolbar">
   <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic"

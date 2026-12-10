@@ -3,9 +3,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   ElementRef,
+  WritableSignal,
   afterNextRender,
   computed,
   inject,
+  linkedSignal,
   signal,
   viewChild,
   viewChildren,
@@ -19,14 +21,15 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatDialog } from '@angular/material/dialog';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatInputModule } from '@angular/material/input';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   catchError,
   debounceTime,
   distinctUntilChanged,
   filter,
-  map,
   of,
   switchMap,
   tap,
@@ -45,6 +48,12 @@ import {
   setCodeAt,
   unitSlots,
 } from '@org/auth';
+import {
+  NoMarginChoice,
+  NoMarginData,
+  NoMarginDialog,
+} from './no-margin-dialog';
+import { fromIsoDate, toIsoDate } from '../../shared/dates';
 import { PosPicker } from '../pos-picker';
 import { TenantPicker } from '../tenant-picker';
 
@@ -66,6 +75,7 @@ const today = () => new Date().toLocaleDateString('sv-SE');
     MatButtonModule,
     MatAutocompleteModule,
     MatCardModule,
+    MatDatepickerModule,
     MatFormFieldModule,
     MatInputModule,
     PosPicker,
@@ -78,6 +88,8 @@ const today = () => new Date().toLocaleDateString('sv-SE');
 })
 export class Intake {
   private readonly api = inject(InventoryApi);
+  private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
   protected readonly isPlatformAdmin =
     inject(AuthService).session()?.user.role === 'platform_admin';
 
@@ -103,14 +115,37 @@ export class Intake {
   /** Ya hubo una búsqueda para el texto actual (para avisar si no halló nada). */
   protected readonly searched = signal(false);
   protected readonly searchError = signal<string | null>(null);
+  /** Se hizo clic en el campo vacío: mostrar el catálogo sin filtrar. */
+  protected readonly browsing = signal(false);
+  /** Total del catálogo cuando la lista no los alcanza a mostrar todos. */
+  protected readonly totalProducts = signal(0);
+  protected readonly browseLimit = 50;
   protected readonly product = signal<ProductDetail | null>(null);
 
   // Paso 4: lote e ingreso
   protected readonly entryDate = signal(today());
   protected readonly quantity = signal<number | null>(1);
-  protected readonly unitCost = signal<number | null>(null);
+  /** Lo pagado por toda la tanda (lote nuevo). */
+  protected readonly lotCost = signal<number | null>(null);
+  /** Envío, fletes… de la tanda; vacío cuenta como 0. */
+  protected readonly additionalCosts = signal<number | null>(null);
   protected readonly lotCode = signal('');
   protected readonly expirationDate = signal('');
+
+  // Selectores de fecha: trabajan con Date; las fechas de arriba siguen siendo
+  // texto AAAA-MM-DD (lo que validan y envían). Se recalculan cuando el código
+  // cambia la fecha (reinicio, lote elegido).
+  protected readonly entryDateValue = linkedSignal(() =>
+    fromIsoDate(this.entryDate()),
+  );
+  protected readonly expirationValue = linkedSignal(() =>
+    fromIsoDate(this.expirationDate()),
+  );
+  /** Lo escrito a mano no es una fecha válida (p. ej. 31/02/2027). */
+  protected readonly badDates = signal<{ entry?: boolean; expiry?: boolean }>(
+    {},
+  );
+  protected readonly todayDate = fromIsoDate(today()) as Date;
   protected readonly extra = signal<{ name: string; value: string }[]>([]);
   protected readonly reference = signal('');
 
@@ -141,9 +176,52 @@ export class Intake {
   protected readonly activeLots = computed<Lot[]>(() =>
     (this.product()?.lots ?? []).filter((lot) => lot.status === 'active'),
   );
-  protected readonly total = computed(
-    () => (this.quantity() ?? 0) * (this.unitCost() ?? 0),
-  );
+  /** Lote existente elegido: su costo por unidad ya está fijado. */
+  protected readonly existingLot = computed(() => {
+    const code = this.lotCode().trim();
+    return code
+      ? this.activeLots().find((lot) => lot.lotCode === code)
+      : undefined;
+  });
+
+  /** Costo por unidad: el del lote existente o (costo del lote + adicionales) / unidades. */
+  protected readonly unitCost = computed<number | null>(() => {
+    const lot = this.existingLot();
+    if (lot) return Number(lot.unitCost);
+    const lotCost = this.lotCost();
+    const quantity = this.quantity();
+    if (
+      lotCost === null ||
+      lotCost === undefined ||
+      !quantity ||
+      quantity < 1
+    ) {
+      return null;
+    }
+    return (lotCost + (this.additionalCosts() ?? 0)) / quantity;
+  });
+
+  protected readonly salePrice = computed(() => {
+    const price = this.product()?.salePrice;
+    return price === null || price === undefined ? null : Number(price);
+  });
+
+  protected readonly profitPerUnit = computed(() => {
+    const cost = this.unitCost();
+    const price = this.salePrice();
+    return cost === null || price === null ? null : price - cost;
+  });
+
+  protected readonly profitPerLot = computed(() => {
+    const profit = this.profitPerUnit();
+    return profit === null ? null : profit * (this.quantity() ?? 0);
+  });
+
+  /** El costo por unidad iguala o supera el valor de venta: no hay ganancia. */
+  protected readonly noMargin = computed(() => {
+    const profit = this.profitPerUnit();
+    return profit !== null && profit <= 0;
+  });
 
   /** Lo que la API rechazaría; se avisa antes de enviar. */
   protected readonly problems = computed(() => {
@@ -171,27 +249,36 @@ export class Intake {
         }
       }
     }
-    if (this.entryDate() > this.maxDate) {
+    if (this.badDates().entry) {
+      list.push('La fecha de ingreso no es válida (usa dd/mm/aaaa).');
+    } else if (this.entryDate() > this.maxDate) {
       list.push('La fecha de ingreso no puede ser futura.');
     }
     if (product.tracksLots && !this.lotCode().trim()) {
       list.push('Este producto exige código de lote.');
     }
-    if (product.tracksExpiration) {
+    if (this.badDates().expiry) {
+      list.push('La fecha de vencimiento no es válida (usa dd/mm/aaaa).');
+    } else if (product.tracksExpiration) {
       if (!this.expirationDate()) list.push('Falta la fecha de vencimiento.');
       else if (this.expirationDate() < this.maxDate) {
         list.push('El lote ya está vencido.');
       }
     }
-    const cost = this.unitCost();
-    if (cost === null || cost === undefined) {
-      if (
-        !this.lotCode().trim() ||
-        !this.activeLots().some((l) => l.lotCode === this.lotCode().trim())
-      ) {
-        list.push('Indica el costo unitario del lote.');
+    if (!this.existingLot()) {
+      const lotCost = this.lotCost();
+      const extra = this.additionalCosts();
+      if (lotCost === null || lotCost === undefined) {
+        list.push('Indica el costo del lote.');
+      } else if (lotCost < 0) {
+        list.push('El costo del lote no puede ser negativo.');
       }
-    } else if (cost < 0) list.push('El costo no puede ser negativo.');
+      if (extra !== null && extra !== undefined && extra < 0) {
+        list.push('Los costos adicionales no pueden ser negativos.');
+      }
+    }
+    // El margen no va aquí: se avisa con el modal (y en el resumen) para que el
+    // usuario vea por qué no puede registrar.
     return list;
   });
 
@@ -203,29 +290,53 @@ export class Intake {
 
   // ---------- Paso 3: producto ----------
 
-  /** Búsqueda mientras se escribe: por nombre, SKU o código de barras. */
+  /**
+   * Búsqueda mientras se escribe (por nombre, SKU o código de barras) o, con el
+   * campo vacío y un clic, el catálogo completo con el stock de la sede.
+   */
+  private readonly searchQuery = computed(() => ({
+    text: this.code().trim(),
+    browse: this.browsing(),
+    pointOfSaleId: this.pointOfSaleId(),
+    tenantId: this.tenantId(),
+  }));
+
   private watchSearch(): void {
-    toObservable(this.code)
+    toObservable(this.searchQuery)
       .pipe(
         debounceTime(250),
-        map((text) => text.trim()),
-        distinctUntilChanged(),
-        tap((text) => {
+        distinctUntilChanged(
+          (a, b) =>
+            a.text === b.text &&
+            a.browse === b.browse &&
+            a.pointOfSaleId === b.pointOfSaleId &&
+            a.tenantId === b.tenantId,
+        ),
+        tap(({ text, browse }) => {
           this.searchError.set(null);
           this.searched.set(false);
-          if (text.length < 2) this.suggestions.set([]);
+          if (text.length < 2 && !(browse && !text)) {
+            this.suggestions.set([]);
+          }
         }),
-        filter((text) => text.length >= 2 && this.showProduct()),
-        switchMap((text) => {
+        filter(
+          ({ text, browse }) =>
+            (text.length >= 2 || (browse && !text)) && this.showProduct(),
+        ),
+        switchMap(({ text }) => {
           this.searching.set(true);
           return this.api
-            .products({
-              search: text,
-              active: true,
-              limit: 8,
-              pointOfSaleId: this.pointOfSaleId(),
-              ...(this.isPlatformAdmin ? { tenantId: this.tenantId() } : {}),
-            })
+            .products(
+              {
+                ...(text ? { search: text } : {}),
+                active: true,
+                limit: text ? 8 : this.browseLimit,
+                pointOfSaleId: this.pointOfSaleId(),
+                ...(this.isPlatformAdmin ? { tenantId: this.tenantId() } : {}),
+              },
+              // Mientras escribe: la lista desplegable ya indica que busca.
+              { silent: true },
+            )
             .pipe(catchError(() => of(null)));
         }),
         takeUntilDestroyed(),
@@ -234,8 +345,14 @@ export class Intake {
         this.searching.set(false);
         this.searched.set(true);
         this.suggestions.set(page?.items ?? []);
+        this.totalProducts.set(page?.total ?? 0);
         if (!page) this.searchError.set('No pudimos buscar el producto.');
       });
+  }
+
+  /** Clic en el campo: con él vacío, despliega todos los productos. */
+  protected browse(): void {
+    if (!this.code().trim()) this.browsing.set(true);
   }
 
   /** Enter en el campo de producto: con una sola coincidencia, la elige. */
@@ -247,6 +364,7 @@ export class Intake {
   }
 
   protected pickItem(item: ProductListItem): void {
+    this.browsing.set(false);
     this.suggestions.set([]);
     this.searched.set(false);
     this.searching.set(true);
@@ -279,6 +397,7 @@ export class Intake {
 
   /** Cambió el comercio o la sede: lo que dependía de ellos ya no vale. */
   protected scopeChanged(): void {
+    this.browsing.set(false);
     this.product.set(null);
     this.suggestions.set([]);
     this.searchError.set(null);
@@ -296,14 +415,32 @@ export class Intake {
   private resetForm(): void {
     this.entryDate.set(today());
     this.quantity.set(1);
-    this.unitCost.set(null);
+    this.lotCost.set(null);
+    this.additionalCosts.set(null);
     this.lotCode.set('');
     this.expirationDate.set('');
+    this.badDates.set({});
     this.extra.set([]);
     this.reference.set('');
     this.useCodes.set(false);
     this.unitValues.set([]);
     this.error.set(null);
+  }
+
+  /**
+   * Cambio en un selector de fecha. Una fecha válida (o el campo vacío) pasa al
+   * texto AAAA-MM-DD; un texto inválido solo se marca, sin borrar lo escrito.
+   */
+  protected setDate(field: 'entry' | 'expiry', date: Date | null): void {
+    const value =
+      field === 'entry' ? this.entryDateValue : this.expirationValue;
+    value.set(date);
+    const invalid = !!date && isNaN(date.getTime());
+    this.badDates.update((bad) => ({ ...bad, [field]: invalid }));
+    if (invalid) return;
+    (field === 'entry' ? this.entryDate : this.expirationDate).set(
+      toIsoDate(date),
+    );
   }
 
   // ---------- Paso 4: lote ----------
@@ -340,8 +477,8 @@ export class Intake {
       this.lotCode.set('');
       return;
     }
+    // Su costo por unidad queda fijo (existingLot); no se piden costos de nuevo.
     this.lotCode.set(lot.lotCode);
-    this.unitCost.set(Number(lot.unitCost));
     this.expirationDate.set(lot.expiresAt ? lot.expiresAt.slice(0, 10) : '');
     this.extra.set(
       Object.entries(lot.attributes ?? {}).map(([name, value]) => ({
@@ -398,11 +535,57 @@ export class Intake {
     else (event.target as HTMLInputElement).blur();
   }
 
+  // ---------- Margen ----------
+
+  /**
+   * Campos de dinero: solo dígitos (sin flechas, letras ni símbolos). Lo que no
+   * es número se quita al escribir o pegar.
+   */
+  protected setAmount(
+    event: Event,
+    field: WritableSignal<number | null>,
+  ): void {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, '');
+    if (input.value !== digits) input.value = digits;
+    field.set(digits ? Number(digits) : null);
+  }
+
+  private openNoMargin(): void {
+    const product = this.product();
+    const unitCost = this.unitCost();
+    const salePrice = this.salePrice();
+    if (!product || unitCost === null || salePrice === null) return;
+    this.dialog
+      .open<NoMarginDialog, NoMarginData, NoMarginChoice>(NoMarginDialog, {
+        data: { productName: product.name, unitCost, salePrice },
+        width: '440px',
+        maxWidth: 'calc(100vw - 32px)',
+        autoFocus: 'dialog',
+      })
+      .afterClosed()
+      .subscribe((choice) => {
+        if (choice === 'change-price') {
+          void this.router.navigate(['/productos', product.id, 'valor'], {
+            queryParams: this.isPlatformAdmin
+              ? { tenantId: product.tenantId }
+              : {},
+          });
+        }
+      });
+  }
+
   // ---------- Guardar ----------
 
   protected save(): void {
     const product = this.product();
     if (!product || this.sending() || this.problems().length) return;
+    if (this.noMargin()) {
+      // El margen solo se avisa aquí, al registrar: mientras digita, el usuario
+      // puede ir llenando el costo antes que la cantidad.
+      this.openNoMargin();
+      return;
+    }
     this.sending.set(true);
     this.error.set(null);
     const extra = Object.fromEntries(
@@ -410,7 +593,7 @@ export class Intake {
         .filter((e) => e.name.trim())
         .map((e) => [e.name.trim(), e.value.trim()]),
     );
-    const cost = this.unitCost();
+    const existing = this.existingLot();
     const lot = this.lotCode().trim();
     const reference = this.reference().trim();
     this.api
@@ -420,7 +603,16 @@ export class Intake {
         productId: product.id,
         quantity: this.quantity() as number,
         entryDate: this.entryDate(),
-        ...(cost !== null ? { unitCost: cost } : {}),
+        // Lote existente: se suma con su mismo costo por unidad. Lote nuevo: la
+        // API calcula el costo por unidad con el costo del lote y los adicionales.
+        ...(existing
+          ? { unitCost: Number(existing.unitCost) }
+          : {
+              lotCost: this.lotCost() as number,
+              ...(this.additionalCosts()
+                ? { additionalCosts: this.additionalCosts() as number }
+                : {}),
+            }),
         ...(lot ? { lotCode: lot } : {}),
         ...(this.expirationDate()
           ? { expirationDate: this.expirationDate() }

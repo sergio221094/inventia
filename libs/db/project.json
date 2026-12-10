@@ -25,6 +25,14 @@
       "options": {
         "cwd": "{workspaceRoot}"
       }
+    },
+    "seed-demo": {
+      "command": "node -r @swc-node/register libs/db/src/seed-demo.ts",
+      "options": {
+        "env": {
+          "TS_NODE_PROJECT": "libs/db/tsconfig.lib.json"
+        }
+      }
     }
   }
 }

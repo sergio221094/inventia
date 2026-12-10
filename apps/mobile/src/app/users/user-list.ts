@@ -24,6 +24,7 @@ import {
   UsersApi,
   filterByName,
   manageableRoles,
+  formatPhone,
 } from '@org/auth';
 import { forkJoin, of } from 'rxjs';
 /** Usuarios que el administrador puede gestionar. */
@@ -53,6 +54,7 @@ export class UserList implements ViewWillEnter {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly roleLabels = ROLE_LABELS;
+  protected readonly formatPhone = formatPhone;
   protected readonly search = signal('');
   protected readonly users = signal<User[] | null>(null);
   protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');

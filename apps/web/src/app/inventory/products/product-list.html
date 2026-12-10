@@ -110,6 +110,26 @@
   <li>
     <mat-card appearance="outlined">
       <mat-card-content class="item">
+        @if (product.image && !brokenImages().has(product.id)) {
+        <img
+          class="thumb"
+          [src]="imageSrc(product.image.thumbUrl)"
+          alt=""
+          width="48"
+          height="48"
+          loading="lazy"
+          (error)="imageFailed(product.id)"
+        />
+        } @else if (product.image) {
+        <span
+          class="avatar avatar--off"
+          role="img"
+          aria-label="Imagen no disponible"
+          title="Imagen no disponible"
+        >
+          <app-image-off-icon [size]="22" />
+        </span>
+        } @else {
         <span class="avatar" aria-hidden="true">
           <svg
             viewBox="0 0 24 24"
@@ -125,8 +145,19 @@
             <path d="m3 8 9 5 9-5M12 13v8" />
           </svg>
         </span>
+        }
         <div class="info">
           <h2>{{ product.name }}</h2>
+          @if (product.salePrice !== null) {
+          <p class="price">
+            $ {{ product.salePrice | number: '1.0-2' }}
+            <span class="price-label">valor de venta</span>
+          </p>
+          } @else {
+          <p class="price price--none">
+            <span class="chip chip--warn">Sin valor de venta</span>
+          </p>
+          }
           <p class="muted details">
             <span>SKU {{ product.sku }}</span>
             @if (product.barcode) {<span>Código {{ product.barcode }}</span>}
@@ -183,5 +214,5 @@
 } } @else {
 <p role="status">No hay productos que coincidan.</p>
 } } @else {
-<p role="status">Cargando…</p>
+<app-skeleton-list />
 }

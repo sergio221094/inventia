@@ -28,7 +28,7 @@ async function setup() {
   const main = pos(tenant);
   const north = await newPointOfSale(tenant, 'Norte');
   const product = await inTenant(tenant, (tx) =>
-    createProduct(tx, tenant, { sku: 'SKU-1', name: 'Producto' }),
+    createProduct(tx, tenant, { sku: 'SKU-1', name: 'Producto', salePrice: 1_000_000 }),
   );
   const receive = (
     pointOfSaleId: string,

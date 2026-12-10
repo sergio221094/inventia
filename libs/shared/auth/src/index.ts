@@ -1,4 +1,5 @@
 export * from './lib/api.service';
+export * from './lib/loading';
 export * from './lib/auth.models';
 export * from './lib/auth.service';
 export * from './lib/auth.interceptor';
@@ -12,5 +13,6 @@ export * from './lib/search';
 export * from './lib/new-password';
 export * from './lib/tenants-api';
 export * from './lib/users-api';
+export * from './lib/phone';
 export * from './lib/inventory-api';
 export * from './lib/unit-codes';

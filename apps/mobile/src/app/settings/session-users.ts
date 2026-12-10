@@ -20,6 +20,7 @@ import {
   SessionSettingsService,
   UserSessionSettings,
   filterByName,
+  formatPhone,
 } from '@org/auth';
 
 /** Usuarios cuyo cierre de sesión se puede configurar. */
@@ -47,6 +48,7 @@ export class SessionUsers implements ViewWillEnter {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly roleLabels = ROLE_LABELS;
+  protected readonly formatPhone = formatPhone;
   protected readonly search = signal('');
   protected readonly users = signal<UserSessionSettings[] | null>(null);
   protected readonly state = signal<'loading' | 'ready' | 'failed'>('loading');

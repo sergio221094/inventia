@@ -26,14 +26,17 @@ import {
   UsersApi,
   Tenant,
   TenantsApi,
+  phoneValidator,
 } from '@org/auth';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 import { SelectSearch } from '../shared/select-search';
+import { SkeletonCard } from '../shared/skeleton';
 
 /** Datos de un usuario, salvo la contraseña. */
 @Component({
   selector: 'app-edit-user',
   imports: [
+    SkeletonCard,
     ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,
@@ -60,6 +63,7 @@ export class EditUser implements OnInit {
   protected readonly roleLabels = ROLE_LABELS;
   protected readonly form = inject(FormBuilder).nonNullable.group({
     fullName: ['', [Validators.required, Validators.pattern(/.*\S.*/)]],
+    phone: ['', [Validators.required, phoneValidator]],
     username: [
       '',
       [Validators.required, Validators.pattern(/^[A-Za-z0-9._-]{3,50}$/)],
@@ -192,6 +196,8 @@ export class EditUser implements OnInit {
     this.user.set(user);
     this.form.reset({
       fullName: user.fullName,
+      // Usuarios anteriores al campo: vacío, y el formulario pide completarlo.
+      phone: user.phone ?? '',
       username: user.username,
       active: user.active,
       tenantId: user.tenantId ?? '',

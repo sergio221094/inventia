@@ -100,6 +100,27 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline">
+        <mat-label>Teléfono</mat-label>
+        <input
+          matInput
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          formControlName="phone"
+          maxlength="20"
+          required
+        />
+        <mat-hint>Celular o fijo, por ejemplo 300 123 4567.</mat-hint>
+        @if (form.controls.phone.hasError('required')) {
+        <mat-error>Escribe el teléfono.</mat-error>
+        } @else {
+        <mat-error
+          >Debe tener de 7 a 15 dígitos (puede empezar con +).</mat-error
+        >
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
         <mat-label>Usuario</mat-label>
         <input
           matInput

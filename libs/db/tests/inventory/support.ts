@@ -4,6 +4,7 @@ import {
   inventoryLots,
   inventoryLotUnits,
   pointsOfSale,
+  productPriceHistory,
   products,
   stockImports,
   stockMovements,
@@ -77,6 +78,9 @@ export async function cleanup(): Promise<void> {
     await owner.db
       .delete(stockImports)
       .where(inArray(stockImports.tenantId, ids));
+    await owner.db
+      .delete(productPriceHistory)
+      .where(inArray(productPriceHistory.tenantId, ids));
     await owner.db.delete(products).where(inArray(products.tenantId, ids));
     await owner.db
       .delete(pointsOfSale)

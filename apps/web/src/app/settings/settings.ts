@@ -12,10 +12,12 @@ import {
   idleForm,
 } from '@org/auth';
 import { IdleFields } from './idle-fields';
+import { SkeletonCard } from '../shared/skeleton';
 
 @Component({
   selector: 'app-settings',
   imports: [
+    SkeletonCard,
     ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,

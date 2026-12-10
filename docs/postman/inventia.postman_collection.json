@@ -795,7 +795,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"role\": \"tenant_admin\",\n  \"username\": \"admin.{{run}}\",\n  \"fullName\": \"Carla Gómez\",\n  \"password\": \"{{userPassword}}\",\n  \"tenantId\": \"{{tenantId}}\"\n}",
+              "raw": "{\n  \"role\": \"tenant_admin\",\n  \"username\": \"admin.{{run}}\",\n  \"fullName\": \"Carla Gómez\",\n  \"phone\": \"300 123 4567\",\n  \"password\": \"{{userPassword}}\",\n  \"tenantId\": \"{{tenantId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -900,7 +900,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"role\": \"seller\",\n  \"username\": \"vendedor.{{run}}\",\n  \"fullName\": \"Ana Pérez\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "raw": "{\n  \"role\": \"seller\",\n  \"username\": \"vendedor.{{run}}\",\n  \"fullName\": \"Ana Pérez\",\n  \"phone\": \"300 123 4567\",\n  \"password\": \"{{userPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1537,7 +1537,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sku\": \"LECHE-{{run}}\",\n  \"barcode\": \"7701{{run}}\",\n  \"name\": \"Leche entera 1L\",\n  \"unit\": \"unit\",\n  \"attributes\": {\n    \"marca\": \"Alpina\"\n  }\n}",
+              "raw": "{\n  \"sku\": \"LECHE-{{run}}\",\n  \"barcode\": \"7701{{run}}\",\n  \"name\": \"Leche entera 1L\",\n  \"salePrice\": 4500,\n  \"unit\": \"unit\",\n  \"attributes\": {\n    \"marca\": \"Alpina\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1595,7 +1595,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sku\": \"YOG-{{run}}\",\n  \"name\": \"Yogur de fresa 200g\",\n  \"tracksLots\": true,\n  \"tracksExpiration\": true\n}",
+              "raw": "{\n  \"sku\": \"YOG-{{run}}\",\n  \"name\": \"Yogur de fresa 200g\",\n  \"salePrice\": 3200,\n  \"tracksLots\": true,\n  \"tracksExpiration\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1651,7 +1651,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sku\": \"VACIO-{{run}}\",\n  \"name\": \"Producto sin existencias\"\n}",
+              "raw": "{\n  \"sku\": \"VACIO-{{run}}\",\n  \"name\": \"Producto sin existencias\",\n  \"salePrice\": 5000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1707,7 +1707,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sku\": \"{{productSku}}\",\n  \"name\": \"Otro nombre\"\n}",
+              "raw": "{\n  \"sku\": \"{{productSku}}\",\n  \"name\": \"Otro nombre\",\n  \"salePrice\": 5000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1759,7 +1759,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sku\": \"SIN-NOMBRE-{{run}}\",\n  \"name\": \"\"\n}",
+              "raw": "{\n  \"sku\": \"SIN-NOMBRE-{{run}}\",\n  \"name\": \"\",\n  \"salePrice\": 5000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2107,6 +2107,210 @@
           ]
         },
         {
+          "name": "Cambiar el valor de venta (deja historial)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}/price",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}",
+                "price"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"salePrice\": 4900,\n  \"reason\": \"Ajuste de precio del proveedor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('valor nuevo vigente', () => pm.expect(pm.response.json().salePrice).to.eql('4900.00'));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cambiar al mismo valor (409)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}/price",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}",
+                "price"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"salePrice\": 4900\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modificar producto no cambia el valor de venta (400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"salePrice\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Historial de valores de venta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}/prices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}",
+                "prices"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.test('más reciente primero, con el valor anterior', () => { pm.expect(data[0].salePrice).to.eql('4900.00'); pm.expect(data[0].previousPrice).to.not.eql(null); pm.expect(data[data.length - 1].previousPrice).to.eql(null); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Ingreso: lote nuevo con código autogenerado (por SKU)",
           "request": {
             "method": "POST",
@@ -2271,6 +2475,115 @@
                   "  const data = pm.response.json();",
                   "  pm.test(\"lote nuevo\", () => { pm.expect(data.lotCreated).to.eql(true); pm.expect(data.lot.id).to.not.eql(pm.collectionVariables.get('lotId')); });",
                   "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso por costo del lote + costos adicionales",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 20,\n  \"lotCost\": 48000,\n  \"additionalCosts\": 2000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.test('costo por unidad = (48.000 + 2.000) / 20 = 2.500', () => pm.expect(data.lot.unitCost).to.eql('2500.0000'));",
+                  "  pm.test('guarda el desglose', () => { pm.expect(data.movement.lotCost).to.eql('48000.00'); pm.expect(data.movement.additionalCosts).to.eql('2000.00'); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ingreso sin margen de ganancia (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "receipts"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pointOfSaleId\": \"{{posId}}\",\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 10,\n  \"lotCost\": 60000,\n  \"additionalCosts\": 5000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 409: el costo por unidad supera el valor de venta', () => pm.response.to.have.status(409));"
                 ]
               }
             }
@@ -3388,7 +3701,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sku\": \"NO-{{run}}\",\n  \"name\": \"No permitido\"\n}",
+              "raw": "{\n  \"sku\": \"NO-{{run}}\",\n  \"name\": \"No permitido\",\n  \"salePrice\": 5000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3491,7 +3804,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sku\": \"GLOBAL-{{run}}\",\n  \"name\": \"Sin comercio\"\n}",
+              "raw": "{\n  \"sku\": \"GLOBAL-{{run}}\",\n  \"name\": \"Sin comercio\",\n  \"salePrice\": 5000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3591,7 +3904,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tenantId\": \"{{otherTenantId}}\",\n  \"sku\": \"AJENO-{{run}}\",\n  \"name\": \"Ajeno\"\n}",
+              "raw": "{\n  \"tenantId\": \"{{otherTenantId}}\",\n  \"sku\": \"AJENO-{{run}}\",\n  \"name\": \"Ajeno\",\n  \"salePrice\": 5000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3647,7 +3960,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sku\": \"IMP-LECHE-1L\",\n  \"barcode\": \"7709990000011\",\n  \"name\": \"Leche entera 1L (importación)\"\n}",
+              "raw": "{\n  \"sku\": \"IMP-LECHE-1L\",\n  \"barcode\": \"7709990000011\",\n  \"name\": \"Leche entera 1L (importación)\",\n  \"salePrice\": 5000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3698,7 +4011,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sku\": \"IMP-YOGUR-200G\",\n  \"barcode\": \"7709990000028\",\n  \"name\": \"Yogur 200g (importación)\",\n  \"tracksLots\": true,\n  \"tracksExpiration\": true\n}",
+              "raw": "{\n  \"sku\": \"IMP-YOGUR-200G\",\n  \"barcode\": \"7709990000028\",\n  \"name\": \"Yogur 200g (importación)\",\n  \"salePrice\": 5000,\n  \"tracksLots\": true,\n  \"tracksExpiration\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3749,7 +4062,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sku\": \"IMP-ARROZ-1KG\",\n  \"barcode\": \"7709990000035\",\n  \"name\": \"Arroz 1kg (importación)\"\n}",
+              "raw": "{\n  \"sku\": \"IMP-ARROZ-1KG\",\n  \"barcode\": \"7709990000035\",\n  \"name\": \"Arroz 1kg (importación)\",\n  \"salePrice\": 5000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4742,7 +5055,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"role\": \"platform_admin\",\n  \"username\": \"global.{{run}}\",\n  \"fullName\": \"Otro Global\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "raw": "{\n  \"role\": \"platform_admin\",\n  \"username\": \"global.{{run}}\",\n  \"fullName\": \"Otro Global\",\n  \"phone\": \"300 123 4567\",\n  \"password\": \"{{userPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4900,7 +5213,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"role\": \"tenant_admin\",\n  \"username\": \"admin2.{{run}}\",\n  \"fullName\": \"No permitido\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "raw": "{\n  \"role\": \"tenant_admin\",\n  \"username\": \"admin2.{{run}}\",\n  \"fullName\": \"No permitido\",\n  \"phone\": \"300 123 4567\",\n  \"password\": \"{{userPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5042,7 +5355,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"role\": \"seller\",\n  \"username\": \"x.{{run}}\",\n  \"fullName\": \"No permitido\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "raw": "{\n  \"role\": \"seller\",\n  \"username\": \"x.{{run}}\",\n  \"fullName\": \"No permitido\",\n  \"phone\": \"300 123 4567\",\n  \"password\": \"{{userPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -87,7 +87,12 @@
         vencimiento}
       </p>
 
-      @if (activeLots().length) {
+      @if (p.salePrice === null) {
+      <p class="message message--error" role="alert">
+        Este producto no tiene valor de venta. Asígnalo desde la web (detalle
+        del producto → «Cambiar valor») antes de ingresar existencias.
+      </p>
+      } @else { @if (activeLots().length) {
       <p class="hint">Sumar a un lote existente:</p>
       <div class="chips">
         @for (lot of activeLots(); track lot.id) {
@@ -242,6 +247,7 @@
       >
         Cancelar
       </ion-button>
+      }
     </ion-card-content>
   </ion-card>
   }

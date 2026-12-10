@@ -48,6 +48,7 @@ describe('PIN personal', () => {
       tenantId: tenant.data.id,
       username: `seller.${run}`,
       fullName: 'Vendedor',
+      phone: '3001234567',
       password,
     });
     sellerId = user.data.id;

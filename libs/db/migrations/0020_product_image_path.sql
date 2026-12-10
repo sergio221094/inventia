@@ -1,0 +1,2 @@
+ALTER TABLE "products" ADD COLUMN "image_path" text;--> statement-breakpoint
+ALTER TABLE "products" ADD CONSTRAINT "products_image_path_ck" CHECK ("products"."image_path" IS NULL OR "products"."image_path" ~ '^products/[0-9a-f-]{36}/[0-9a-f-]{36}/[A-Za-z0-9_-]{16,64}[.](webp|jpg)$');

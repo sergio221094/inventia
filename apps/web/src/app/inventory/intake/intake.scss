@@ -227,8 +227,67 @@ app-tenant-picker {
   }
 }
 
-.total {
+// Costo fijo de un lote existente (en lugar de los campos de costo).
+.fixed-cost {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
   margin: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+
+  strong {
+    color: #0f172a;
+  }
+
+  .small {
+    font-size: 0.8rem;
+  }
+}
+
+// Resumen calculado: costo por unidad, valor de venta y ganancias.
+.costs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #a7f3d0;
+  border-radius: 12px;
+  background: var(--inv-success-soft);
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  dt {
+    color: #64748b;
+    font-size: 0.85rem;
+  }
+
+  dd {
+    margin: 0;
+    color: #0f172a;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .profit {
+    color: var(--inv-success-strong);
+  }
+
+  &--bad {
+    border-color: #fecaca;
+    background: var(--inv-error-soft);
+
+    .profit {
+      color: var(--mat-sys-error);
+    }
+  }
 }
 
 .banner ul {
@@ -263,4 +322,15 @@ mat-option .muted {
   flex-wrap: wrap;
   flex-direction: row-reverse;
   gap: 12px;
+}
+
+// Producto sin valor de venta: aviso y acción con el mismo aire que el formulario.
+.missing-price {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  .banner {
+    margin: 4px 0;
+  }
 }

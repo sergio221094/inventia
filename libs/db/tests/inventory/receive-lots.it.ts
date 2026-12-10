@@ -29,7 +29,7 @@ afterAll(closeAll);
 async function setup(product: Partial<CreateProductInput> = {}) {
   const tenant = await newTenant();
   const p = await inTenant(tenant, (tx) =>
-    createProduct(tx, tenant, { sku: 'SKU-1', name: 'Producto', ...product }),
+    createProduct(tx, tenant, { sku: 'SKU-1', name: 'Producto', salePrice: 1_000_000, ...product }),
   );
   const receive = (input: Omit<ReceiveStockInput, 'productId'>) =>
     inTenant(tenant, (tx) =>

@@ -2,9 +2,11 @@
 <h1>Configuraciones</h1>
 
 @if (state() === 'loading') {
-<p role="status">Cargando…</p>
+<app-skeleton-card [fields]="3" />
 } @else if (state() === 'failed') {
-<p class="banner banner--error" role="alert">No pudimos cargar la configuración.</p>
+<p class="banner banner--error" role="alert">
+  No pudimos cargar la configuración.
+</p>
 <button matButton="filled" type="button" (click)="load()">Reintentar</button>
 } @else {
 <mat-card appearance="outlined">
@@ -25,7 +27,9 @@
         Guardar
       </button>
       @if (saved()) {
-      <p class="banner banner--success" role="status">Configuración guardada.</p>
+      <p class="banner banner--success" role="status">
+        Configuración guardada.
+      </p>
       } @if (error()) {
       <p class="banner banner--error" role="alert">{{ error() }}</p>
       }

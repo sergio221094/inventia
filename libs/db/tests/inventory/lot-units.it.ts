@@ -28,7 +28,7 @@ afterAll(closeAll);
 async function setup() {
   const tenant = await newTenant();
   const product = await inTenant(tenant, (tx) =>
-    createProduct(tx, tenant, { sku: 'SKU-1', name: 'Producto' }),
+    createProduct(tx, tenant, { sku: 'SKU-1', name: 'Producto', salePrice: 1_000_000 }),
   );
   const receive = (
     extra: {

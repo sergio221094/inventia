@@ -77,6 +77,8 @@ async function receiveItems(
         pointOfSaleId,
         quantity: item.quantity,
         unitCost: item.unitCost,
+        lotCost: item.lotCost,
+        additionalCosts: item.additionalCosts,
         lotId: item.lotId,
         lotCode: item.lotCode,
         expiresAt: item.expirationDate,

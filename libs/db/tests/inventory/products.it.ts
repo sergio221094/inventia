@@ -130,7 +130,7 @@ describe('productos', () => {
   it('no deja desactivar un producto con existencias; sí cuando está en cero', async () => {
     const tenant = await newTenant();
     const product = await inTenant(tenant, (tx) =>
-      createProduct(tx, tenant, { sku: 'P', name: 'P' }),
+      createProduct(tx, tenant, { sku: 'P', name: 'P', salePrice: 100 }),
     );
     await inTenant(tenant, (tx) =>
       receiveStock(tx, tenant, {

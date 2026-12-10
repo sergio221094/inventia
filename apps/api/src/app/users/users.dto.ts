@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayUnique,
@@ -16,6 +17,15 @@ import {
 import { ROLES, type Role } from '../access/actor';
 import { Trim, TrimLowercase } from '../common/fields';
 import { NewPassword } from '../common/password';
+
+/** 7 a 15 dígitos con «+» opcional, después de quitar espacios, guiones, puntos y paréntesis. */
+const PHONE = /^\+?\d{7,15}$/;
+const PHONE_MESSAGE =
+  'El teléfono debe tener de 7 a 15 dígitos (puede empezar con +).';
+const NormalizePhone = () =>
+  Transform(({ value }) =>
+    typeof value === 'string' ? value.replace(/[\s().-]/g, '') : value,
+  );
 
 export class CreateUserDto {
   @ApiProperty({
@@ -39,6 +49,16 @@ export class CreateUserDto {
   @IsNotEmpty({ message: 'El nombre completo es obligatorio.' })
   @MaxLength(120)
   fullName!: string;
+
+  @ApiProperty({
+    example: '300 123 4567',
+    description:
+      'Teléfono de contacto. Se guardan solo los dígitos (y el + inicial).',
+  })
+  @NormalizePhone()
+  @IsString({ message: 'El teléfono es obligatorio.' })
+  @Matches(PHONE, { message: PHONE_MESSAGE })
+  phone!: string;
 
   @ApiProperty({
     example: 'Clave-segura-1',
@@ -122,6 +142,16 @@ export class UpdateUserDto {
   @IsNotEmpty({ message: 'El nombre completo es obligatorio.' })
   @MaxLength(120)
   fullName?: string;
+
+  @ApiPropertyOptional({
+    example: '+57 300 123 4567',
+    description: 'Cambia el teléfono; no se puede borrar.',
+  })
+  @NormalizePhone()
+  @Optional()
+  @IsString({ message: 'El teléfono es obligatorio.' })
+  @Matches(PHONE, { message: PHONE_MESSAGE })
+  phone?: string;
 
   @ApiPropertyOptional({ example: true })
   @Optional()

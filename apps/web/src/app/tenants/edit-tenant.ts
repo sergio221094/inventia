@@ -15,10 +15,12 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
+import { SkeletonCard } from '../shared/skeleton';
 
 @Component({
   selector: 'app-edit-tenant',
   imports: [
+    SkeletonCard,
     ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,

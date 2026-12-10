@@ -29,6 +29,20 @@ Pruebas: `pnpm nx run db:test-integration` (Jest contra PostgreSQL; requiere `do
 
 - No hay traslados entre sedes todavía (salida en una + entrada en otra, a mano).
 
+## Valor de venta e historial (migración `0017`)
+
+- **`products.sale_price`** `numeric(14,2)`: valor de venta vigente, **del comercio** (el mismo en todas las sedes). Debe ser > 0. Es nulo solo en productos creados antes del campo; la API lo exige al crear (`salePrice`). La web marca esos productos con «Sin valor de venta».
+- **`product_price_history`**: bitácora inmutable, una fila por cada valor que ha tenido el producto (incluido el inicial): `sale_price`, `previous_price` (nulo en el primero), `reason` opcional, `changed_by` y `created_at`. Llave compuesta `(tenant_id, product_id)` hacia `products`; RLS por comercio; la API solo puede leer e insertar (sin UPDATE/DELETE), igual que `stock_movements`.
+- **Aislado de «modificar producto»**: `PATCH /products/:id` no acepta `salePrice` (400). El único camino es `changeProductPrice`, que bloquea el producto (`FOR UPDATE`), actualiza el vigente e inserta el historial en la misma transacción; un valor igual al actual → `PRICE_UNCHANGED` (409).
+- Los lotes conservan su `unit_cost`: costo (por lote) y valor de venta (por producto) son independientes.
+
+## Costo por tanda y margen de ganancia (migración `0018`)
+
+- **Entrada por tanda**: además de `unitCost`, un ingreso puede traer `lotCost` (lo pagado por toda la tanda) y `additionalCosts` (envío, fletes…; por defecto 0). El costo por unidad del lote se calcula como `(lotCost + additionalCosts) / quantity` (4 decimales). Ejemplo: caja de 20 a $360.000 + $10.000 de envío → $18.500 por unidad. No se combinan `unitCost` y `lotCost` (400).
+- **`stock_movements.lot_cost` / `additional_costs`** `numeric(14,2)`: el desglose exacto que digitó el usuario (el costo por unidad redondeado no siempre permite reconstruirlo). Nulos si la entrada usó `unitCost` (importaciones, móvil, clientes anteriores). El lote sigue guardando un solo `unit_cost`, con el que se agrupan las tandas y se valoriza el inventario.
+- **Margen obligatorio** (`NO_PROFIT_MARGIN`, 409): en toda entrada —web, móvil, lote de ítems e importación (error de la fila, columna `unit_cost`)— el costo por unidad debe ser **menor** que el valor de venta del producto. Sumar a un lote existente también se valida, contra el valor de venta vigente. Los productos sin valor de venta (anteriores al campo) no se pueden verificar y se admiten; la web exige asignarlo antes de ingresar.
+- **La ganancia no se guarda**: depende del valor de venta, que cambia con el tiempo; la web la calcula (por unidad y por lote) mientras se digita.
+
 ## Reglas
 
 1. **Stock derivado**: `onHand` = suma de `current_quantity` de lotes `active`. `expired` = parte de `onHand` con `expires_at < hoy`; `available = onHand − expired`; `blocked` se informa aparte.
@@ -70,12 +84,17 @@ El administrador de comercio solo opera en su comercio (`tenantId` de otro → 4
 
 | Método y ruta                                                 | Descripción                                                                                                                                                   |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /products`                                              | Crear. SKU y código de barras únicos por comercio (409).                                                                                                      |
+| `POST /products`                                              | Crear. `salePrice` obligatorio (> 0, máx. 2 decimales). SKU y código de barras únicos por comercio (409).                                                    |
 | `GET /products?search=&active=&pointOfSaleId=&limit=&offset=` | Busca en nombre, SKU y barcode; orden por nombre; devuelve `items` (con `onHand` de la sede, o del comercio sin `pointOfSaleId`), `total`, `limit`, `offset`. |
 | `GET /products/lookup?code=&pointOfSaleId=`                   | Para el lector: `code` se busca como barcode y luego como SKU (también `sku=` o `barcode=`). Devuelve el detalle.                                             |
 | `GET /products/:id?includeDepleted=&pointOfSaleId=`           | Producto + `stock` (`onHand`, `expired`, `available`, `blocked`, `activeLots`) + `lots` (FEFO).                                                               |
 | `PATCH /products/:id`                                         | Parcial. `barcode: null` lo borra.                                                                                                                            |
 | `PATCH /products/:id/status`                                  | `{ "active": false }`; con existencias → 409.                                                                                                                 |
+| `PUT /products/:id/price`                                     | `{ "salePrice": 4900, "reason": "…" }`. Cambia el valor de venta y agrega una fila al historial; igual al actual → 409. Solo administradores.                  |
+| `GET /products/:id/prices`                                    | Historial de valores, del más reciente al más antiguo: `salePrice`, `previousPrice`, `reason`, `changedByName`, `createdAt`.                                 |
+| `PUT /products/:id/image`                                     | multipart: `image` (512×512) y `thumb` (128×128), WebP o JPEG del mismo formato, máx. 120 KB y 24 KB. La API verifica formato, medidas y peso leyendo el archivo, lo guarda en el almacenamiento de archivos y en el producto deja solo la referencia (`imagePath`). Solo administradores. |
+| `DELETE /products/:id/image`                                  | Quita la referencia y borra los archivos. Solo administradores.                                                                                                 |
+| `GET /media/products/…`                                       | Solo en desarrollo (sin `MEDIA_BASE_URL`): la API sirve la carpeta `MEDIA_DIR` (`uploads/`). Usa la dirección que viene en `image.url` / `image.thumbUrl`. |
 
 ## Ingreso de existencias
 
@@ -98,3 +117,10 @@ El administrador de comercio solo opera en su comercio (`tenantId` de otro → 4
 # Fase 3: importación masiva
 
 Ver [stock-import.md](stock-import.md): plantilla de columnas, vista previa (`POST /stock/imports/preview`), importación transaccional (`POST /stock/imports`), historial y archivos de ejemplo en `docs/examples/`. Los movimientos importados llevan `source = 'import'`, `import_id` e `import_row`.
+
+## Imágenes de productos
+
+- En la base solo queda la referencia: `products.image_path` = `products/<comercio>/<producto>/<nombre aleatorio>.webp` (o `.jpg`). La miniatura es la misma ruta con `-thumb` antes de la extensión.
+- El nombre es aleatorio (128 bits) y cambia con cada imagen: no se adivina y se guarda en caché sin caducidad. Al reemplazar o quitar la imagen se borran los archivos anteriores.
+- Los archivos los maneja `MediaStorage` (`apps/api/src/app/media/media-storage.ts`). Hoy, `LocalMediaStorage` los escribe en `MEDIA_DIR` (por defecto `uploads/`, ignorada por git) y la API los sirve en `/api/media/…`.
+- Producción: definir `MEDIA_BASE_URL` (URL pública del bucket o CDN) hace que la API devuelva URL absolutas y deje de servir la carpeta. Para escribir en el bucket se registra otra implementación de `MediaStorage` (S3, R2…) en `app.module.ts`.

@@ -108,6 +108,9 @@ export const users = pgTable(
     tenantId: uuid('tenant_id').references(() => tenants.id),
     username: text('username').notNull(), // se guarda siempre en minúsculas
     fullName: text('full_name').notNull(),
+    // Teléfono de contacto, normalizado: 7 a 15 dígitos con «+» opcional. Nulo
+    // solo en usuarios creados antes del campo; la API lo exige al crear.
+    phone: text('phone'),
     passwordHash: text('password_hash').notNull(), // Argon2id
     role: userRole('role').notNull(),
     active: boolean('active').notNull().default(true),
@@ -128,6 +131,10 @@ export const users = pgTable(
       sql`(${t.role} = 'platform_admin') = (${t.tenantId} IS NULL)`,
     ),
     check('users_username_lower_ck', sql`${t.username} = lower(${t.username})`),
+    check(
+      'users_phone_ck',
+      sql`${t.phone} IS NULL OR ${t.phone} ~ '^[+]?[0-9]{7,15}$'`,
+    ),
     check(
       'users_idle_settings_ck',
       sql`(${t.idleLogout} IS NULL) = (${t.idleMinutes} IS NULL) AND ${t.idleMinutes} BETWEEN 1 AND 120`,
@@ -267,6 +274,15 @@ export const products = pgTable(
       .notNull()
       .default({}),
     active: boolean('active').notNull().default(true),
+    // Valor de venta vigente (el mismo en todas las sedes). Nulo solo en productos
+    // creados antes de existir el campo; la API lo exige al crear. Se cambia
+    // únicamente con changeProductPrice, que deja rastro en product_price_history.
+    salePrice: numeric('sale_price', { precision: 14, scale: 2 }),
+    // Referencia a la imagen (512 px) en el almacenamiento de archivos; la
+    // miniatura (128 px) es la misma ruta con «-thumb». Nulo = sin imagen. El
+    // nombre es aleatorio y cambia con cada imagen: no se adivina y se puede
+    // guardar en caché sin caducidad. Los archivos no viven en la base.
+    imagePath: text('image_path'),
     ...timestamps,
   },
   (t) => [
@@ -290,6 +306,43 @@ export const products = pgTable(
       'products_attributes_ck',
       sql`jsonb_typeof(${t.attributes}) = 'object'`,
     ),
+    check(
+      'products_sale_price_ck',
+      sql`${t.salePrice} IS NULL OR ${t.salePrice} > 0`,
+    ),
+    // products/<comercio>/<producto>/<nombre aleatorio>.webp|jpg
+    check(
+      'products_image_path_ck',
+      sql`${t.imagePath} IS NULL OR ${t.imagePath} ~ '^products/[0-9a-f-]{36}/[0-9a-f-]{36}/[A-Za-z0-9_-]{16,64}[.](webp|jpg)$'`,
+    ),
+  ],
+);
+
+// Bitácora inmutable de valores de venta: una fila por cada valor que ha tenido
+// el producto (incluido el inicial). El vigente es el de products.sale_price.
+export const productPriceHistory = pgTable(
+  'product_price_history',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id').notNull(),
+    productId: uuid('product_id').notNull(),
+    salePrice: numeric('sale_price', { precision: 14, scale: 2 }).notNull(),
+    // Valor que reemplazó; nulo en el primero.
+    previousPrice: numeric('previous_price', { precision: 14, scale: 2 }),
+    reason: text('reason'),
+    changedBy: uuid('changed_by').references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: 'product_price_history_product_fk',
+      columns: [t.tenantId, t.productId],
+      foreignColumns: [products.tenantId, products.id],
+    }),
+    index('product_price_history_product_idx').on(t.productId, t.createdAt),
+    check('product_price_history_price_ck', sql`${t.salePrice} > 0`),
   ],
 );
 
@@ -434,6 +487,12 @@ export const stockMovements = pgTable(
     quantityAfter: integer('quantity_after').notNull(),
     // Costo unitario del lote al momento del movimiento.
     unitCost: numeric('unit_cost', { precision: 14, scale: 4 }).notNull(),
+    // Desglose del costo de una entrada tal como lo digitó el usuario: lo pagado
+    // por la tanda y los costos adicionales (envío, fletes…). unit_cost es
+    // (lot_cost + additional_costs) / cantidad. Nulos si la entrada indicó
+    // directamente el costo unitario (importaciones, clientes anteriores).
+    lotCost: numeric('lot_cost', { precision: 14, scale: 2 }),
+    additionalCosts: numeric('additional_costs', { precision: 14, scale: 2 }),
     reason: text('reason'),
     reference: text('reference'), // factura, orden, venta…
     // Día en que la mercancía entró (o se movió) físicamente; puede ser anterior
@@ -484,6 +543,11 @@ export const stockMovements = pgTable(
     ),
     check('stock_movements_after_ck', sql`${t.quantityAfter} >= 0`),
     check('stock_movements_cost_ck', sql`${t.unitCost} >= 0`),
+    check(
+      'stock_movements_lot_cost_ck',
+      sql`(${t.lotCost} IS NULL AND ${t.additionalCosts} IS NULL)
+        OR (${t.type} = 'entry' AND ${t.lotCost} >= 0 AND ${t.additionalCosts} >= 0)`,
+    ),
     check(
       'stock_movements_adjustment_reason_ck',
       sql`${t.type} <> 'adjustment' OR btrim(coalesce(${t.reason}, '')) <> ''`,

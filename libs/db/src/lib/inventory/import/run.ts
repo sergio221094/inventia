@@ -69,6 +69,8 @@ const FIELD_OF_CODE: Partial<Record<InventoryError['code'], ImportColumn>> = {
   LOT_NOT_FOUND: 'lot_code',
   EXPIRATION_REQUIRED: 'expiration_date',
   LOT_EXPIRED: 'expiration_date',
+  NO_PROFIT_MARGIN: 'unit_cost',
+  NO_SALE_PRICE: 'sku',
 };
 
 const productView = ({ id, sku, name }: Product) => ({ id, sku, name });

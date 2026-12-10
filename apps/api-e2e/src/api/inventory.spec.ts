@@ -39,7 +39,12 @@ describe('catálogo e ingreso de existencias', () => {
   /** SKU y barcode únicos por ejecución y por producto. */
   const unique = () => {
     n += 1;
-    return { sku: `SKU-${run}-${n}`, barcode: `77${run}${n}` };
+    return {
+      sku: `SKU-${run}-${n}`,
+      barcode: `77${run}${n}`,
+      // Alto a propósito: estas pruebas no son sobre el margen de ganancia.
+      salePrice: 1_000_000,
+    };
   };
   const createProduct = async (token: string, body: object = {}) =>
     expectStatus(
@@ -82,6 +87,7 @@ describe('catálogo e ingreso de existencias', () => {
           role: 'tenant_admin',
           username: `inv.admin.${key}.${run}`,
           fullName: `Admin ${key}`,
+          phone: '3001234567',
           password,
           tenantId: ids[`tenant_${key}`],
         }),
@@ -106,6 +112,7 @@ describe('catálogo e ingreso de existencias', () => {
         role: 'seller',
         username: `inv.seller.${run}`,
         fullName: 'Vendedor',
+        phone: '3001234567',
         password,
       }),
       201,
@@ -126,6 +133,7 @@ describe('catálogo e ingreso de existencias', () => {
           sku: `  ${sku} `,
           barcode,
           name: '  Leche entera 1L ',
+          salePrice: 4500,
         }),
         201,
       );
@@ -133,6 +141,7 @@ describe('catálogo e ingreso de existencias', () => {
         sku,
         barcode,
         name: 'Leche entera 1L',
+        salePrice: '4500.00',
         unit: 'unit',
         tracksLots: false,
         tracksExpiration: false,
@@ -176,6 +185,11 @@ describe('catálogo e ingreso de existencias', () => {
       );
       await check({ tenantId: 'no-uuid' }, /tenantId/);
       await check({ campoInventado: 1 }, /should not exist/);
+      await check({ salePrice: undefined }, /valor de venta/);
+      await check({ salePrice: 0 }, /mayor que 0/);
+      await check({ salePrice: -5 }, /mayor que 0/);
+      await check({ salePrice: 10.555 }, /2 decimales/);
+      await check({ salePrice: '1000' }, /valor de venta/);
     });
 
     it('rechaza SKU y código de barras repetidos en el comercio, pero no en otro', async () => {
@@ -184,6 +198,7 @@ describe('catálogo e ingreso de existencias', () => {
         await call('post', '/products', admin, {
           name: 'Otro',
           sku: first.sku,
+          salePrice: 1000,
         }),
         409,
         /SKU/,
@@ -193,6 +208,7 @@ describe('catálogo e ingreso de existencias', () => {
           name: 'Otro',
           sku: `${first.sku}-2`,
           barcode: first.barcode,
+          salePrice: 1000,
         }),
         409,
         /código de barras/,
@@ -202,6 +218,7 @@ describe('catálogo e ingreso de existencias', () => {
           name: 'Mismo',
           sku: first.sku,
           barcode: first.barcode,
+          salePrice: 1000,
         }),
         201,
       );
@@ -225,6 +242,90 @@ describe('catálogo e ingreso de existencias', () => {
         }),
         403,
       );
+    });
+
+    describe('valor de venta', () => {
+      it('se cambia solo con su endpoint y deja historial con el anterior y la fecha', async () => {
+        const product = await createProduct(admin, { salePrice: 1000 });
+        // Modificar el producto no acepta el valor de venta.
+        expectStatus(
+          await call('patch', `/products/${product.id}`, admin, {
+            salePrice: 2000,
+          }),
+          400,
+          /should not exist/,
+        );
+        const updated = expectStatus(
+          await call('put', `/products/${product.id}/price`, admin, {
+            salePrice: 1250.5,
+            reason: '  Ajuste del proveedor ',
+          }),
+          200,
+        );
+        expect(updated.salePrice).toBe('1250.50');
+        expectStatus(
+          await call('put', `/products/${product.id}/price`, admin, {
+            salePrice: 1250.5,
+          }),
+          409,
+          /igual al actual/,
+        );
+
+        const history = expectStatus(
+          await call('get', `/products/${product.id}/prices`, admin),
+          200,
+        );
+        expect(history).toHaveLength(2);
+        expect(history[0]).toMatchObject({
+          salePrice: '1250.50',
+          previousPrice: '1000.00',
+          reason: 'Ajuste del proveedor',
+        });
+        expect(history[1]).toMatchObject({
+          salePrice: '1000.00',
+          previousPrice: null,
+        });
+        expect(typeof history[0].changedByName).toBe('string');
+        expect(Date.parse(history[0].createdAt)).not.toBeNaN();
+      });
+
+      it('valida el nuevo valor', async () => {
+        const product = await createProduct(admin);
+        const check = async (body: object, message: RegExp) =>
+          expectStatus(
+            await call('put', `/products/${product.id}/price`, admin, body),
+            400,
+            message,
+          );
+        await check({}, /valor de venta/);
+        await check({ salePrice: 0 }, /mayor que 0/);
+        await check({ salePrice: 1.234 }, /2 decimales/);
+        await check({ salePrice: 10, reason: 'x'.repeat(201) }, /reason/);
+      });
+
+      it('el vendedor ve el historial pero no cambia el valor; otro comercio no lo ve', async () => {
+        const product = await createProduct(admin);
+        expectStatus(
+          await call('get', `/products/${product.id}/prices`, seller),
+          200,
+        );
+        expectStatus(
+          await call('put', `/products/${product.id}/price`, seller, {
+            salePrice: 5,
+          }),
+          403,
+        );
+        expectStatus(
+          await call('get', `/products/${product.id}/prices`, adminB),
+          404,
+        );
+        expectStatus(
+          await call('put', `/products/${product.id}/price`, adminB, {
+            salePrice: 5,
+          }),
+          404,
+        );
+      });
     });
 
     it('el administrador global indica el comercio; el de comercio no puede salirse del suyo', async () => {
@@ -841,6 +942,211 @@ describe('catálogo e ingreso de existencias', () => {
         201,
       );
       expect(asRoot.lot.tenantId).toBe(ids['tenant_a']);
+    });
+  });
+
+  describe('costo por tanda y margen de ganancia', () => {
+    it('calcula el costo unitario con el costo del lote y los adicionales', async () => {
+      const product = await createProduct(admin, { salePrice: 25000 });
+      const result = expectStatus(
+        await receive(admin, {
+          productId: product.id,
+          quantity: 20,
+          lotCost: 360000,
+          additionalCosts: 10000,
+        }),
+        201,
+      );
+      expect(result.lot.unitCost).toBe('18500.0000');
+      expect(result.movement).toMatchObject({
+        lotCost: '360000.00',
+        additionalCosts: '10000.00',
+      });
+    });
+
+    it('sin margen de ganancia responde 409 y no guarda nada', async () => {
+      const product = await createProduct(admin, { salePrice: 25000 });
+      expectStatus(
+        await receive(admin, {
+          productId: product.id,
+          quantity: 20,
+          lotCost: 490000,
+          additionalCosts: 10000,
+        }),
+        409,
+        /margen de ganancia/,
+      );
+      const detail = await stockOf(product.id);
+      expect(detail.lots).toEqual([]);
+    });
+
+    it('valida los montos y que no se mezclen con el costo unitario', async () => {
+      const product = await createProduct(admin);
+      const check = async (body: object, status: number, message: RegExp) =>
+        expectStatus(
+          await receive(admin, { productId: product.id, quantity: 2, ...body }),
+          status,
+          message,
+        );
+      await check({ lotCost: -1 }, 400, /lotCost no puede ser negativo/);
+      await check({ lotCost: 1.234 }, 400, /lotCost/);
+      await check(
+        { lotCost: 100, additionalCosts: -5 },
+        400,
+        /additionalCosts no puede ser negativo/,
+      );
+      await check({ lotCost: 100, unitCost: 50 }, 400, /no ambos/);
+      await check(
+        { unitCost: 50, additionalCosts: 5 },
+        400,
+        /junto con lotCost/,
+      );
+    });
+  });
+
+  describe('unidades de medida', () => {
+    it('lista las que ya usa el comercio, sin repetir y solo las suyas', async () => {
+      const own = `saco-${Date.now() % 100000}`;
+      await createProduct(admin, { unit: own });
+      await createProduct(admin, { unit: own });
+      const other = `bidón-${Date.now() % 100000}`;
+      await createProduct(adminB, { unit: other });
+
+      const units: string[] = expectStatus(
+        await call('get', '/products/units', seller),
+        200,
+      );
+      expect(units.filter((u) => u === own)).toHaveLength(1);
+      expect(units).not.toContain(other);
+      expect([...units].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))).toEqual(
+        units,
+      );
+    });
+  });
+
+  describe('imagen del producto', () => {
+    /** WebP sin pérdida (VP8L) mínimo de `side`×`side`: basta la cabecera. */
+    const webp = (side: number, total = 64) => {
+      const b = Buffer.alloc(total);
+      b.write('RIFF', 0, 'ascii');
+      b.writeUInt32LE(total - 8, 4);
+      b.write('WEBPVP8L', 8, 'ascii');
+      b.writeUInt32LE(total - 20, 16);
+      const bits = (side - 1) | ((side - 1) << 14);
+      b[20] = 0x2f;
+      b.writeUInt32LE(bits >>> 0, 21);
+      return b;
+    };
+    const putImage = (
+      token: string,
+      productId: string,
+      files: { image?: Buffer; thumb?: Buffer },
+    ) => {
+      const form = new FormData();
+      for (const [name, data] of Object.entries(files)) {
+        if (data) form.append(name, new Blob([new Uint8Array(data)]), name);
+      }
+      return axios.put(`/api/products/${productId}/image`, form, {
+        headers: { Authorization: `Bearer ${token}` },
+        validateStatus: () => true,
+      });
+    };
+    /** La URL se usa tal cual, sin token (como un <img>). */
+    const fetchImage = (path: string) =>
+      axios.get(`/api${path}`, {
+        responseType: 'arraybuffer',
+        validateStatus: () => true,
+      });
+
+    it('guarda los archivos fuera de la base, los sirve sin token, reemplaza y quita la imagen', async () => {
+      const product = await createProduct(admin);
+      expect(product.image).toBeNull();
+      expect(product.imagePath).toBeNull();
+
+      const first = expectStatus(
+        await putImage(admin, product.id, {
+          image: webp(512),
+          thumb: webp(128),
+        }),
+        200,
+      );
+      // En la base solo queda la referencia.
+      expect(first.imagePath).toMatch(
+        new RegExp(`^products/${product.tenantId}/${product.id}/[\\w-]{22}\\.webp$`),
+      );
+      expect(first.image).toEqual({
+        url: `/media/${first.imagePath}`,
+        thumbUrl: `/media/${first.imagePath.replace('.webp', '-thumb.webp')}`,
+      });
+
+      const res = await fetchImage(first.image.thumbUrl);
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toContain('image/webp');
+      expect(res.headers['cache-control']).toContain('immutable');
+      expect(res.headers['x-content-type-options']).toBe('nosniff');
+      expect(Buffer.from(res.data).equals(webp(128))).toBe(true);
+
+      // El detalle trae las mismas URL.
+      expect((await stockOf(product.id)).image).toEqual(first.image);
+
+      // Reemplazar cambia el nombre y borra los archivos anteriores.
+      const second = expectStatus(
+        await putImage(admin, product.id, {
+          image: webp(512, 80),
+          thumb: webp(128, 80),
+        }),
+        200,
+      );
+      expect(second.imagePath).not.toBe(first.imagePath);
+      expect((await fetchImage(first.image.url)).status).toBe(404);
+      expect((await fetchImage(first.image.thumbUrl)).status).toBe(404);
+      expect((await fetchImage(second.image.url)).status).toBe(200);
+
+      const removed = expectStatus(
+        await call('delete', `/products/${product.id}/image`, admin),
+        200,
+      );
+      expect(removed.image).toBeNull();
+      expect(removed.imagePath).toBeNull();
+      expect((await fetchImage(second.image.url)).status).toBe(404);
+    });
+
+    it('la carpeta de archivos no lista contenido ni deja salir de ella', async () => {
+      expect((await fetchImage('/media/')).status).toBe(404);
+      expect((await fetchImage('/media/products/')).status).toBe(404);
+      expect((await fetchImage('/media/../.env')).status).toBe(404);
+      expect((await fetchImage('/media/%2e%2e/.env')).status).toBe(404);
+    });
+
+    it('valida formato, dimensiones, peso y que vengan ambas variantes', async () => {
+      const product = await createProduct(admin);
+      const check = async (
+        files: { image?: Buffer; thumb?: Buffer },
+        status: number,
+        message?: RegExp,
+      ) =>
+        expectStatus(await putImage(admin, product.id, files), status, message);
+      await check({ image: webp(512) }, 400, /miniatura es obligatoria/);
+      await check({ image: webp(500), thumb: webp(128) }, 400, /512×512/);
+      await check({ image: webp(512), thumb: webp(512) }, 400, /128×128/);
+      await check(
+        { image: Buffer.from('<svg onload=alert(1)>'), thumb: webp(128) },
+        400,
+        /WebP o JPEG/,
+      );
+      await check({ image: webp(512, 200 * 1024), thumb: webp(128) }, 413);
+      expect((await stockOf(product.id)).image).toBeNull();
+    });
+
+    it('un vendedor no la cambia y otro comercio no la toca', async () => {
+      const product = await createProduct(admin);
+      const files = { image: webp(512), thumb: webp(128) };
+      expectStatus(await putImage(seller, product.id, files), 403);
+      expectStatus(await putImage(adminB, product.id, files), 404);
+      expectStatus(
+        await call('delete', `/products/${product.id}/image`, seller),
+        403,
+      );
     });
   });
 

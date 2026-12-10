@@ -145,6 +145,7 @@ export class UsersService {
           tenantId,
           username: data.username,
           fullName: data.fullName,
+          phone: data.phone,
           role: data.role,
           passwordHash,
         })
@@ -206,6 +207,7 @@ export class UsersService {
         .set({
           username: data.username,
           fullName: data.fullName,
+          phone: data.phone,
           tenantId: data.tenantId,
           active: data.active,
           ...(toggles ? { failedAttempts: 0, lockedUntil: null } : {}),

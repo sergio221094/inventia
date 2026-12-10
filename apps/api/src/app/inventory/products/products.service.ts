@@ -4,14 +4,18 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  changeProductPrice,
   createProduct,
   findProduct,
   getProductStock,
   InventoryError,
   listLots,
+  listPriceHistory,
+  listProductUnits,
   listProducts,
   products,
   setProductActive,
+  setProductImagePath,
   updateProduct,
   type Database,
   type Product,
@@ -22,10 +26,20 @@ import { dbContext, type Actor } from '../../access/actor';
 import { scopeTenant } from '../../common/tenant-scope';
 import { InjectDatabase } from '../../database/database.module';
 import { findTenant } from '../../tenants/tenants.service';
+import { deleteQuietly, MediaStorage } from '../../media/media-storage';
+import {
+  imageProblem,
+  inspectImage,
+  newImageKey,
+  thumbKey,
+  withImage,
+} from './product-image';
 import type {
+  ChangePriceDto,
   CreateProductDto,
   ListProductsQuery,
   LookupProductQuery,
+  ProductUnitsQuery,
   UpdateProductDto,
 } from './products.dto';
 
@@ -55,18 +69,23 @@ async function toDetail(
       pointOfSaleId,
     }),
   ]);
-  return { ...product, stock, lots };
+  return { ...withImage(product), stock, lots };
 }
 
 @Injectable()
 export class ProductsService {
-  constructor(@InjectDatabase() private readonly database: Database) {}
+  constructor(
+    @InjectDatabase() private readonly database: Database,
+    private readonly media: MediaStorage,
+  ) {}
 
   create(actor: Actor, { tenantId: requested, ...input }: CreateProductDto) {
     const tenantId = scopeTenant(actor, requested);
     return this.database.withContext(dbContext(actor), async (tx) => {
       if (actor.role === 'platform_admin') await findTenant(tx, tenantId);
-      return createProduct(tx, tenantId, input);
+      return withImage(
+        await createProduct(tx, tenantId, { ...input, createdBy: actor.id }),
+      );
     });
   }
 
@@ -85,7 +104,7 @@ export class ProductsService {
           offset,
         }),
     );
-    return { items, total, limit, offset };
+    return { items: items.map(withImage), total, limit, offset };
   }
 
   get(
@@ -102,6 +121,14 @@ export class ProductsService {
   }
 
   /** Para el lector: `code` se busca como código de barras y luego como SKU. */
+  /** Unidades que ya usa el comercio en sus productos. */
+  units(actor: Actor, query: ProductUnitsQuery) {
+    const tenantId = scopeTenant(actor, query.tenantId);
+    return this.database.withContext(dbContext(actor), (tx) =>
+      listProductUnits(tx, tenantId),
+    );
+  }
+
   lookup(actor: Actor, query: LookupProductQuery) {
     const given = [query.code, query.sku, query.barcode].filter(Boolean);
     if (given.length !== 1) {
@@ -137,14 +164,98 @@ export class ProductsService {
   update(actor: Actor, id: string, input: UpdateProductDto) {
     return this.database.withContext(dbContext(actor), async (tx) => {
       const tenantId = await tenantOfProduct(tx, actor, id);
-      return updateProduct(tx, tenantId, id, input);
+      return withImage(await updateProduct(tx, tenantId, id, input));
+    });
+  }
+
+  /** Cambia el valor de venta y lo deja en el historial (misma transacción). */
+  changePrice(actor: Actor, id: string, input: ChangePriceDto) {
+    return this.database.withContext(dbContext(actor), async (tx) => {
+      const tenantId = await tenantOfProduct(tx, actor, id);
+      return withImage(
+        await changeProductPrice(tx, tenantId, id, {
+          salePrice: input.salePrice,
+          reason: input.reason,
+          changedBy: actor.id,
+        }),
+      );
+    });
+  }
+
+  priceHistory(actor: Actor, id: string) {
+    return this.database.withContext(dbContext(actor), async (tx) => {
+      const tenantId = await tenantOfProduct(tx, actor, id);
+      return listPriceHistory(tx, tenantId, id);
     });
   }
 
   setStatus(actor: Actor, id: string, active: boolean) {
     return this.database.withContext(dbContext(actor), async (tx) => {
       const tenantId = await tenantOfProduct(tx, actor, id);
-      return setProductActive(tx, tenantId, id, active);
+      return withImage(await setProductActive(tx, tenantId, id, active));
     });
+  }
+
+  /**
+   * Reemplaza la imagen con las dos variantes que preparó el cliente. Los
+   * archivos van al almacenamiento y en la base queda solo su clave. Los
+   * anteriores se borran después de confirmar el cambio; si la transacción
+   * falla, se borran los recién subidos.
+   */
+  async setImage(
+    actor: Actor,
+    id: string,
+    files: { full?: Buffer; thumb?: Buffer },
+  ) {
+    const problem =
+      imageProblem('full', files.full) ?? imageProblem('thumb', files.thumb);
+    if (problem) throw new BadRequestException(problem);
+    const full = files.full as Buffer;
+    const thumb = files.thumb as Buffer;
+    const type = inspectImage(full)?.contentType;
+    if (!type || inspectImage(thumb)?.contentType !== type) {
+      throw new BadRequestException(
+        'La imagen y la miniatura deben tener el mismo formato.',
+      );
+    }
+
+    let uploaded: string[] = [];
+    try {
+      const { product, previous } = await this.database.withContext(
+        dbContext(actor),
+        async (tx) => {
+          const tenantId = await tenantOfProduct(tx, actor, id);
+          const key = newImageKey(tenantId, id, type);
+          uploaded = [key, thumbKey(key)];
+          await Promise.all([
+            this.media.put(key, full, type),
+            this.media.put(thumbKey(key), thumb, type),
+          ]);
+          return setProductImagePath(tx, tenantId, id, key);
+        },
+      );
+      uploaded = [];
+      if (previous) {
+        await deleteQuietly(this.media, [previous, thumbKey(previous)]);
+      }
+      return withImage(product);
+    } catch (error) {
+      if (uploaded.length) await deleteQuietly(this.media, uploaded);
+      throw error;
+    }
+  }
+
+  async removeImage(actor: Actor, id: string) {
+    const { product, previous } = await this.database.withContext(
+      dbContext(actor),
+      async (tx) => {
+        const tenantId = await tenantOfProduct(tx, actor, id);
+        return setProductImagePath(tx, tenantId, id, null);
+      },
+    );
+    if (previous) {
+      await deleteQuietly(this.media, [previous, thumbKey(previous)]);
+    }
+    return withImage(product);
   }
 }

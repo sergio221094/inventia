@@ -20,10 +20,12 @@ import {
 } from '@org/auth';
 import { Observable } from 'rxjs';
 import { IdleFields } from './idle-fields';
+import { SkeletonCard } from '../shared/skeleton';
 
 @Component({
   selector: 'app-settings-user',
   imports: [
+    SkeletonCard,
     ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,

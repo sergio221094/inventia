@@ -9,7 +9,7 @@
 <p class="error" role="alert">No pudimos cargar los usuarios.</p>
 <button matButton="filled" type="button" (click)="load()">Reintentar</button>
 } @else if (users() === null) {
-<p role="status">Cargando…</p>
+<app-skeleton-list />
 } @else {
 <div class="toolbar">
   <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic"
@@ -66,6 +66,10 @@
           <h2>{{ user.fullName }}</h2>
           <p class="muted details">
             <span>Usuario: {{ user.username }}</span>
+            <span
+              >Teléfono: @if (user.phone) { {{ formatPhone(user.phone) }} }
+              @else {<em>sin registrar</em>}</span
+            >
             <span>Rol: {{ roleLabels[user.role] }}</span>
             @if (tenantName(user.tenantId); as tenant) {
             <span>Comercio: {{ tenant }}</span>

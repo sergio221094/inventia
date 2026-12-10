@@ -20,6 +20,7 @@ const columns = {
   id: users.id,
   username: users.username,
   fullName: users.fullName,
+  phone: users.phone,
   role: users.role,
   tenantId: users.tenantId,
   tenantName: tenants.name,

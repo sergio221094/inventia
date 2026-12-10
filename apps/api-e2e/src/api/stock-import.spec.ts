@@ -54,7 +54,12 @@ describe('importación masiva de existencias', () => {
   let n = 0;
   const unique = () => {
     n += 1;
-    return { sku: `IMP-${run}-${n}`, barcode: `88${run}${n}` };
+    return {
+      sku: `IMP-${run}-${n}`,
+      barcode: `88${run}${n}`,
+      // Alto a propósito: estas pruebas no son sobre el margen de ganancia.
+      salePrice: 1_000_000,
+    };
   };
   const createProduct = async (token: string, body: object = {}) =>
     expectStatus(
@@ -128,6 +133,7 @@ describe('importación masiva de existencias', () => {
           role: 'tenant_admin',
           username: `imp.admin.${key}.${run}`,
           fullName: `Admin ${key}`,
+          phone: '3001234567',
           password,
           tenantId: ids[`tenant_${key}`],
         }),
@@ -152,6 +158,7 @@ describe('importación masiva de existencias', () => {
         role: 'seller',
         username: `imp.seller.${run}`,
         fullName: 'Vendedor',
+        phone: '3001234567',
         password,
       }),
       201,

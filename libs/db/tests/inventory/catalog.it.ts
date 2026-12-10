@@ -30,7 +30,10 @@ async function catalog() {
     sku: string,
     name: string,
     extra: Record<string, unknown> = {},
-  ) => run((tx) => createProduct(tx, tenant, { sku, name, ...extra }));
+  ) =>
+    run((tx) =>
+      createProduct(tx, tenant, { sku, name, salePrice: 1_000_000, ...extra }),
+    );
   return { tenant, run, make };
 }
 

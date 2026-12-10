@@ -4,126 +4,407 @@
 <p class="banner banner--error" role="alert">No pudimos cargar el producto.</p>
 <button matButton="outlined" type="button" (click)="load()">Reintentar</button>
 } @else if (product(); as p) {
-<h1>{{ p.name }}</h1>
-<p class="muted details">
-  <span>SKU {{ p.sku }}</span>
-  @if (p.barcode) {<span>Código de barras {{ p.barcode }}</span>} @if
-  (p.description) {<span>{{ p.description }}</span>}
-</p>
-<p>
-  @if (p.active) {<span class="chip">Activo</span>} @else {<span
-    class="chip chip--off"
-    >Inactivo</span
-  >} @if (p.tracksLots) {<span class="chip chip--info">Por lotes</span>} @if
-  (p.tracksExpiration) {<span class="chip chip--info">Con vencimiento</span>}
-</p>
+<header class="head">
+  @if (p.image && !imageBroken()) {
+  <button
+    type="button"
+    class="product-icon product-image"
+    aria-label="Ver imagen en grande"
+    (click)="openImage(p.image.url, p.name)"
+  >
+    <img
+      [src]="imageSrc(p.image.url)"
+      alt=""
+      width="72"
+      height="72"
+      (error)="imageBroken.set(true)"
+    />
+  </button>
+  } @else if (p.image) {
+  <span
+    class="product-icon product-icon--off"
+    role="img"
+    aria-label="Imagen no disponible"
+    title="Imagen no disponible"
+  >
+    <app-image-off-icon [size]="32" />
+  </span>
+  } @else {
+  <span class="product-icon" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      width="36"
+      height="36"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
+      <path d="m3 8 9 5 9-5M12 13v8" />
+    </svg>
+  </span>
+  }
+  <div class="title">
+    <h1>{{ p.name }}</h1>
+    <p class="meta muted">
+      <span>SKU: {{ p.sku }}</span>
+      @if (p.barcode) {<span>Código de barras: {{ p.barcode }}</span>} @if
+      (p.active) {<span class="chip">Activo</span>} @else {<span
+        class="chip chip--off"
+        >Inactivo</span
+      >} @if (p.tracksLots) {<span class="chip chip--info">Por lotes</span>} @if
+      (p.tracksExpiration) {<span class="chip chip--info">Con vencimiento</span
+      >}
+    </p>
+    @if (p.description) {
+    <p class="muted desc">{{ p.description }}</p>
+    }
+    <p class="price">
+      <span class="price-label">Valor de venta</span>
+      @if (p.salePrice !== null) {
+      <strong class="price-value">$ {{ p.salePrice | number: '1.0-2' }}</strong>
+      } @else {
+      <span class="chip chip--warn">Sin valor de venta</span>
+      }
+    </p>
+  </div>
+  @if (canWrite) {
+  <div class="head-actions">
+    <app-suspend-button
+      [name]="p.name"
+      warning="El producto no podrá recibir nuevos ingresos. ¿Suspender?"
+      [suspended]="!p.active"
+      [busy]="busy()"
+      (changed)="setActive($event)"
+    />
+    <a
+      matButton="outlined"
+      class="btn-edit"
+      [routerLink]="['/productos', p.id, 'valor']"
+      [queryParams]="tenantId() ? { tenantId: tenantId() } : null"
+    >
+      <svg
+        matButtonIcon
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"
+        />
+        <circle cx="7.5" cy="7.5" r="1.5" />
+      </svg>
+      Cambiar valor
+    </a>
+    <a
+      matButton="filled"
+      [routerLink]="['/productos', p.id, 'editar']"
+      [queryParams]="tenantId() ? { tenantId: tenantId() } : null"
+    >
+      <svg
+        matButtonIcon
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+      </svg>
+      Modificar producto
+    </a>
+  </div>
+  }
+</header>
 
 @if (error()) {
 <p class="banner banner--error" role="alert">{{ error() }}</p>
-} @if (canWrite) {
-<app-pos-picker
-  label="Sede"
-  allowAll
-  [tenantId]="tenantId() ?? ''"
-  [pointOfSaleId]="pos()"
-  (pointOfSaleIdChange)="setPos($event)"
-  (loadedPoints)="points.set($event)"
-/>
+} @if (p.salePrice === null && canWrite) {
+<p class="banner banner--warning" role="status">
+  Este producto aún no tiene valor de venta. Asígnalo con «Cambiar valor».
+</p>
 }
 
-<mat-card appearance="outlined">
-  <mat-card-content>
-    <h2>Stock {{ pos() ? 'de la sede' : 'total del comercio' }}</h2>
-    <dl class="stock">
-      <div>
-        <dt>Total</dt>
-        <dd>{{ p.stock.onHand | number }} {{ p.unit }}</dd>
-      </div>
-      <div>
-        <dt>Disponible</dt>
-        <dd>{{ p.stock.available | number }}</dd>
-      </div>
-      <div>
-        <dt>Vencido</dt>
-        <dd>{{ p.stock.expired | number }}</dd>
-      </div>
-      <div>
-        <dt>Bloqueado</dt>
-        <dd>{{ p.stock.blocked | number }}</dd>
-      </div>
-      <div>
-        <dt>Lotes activos</dt>
-        <dd>{{ p.stock.activeLots }}</dd>
-      </div>
-    </dl>
-    @if (canWrite) {
-    <div class="actions">
-      <a
-        matButton="outlined"
-        class="btn-edit"
-        [routerLink]="['/productos', p.id, 'editar']"
-        [queryParams]="tenantId() ? { tenantId: tenantId() } : null"
+<hr class="rule" />
+
+<h2 class="section">
+  @if (pos()) { Stock de la sede @if (posName(pos()) !== '—') {
+  <span class="pos-name">{{ posName(pos()) }}</span>
+  } } @else { Stock total del comercio }
+</h2>
+<div class="stats">
+  <mat-card appearance="outlined" class="stat">
+    <mat-card-content>
+      <span class="label">Stock total</span>
+      <svg
+        class="ico"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        aria-hidden="true"
       >
-        Modificar
-      </a>
-      <app-suspend-button
-        [name]="p.name"
-        warning="El producto no podrá recibir nuevos ingresos. ¿Suspender?"
-        [suspended]="!p.active"
-        [busy]="busy()"
-        (changed)="setActive($event)"
-      />
+        <path d="M6 20v-6M12 20V6M18 20v-9" />
+      </svg>
+      <strong class="value value--primary"
+        >{{ p.stock.onHand | number }} {{ p.unit }}</strong
+      >
+      <span class="sub">En inventario</span>
+    </mat-card-content>
+  </mat-card>
+  <mat-card appearance="outlined" class="stat">
+    <mat-card-content>
+      <span class="label">Disponible</span>
+      <svg
+        class="ico ico--ok"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 20v-6M12 20V6M18 20v-9" />
+      </svg>
+      <strong class="value">{{ p.stock.available | number }}</strong>
+      <span class="sub"><i class="dot"></i> Listo para venta</span>
+    </mat-card-content>
+  </mat-card>
+  <mat-card appearance="outlined" class="stat">
+    <mat-card-content>
+      <span class="label">Vencido</span>
+      <svg
+        class="ico"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="m6 6 12 12M18 6 6 18" />
+      </svg>
+      <strong class="value">{{ p.stock.expired | number }}</strong>
+    </mat-card-content>
+  </mat-card>
+  <mat-card appearance="outlined" class="stat">
+    <mat-card-content>
+      <span class="label">Unidades vendidas</span>
+      <svg
+        class="ico"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="9" cy="20" r="1.5" />
+        <circle cx="18" cy="20" r="1.5" />
+        <path d="M3 4h2.5l2.4 11h10.2l2-8H6.5" />
+      </svg>
+      <!-- Pendiente: se conectará cuando exista la lógica de ventas. -->
+      <strong class="value">0</strong>
+    </mat-card-content>
+  </mat-card>
+  <mat-card appearance="outlined" class="stat">
+    <mat-card-content>
+      <span class="label">Lotes activos</span>
+      <svg
+        class="ico"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
+        <path d="m3 8 9 5 9-5M12 13v8" />
+      </svg>
+      <strong class="value">{{ p.stock.activeLots }}</strong>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<hr class="rule" />
+
+<div class="toolbar">
+  <mat-form-field class="search" appearance="outline" subscriptSizing="dynamic">
+    <svg
+      matPrefix
+      class="search-icon"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+    <input
+      matInput
+      type="search"
+      autocomplete="off"
+      [placeholder]="pos() ? 'Buscar por lote…' : 'Buscar por sede o lote…'"
+      [value]="query()"
+      (input)="query.set($any($event.target).value)"
+    />
+  </mat-form-field>
+  <span class="count">
+    {{ shownLots().length }} {{ shownLots().length === 1 ? 'lote encontrado' :
+    'lotes encontrados' }}
+  </span>
+</div>
+
+@if (p.lots.length) {
+<mat-card appearance="outlined" class="lots-card">
+  <mat-card-content>
+    <h2 class="card-title">
+      Lotes registrados <span class="badge">{{ p.lots.length }}</span>
+    </h2>
+    @if (shownLots().length) {
+    <div class="table-wrap">
+      <table class="lots">
+        <thead>
+          <tr>
+            <th scope="col">Código de lote</th>
+            <th scope="col">Sede</th>
+            <th scope="col">Existencia</th>
+            <th scope="col" class="num">Costo unit.</th>
+            <th scope="col">Vence</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (lot of shownLots(); track lot.id) {
+          <tr>
+            <th scope="row">
+              <span class="code">
+                {{ lot.lotCode }}
+                <button
+                  type="button"
+                  class="copy"
+                  (click)="copy(lot.lotCode)"
+                  [attr.aria-label]="'Copiar ' + lot.lotCode"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="9" y="9" width="11" height="11" rx="2" />
+                    <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+                  </svg>
+                </button>
+              </span>
+            </th>
+            <td>
+              <span class="place">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"
+                  />
+                  <circle cx="12" cy="9.5" r="2.5" />
+                </svg>
+                {{ posName(lot.pointOfSaleId) }}
+              </span>
+            </td>
+            <td>
+              <div class="stock-cell">
+                <span>
+                  <strong
+                    >{{ lot.currentQuantity | number }} / {{ lot.initialQuantity
+                    | number }}</strong
+                  >
+                  <span class="muted"
+                    >{{ lot.currentQuantity | number }} unidades</span
+                  >
+                </span>
+                <span
+                  class="bar"
+                  role="img"
+                  [attr.aria-label]="percent(lot) + '% disponible'"
+                >
+                  <span [style.width.%]="percent(lot)"></span>
+                </span>
+              </div>
+            </td>
+            <td class="num">$ {{ lot.unitCost | number: '1.2-2' }}</td>
+            <td>
+              @if (lot.expiresAt) { {{ lot.expiresAt | date: 'dd/MM/yyyy' }} }
+              @else {
+              <span class="muted">— Sin vencimiento</span>
+              }
+            </td>
+            <td>
+              <span
+                class="chip"
+                [class.chip--off]="isExpired(lot) || lot.status === 'blocked'"
+                [class.chip--neutral]="lot.status === 'depleted'"
+                >{{ statusLabel(lot) }}</span
+              >
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
     </div>
+    } @else {
+    <p role="status">Ningún lote coincide con «{{ query() }}».</p>
     }
   </mat-card-content>
 </mat-card>
-
-<h2 class="section">Lotes</h2>
-@if (p.lots.length) {
-<mat-card appearance="outlined">
-  <mat-card-content class="table-wrap">
-    <table class="lots">
-      <thead>
-        <tr>
-          <th scope="col">Lote</th>
-          <th scope="col">Sede</th>
-          <th scope="col">Existencia</th>
-          <th scope="col">Costo unit.</th>
-          <th scope="col">Vence</th>
-          <th scope="col">Estado</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (lot of p.lots; track lot.id) {
-        <tr>
-          <th scope="row">{{ lot.lotCode }}</th>
-          <td>{{ posName(lot.pointOfSaleId) }}</td>
-          <td>
-            {{ lot.currentQuantity | number }} / {{ lot.initialQuantity | number
-            }}
-          </td>
-          <td>{{ lot.unitCost | number: '1.2-4' }}</td>
-          <td>
-            {{ lot.expiresAt ? (lot.expiresAt | date: 'dd/MM/yyyy') : '—' }}
-          </td>
-          <td>
-            <span
-              class="chip"
-              [class.chip--off]="isExpired(lot) || lot.status === 'blocked'"
-              [class.chip--neutral]="lot.status === 'depleted'"
-              >{{ statusLabel(lot) }}</span
-            >
-          </td>
-        </tr>
-        }
-      </tbody>
-    </table>
-  </mat-card-content>
-</mat-card>
 } @else {
-<p role="status">
+<p class="banner banner--info" role="status">
   Este producto aún no tiene lotes{{ pos() ? ' en esta sede' : '' }}.
 </p>
 } } @else {
-<p role="status">Cargando…</p>
+<app-skeleton-card [fields]="4" [button]="false" />
 }

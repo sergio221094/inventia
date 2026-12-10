@@ -8,6 +8,8 @@ export interface NewUser {
   role: ManagedRole;
   username: string;
   fullName: string;
+  /** Obligatorio; la API quita espacios, guiones y paréntesis. */
+  phone: string;
   password: string;
   /** Solo lo envía el administrador global; la API deduce el de los demás. */
   tenantId?: string;
@@ -19,6 +21,8 @@ export interface User {
   id: string;
   username: string;
   fullName: string;
+  /** Normalizado (solo dígitos y «+»); nulo en usuarios anteriores al campo. */
+  phone: string | null;
   role: Role;
   tenantId: string | null;
   active: boolean;
@@ -27,6 +31,7 @@ export interface User {
 
 export type UserChanges = Partial<
   Pick<User, 'username' | 'fullName' | 'active'> & {
+    phone: string;
     tenantId: string;
     pointOfSaleIds: string[];
   }

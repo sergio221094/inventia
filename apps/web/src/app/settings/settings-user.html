@@ -1,4 +1,6 @@
-<a class="back-link" routerLink="/configuraciones/usuarios">← Volver al listado</a>
+<a class="back-link" routerLink="/configuraciones/usuarios"
+  >← Volver al listado</a
+>
 <h1>Configurar usuario</h1>
 
 @if (failed()) {
@@ -42,5 +44,5 @@
   </mat-card-content>
 </mat-card>
 } @else {
-<p role="status">Cargando…</p>
+<app-skeleton-card [fields]="3" />
 }

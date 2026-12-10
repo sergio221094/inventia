@@ -27,6 +27,7 @@ import {
   apiErrorMessage,
   manageableRoles,
   newPasswordGroup,
+  phoneValidator,
 } from '@org/auth';
 import {
   EMPTY,
@@ -82,6 +83,7 @@ export class CreateUser {
     ],
     tenantId: ['', this.isPlatformAdmin ? Validators.required : []],
     fullName: ['', [Validators.required, Validators.pattern(/.*\S.*/)]],
+    phone: ['', [Validators.required, phoneValidator]],
     username: [
       '',
       [Validators.required, Validators.pattern(/^[A-Za-z0-9._-]{3,50}$/)],
